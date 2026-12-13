@@ -1,7 +1,10 @@
-# mockups
-This is a repository for application mockup in single file
+# doubles
 
-Each app is one self-contained HTML file in `apps/`, with a React version in
+Casuro's doubles of the apps people work in: Slack, Gmail, Zoom, Jira and
+the rest. A double is a stand-in for the real app, which Casuro's episodes
+happen in. This repository was called casuro/mockups until 2026-12-13.
+
+Each app is one self-contained HTML mockup in `apps/`, with a React version in
 a folder next to it (`apps/slack/` beside `apps/slack.html`): the
 same app as components, which Casuro's episode builder copies into an
 episode and builds on, the way shadcn components are copied into a project.

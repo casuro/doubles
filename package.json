@@ -1,8 +1,8 @@
 {
-  "name": "casuro-mockups",
+  "name": "casuro-doubles",
   "private": true,
   "type": "module",
-  "description": "App mockups as single HTML files, and the React version of each for Casuro's episode builder",
+  "description": "Casuro's doubles of the apps people work in: an HTML mockup of each, and its React version for Casuro's episode builder",
   "scripts": {
     "dev": "vite",
     "check": "tsc --noEmit -p tsconfig.json",

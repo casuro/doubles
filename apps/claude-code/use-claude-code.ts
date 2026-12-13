@@ -68,9 +68,9 @@ export const DEFAULT_MODELS: Model[] = [
 ];
 
 export const MODES: { id: PermissionMode; name: string; short: string; desc: string }[] = [
-  { id: "ask", name: "Ask before edits", short: "Ask before edits", desc: "Claude asks before editing files or running commands" },
-  { id: "auto", name: "Auto-accept edits", short: "Auto-accept", desc: "Edits are applied without asking; commands still need approval" },
-  { id: "plan", name: "Plan mode", short: "Plan mode", desc: "Claude researches and proposes a plan before changing anything" },
+  { id: "ask", name: "Manual", short: "Manual", desc: "Claude asks before editing files or running commands" },
+  { id: "auto", name: "Accept edits", short: "Accept edits", desc: "Claude accepts file edits on its own, and asks before other commands" },
+  { id: "plan", name: "Plan", short: "Plan", desc: "Claude explores, then proposes a plan before changing anything" },
 ];
 
 const toTime = (at: number | string | undefined) =>
@@ -157,6 +157,7 @@ function initialState(seed: ClaudeCodeSeed, models: Model[]): ClaudeCodeState {
     previewDevice: "desktop",
     sidebarCollapsed: false,
     showArchived: false,
+    rail: true,
     draft: {
       repo,
       branch: seed.repos[repo]?.branches?.[0] ?? "main",
@@ -357,7 +358,7 @@ export function useClaudeCode(seed: ClaudeCodeSeed, options: ClaudeCodeOptions =
     [ask]
   );
 
-  /** Claude proposes a plan. Resolves with "approve" (the session switches to Auto-accept edits), "keep" or "cancel". */
+  /** Claude proposes a plan. Resolves with "approve" (the session switches to Accept edits), "keep" or "cancel". */
   const proposePlan = useCallback(
     (sessionId: string, text: string) => ask<PlanAnswer>(sessionId, { type: "plan", text }),
     [ask]

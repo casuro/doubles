@@ -52,7 +52,7 @@ export type PermissionRequest =
 
 /** "always" means: always allow this command (bash), or every edit this session (edit). "cancel": the run was stopped. */
 export type PermissionAnswer = "once" | "always" | "deny" | "cancel";
-/** "approve" also switches the session to Auto-accept edits. */
+/** "approve" also switches the session to Accept edits. */
 export type PlanAnswer = "approve" | "keep" | "cancel";
 
 export interface TodoItem {
@@ -219,6 +219,8 @@ export interface ClaudeCodeState {
   previewDevice: "desktop" | "tablet" | "mobile";
   sidebarCollapsed: boolean;
   showArchived: boolean;
+  /** The session details rail (Environment, Changes, Context cards) beside the transcript. Shown unless false. */
+  rail?: boolean;
   /** The new-session screen's choices and draft. */
   draft: { repo: string; branch: string; env: Env; model: string; mode: PermissionMode; text: string; attachments: string[] };
   theme: "light" | "dark";

@@ -1,49 +1,75 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Composer, Queue, RunStatus } from "./Composer";
 import { useUI } from "./context";
-import { CreatePr } from "./Dialogs";
-import { fmtK, MOD, stats } from "./format";
+import { ConfirmDelete, CreatePr } from "./Dialogs";
+import { DiffStat, fmtK, MOD, stats } from "./format";
 import * as I from "./icons";
-import { Panes } from "./Panes";
+import { Panes, repoPath } from "./Panes";
 import { Transcript } from "./Transcript";
 import type { Item, SessionState } from "./types";
 
-// A session: the header (title, repo and branch, model, context ring, pane
-// toggles, pull request), the transcript, the composer, and the side panes.
+// A session: the title bar (title and its menu, the session rail and pane
+// buttons), the transcript, the composer, and beside them the session
+// details rail (Environment, Changes, Context) or the side panes.
 
-function ContextRing({ pct }: { pct: number }) {
-  const c = 2 * Math.PI * 6.5;
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <circle className="track" cx="8" cy="8" r="6.5" fill="none" strokeWidth="2.2" />
-      <circle className="fill" cx="8" cy="8" r="6.5" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeDasharray={`${((c * pct) / 100).toFixed(2)} ${c.toFixed(2)}`} />
-    </svg>
-  );
-}
+const totals = (s: SessionState) =>
+  s.changes.reduce((acc, c) => {
+    const x = stats(c.hunks);
+    return { a: acc.a + x.a, d: acc.d + x.d };
+  }, { a: 0, d: 0 });
+
+const prOf = (s: SessionState) => [...s.items].reverse().find((i): i is Extract<Item, { type: "pr" }> => i.type === "pr");
 
 function Header({ s }: { s: SessionState }) {
   const ui = useUI();
-  const { app } = ui;
+  const { app, openMenu, menuAnchor, openModal } = ui;
   const [editing, setEditing] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (editing) input.current?.select();
   }, [editing]);
   useEffect(() => setEditing(false), [s.id]);
-  const total = s.changes.reduce((acc, c) => {
-    const x = stats(c.hunks);
-    return { a: acc.a + x.a, d: acc.d + x.d };
-  }, { a: 0, d: 0 });
+  const total = totals(s);
   const n = s.changes.length;
-  const ctxTip = `${s.context}% context used · ${fmtK(Math.round(s.context * 2000))} / 200k tokens`;
-  const pr = [...s.items].reverse().find((i): i is Extract<Item, { type: "pr" }> => i.type === "pr");
-  const prPass = !!pr?.checks?.length && pr.checks.every((c) => c.done);
   const { panes } = app.state;
+  const rail = app.state.rail !== false;
+  const anyPane = panes.diff || panes.terminal || panes.preview;
   const commit = (v: string) => {
     setEditing(false);
     if (v.trim() && v.trim() !== s.title) app.ui.rename(s.id, v);
   };
   const toggle = (p: "diff" | "terminal" | "preview") => app.ui.togglePane(p, undefined, ui.narrow());
+  const toggleRail = () => {
+    if (anyPane) app.ui.closePanes();
+    app.ui.edit((d) => void (d.rail = anyPane ? true : d.rail === false));
+  };
+  const titleMenu = (btn: HTMLElement) =>
+    openMenu(
+      btn,
+      [
+        { label: "Rename", icon: <I.Pencil />, run: () => setEditing(true) },
+        s.archived
+          ? { label: "Unarchive", icon: <I.Unarchive />, run: () => app.ui.archive(s.id, false) }
+          : { label: "Archive", icon: <I.Archive />, run: () => app.ui.archive(s.id, true) },
+        { sep: true },
+        { label: "Delete", icon: <I.Trash />, danger: true, run: () => openModal(<ConfirmDelete session={s} />, "sm") },
+      ],
+      { width: 200 }
+    );
+  const viewMenu = (btn: HTMLElement) =>
+    openMenu(
+      btn,
+      [
+        { header: "View options" },
+        { label: rail && !anyPane ? "Hide session rail" : "Show session rail", icon: <I.Rail />, run: toggleRail },
+        { label: "Changes", icon: <I.Changes />, kbd: `${MOD} ⇧ D`, checked: panes.diff, run: () => toggle("diff") },
+        { label: "Terminal", icon: <I.Prompt />, kbd: "⌃ `", checked: panes.terminal, run: () => toggle("terminal") },
+        { label: "Browser", icon: <I.Globe />, kbd: `${MOD} ⇧ B`, checked: panes.preview, run: () => toggle("preview") },
+      ],
+      { width: 250, alignRight: true }
+    );
+  const titleOpen = !!menuAnchor && menuAnchor.dataset.picker === "title";
+  const viewOpen = !!menuAnchor && menuAnchor.dataset.picker === "view";
 
   return (
     <header className="s-head">
@@ -65,56 +91,116 @@ function Header({ s }: { s: SessionState }) {
             }}
           />
         ) : (
-          <button className="t" data-tip="Rename session" onClick={() => setEditing(true)}>{s.title}</button>
+          <button className={`t${titleOpen ? " open" : ""}`} data-picker="title" aria-label={`${s.title}: session options`} onClick={(e) => titleMenu(e.currentTarget)} onDoubleClick={() => setEditing(true)}>
+            <span>{s.title}</span>
+            <I.ChevD />
+          </button>
         )}
       </div>
-      <span className="h-chip repo" data-tip={s.env === "cloud" ? "Cloud environment" : "Local worktree"}>
-        {s.env === "cloud" ? <I.Cloud /> : <I.Repo />}
-        <span>{s.repo}</span>
-        <span className="br" style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0 }}>
-          <I.Branch />
-          <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{s.branch}</span>
-        </span>
-      </span>
-      <span className="h-chip model">
-        <I.Cpu />
-        <span>{(app.models.find((m) => m.id === s.model) ?? app.models[0]).name}</span>
-      </span>
       <span className="grow" />
-      <button className="ctx" data-tip={ctxTip} aria-label={ctxTip}>
-        <ContextRing pct={s.context} />
-        <span className="pct">{s.context}%</span>
-      </button>
       <div className="pane-toggles">
+        <button className={`icon-btn opt${rail && !anyPane ? " on" : ""}`} data-tip={rail && !anyPane ? "Hide session rail" : "Show session rail"} aria-label="Toggle session rail" aria-pressed={rail && !anyPane} onClick={toggleRail}>
+          <I.Rail />
+        </button>
+        <span className="vsep opt" />
+        <button className={`icon-btn${panes.terminal ? " on" : ""}`} data-tip="Terminal" data-kbd="⌃ `" aria-label="Toggle terminal pane" aria-pressed={panes.terminal} onClick={() => toggle("terminal")}>
+          <I.Prompt />
+        </button>
         <button
           className={`icon-btn${panes.diff ? " on" : ""}`}
-          data-tip={n ? `Diff · ${n} file${n > 1 ? "s" : ""} +${total.a} -${total.d}` : "Diff"}
+          data-tip={n ? `Changes · ${n} file${n > 1 ? "s" : ""} +${total.a} -${total.d}` : "Changes"}
+          data-kbd={`${MOD} ⇧ D`}
           aria-label="Toggle diff pane"
           aria-pressed={panes.diff}
           onClick={() => toggle("diff")}
         >
-          <I.Diff />
-          {n ? <span className="n">{n}</span> : null}
+          <I.Changes />
         </button>
-        <button className={`icon-btn${panes.terminal ? " on" : ""}`} data-tip="Terminal" data-kbd={`${MOD} J`} aria-label="Toggle terminal pane" aria-pressed={panes.terminal} onClick={() => toggle("terminal")}>
-          <I.Terminal />
-        </button>
-        <button className={`icon-btn${panes.preview ? " on" : ""}`} data-tip="Preview" aria-label="Toggle preview pane" aria-pressed={panes.preview} onClick={() => toggle("preview")}>
+        <button className={`icon-btn${panes.preview ? " on" : ""}`} data-tip="Browser" data-kbd={`${MOD} ⇧ B`} aria-label="Toggle preview pane" aria-pressed={panes.preview} onClick={() => toggle("preview")}>
           <I.Globe />
         </button>
+        <button className={`icon-btn opt${viewOpen ? " on" : ""}`} data-picker="view" data-tip="More" aria-label="View options" onClick={(e) => viewMenu(e.currentTarget)}>
+          <I.More />
+        </button>
       </div>
-      {pr ? (
-        <button className="pr-link" data-tip={prPass ? "All checks passed" : "Checks running"} onClick={() => app.ui.emit({ type: "action", label: "View PR", sessionId: s.id })}>
-          <span className="gh"><I.GitHub className="ghm" /></span>#{pr.number}
-          <span className={`st${prPass ? "" : " run"}`} />
-        </button>
-      ) : n ? (
-        <button className="btn primary create-pr" disabled={s.status === "running"} onClick={() => ui.openModal(<CreatePr session={s} />)}>
-          <I.Pr />
-          <span className="lbl">Create PR</span>
-        </button>
-      ) : null}
     </header>
+  );
+}
+
+/** One card of the session rail: a header that folds it, and its rows. */
+function Card({ title, value, children }: { title: string; value?: ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <section className="card" aria-label={title}>
+      <button className={`card-h${open ? "" : " closed"}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {title}
+        <I.ChevD />
+        <span className="grow" />
+        {value !== undefined ? <span className="v">{value}</span> : null}
+      </button>
+      {open ? children : null}
+    </section>
+  );
+}
+
+/** The session details rail: where the session runs, what it changed, and how full its context is. */
+function Rail({ s }: { s: SessionState }) {
+  const ui = useUI();
+  const { app } = ui;
+  const { cwd } = repoPath(app, s);
+  const total = totals(s);
+  const n = s.changes.length;
+  const pr = prOf(s);
+  const prPass = !!pr?.checks?.length && pr.checks.every((c) => c.done);
+  return (
+    <aside className="rail scroll-thin" aria-label="Session details">
+      <Card title="Environment">
+        <div className="card-r">
+          {s.env === "cloud" ? <I.Cloud /> : <I.Monitor />}
+          <span className="l">{s.env === "cloud" ? "Cloud" : "This Mac"}</span>
+        </div>
+        <div className="card-r" title={cwd}>
+          <I.FolderOpen />
+          <span className="l">{s.repo.split("/").pop()}</span>
+          <span className="m">{cwd}</span>
+        </div>
+        <div className="card-r">
+          <I.Branch />
+          <span className="l"><code>{s.branch}</code></span>
+        </div>
+      </Card>
+      <Card title="Changes" value={n ? <DiffStat {...total} /> : undefined}>
+        {n ? (
+          <>
+            <button className="card-r" onClick={() => app.ui.togglePane("diff", true, ui.narrow())}>
+              <I.Changes />
+              <span className="l">{n} file{n > 1 ? "s" : ""} changed</span>
+              <I.ChevR />
+            </button>
+            {pr ? (
+              <button className="card-r" data-tip={prPass ? "All checks passed" : "Checks running"} onClick={() => app.ui.emit({ type: "action", label: "View PR", sessionId: s.id })}>
+                <I.Pr />
+                <span className="l">#{pr.number} {pr.title}</span>
+                <span className={`ci-dot${prPass ? "" : " run"}`} />
+              </button>
+            ) : (
+              <button className="btn create-pr" disabled={s.status === "running"} onClick={() => ui.openModal(<CreatePr session={s} />)}>
+                <I.Pr />
+                <span className="lbl">Create PR</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <div className="card-r"><span className="l" style={{ color: "var(--text-3)" }}>No changes yet</span></div>
+        )}
+      </Card>
+      <Card title="Context" value={`${s.context}%`}>
+        <div className="meter"><i style={{ width: `${s.context}%` }} /></div>
+        <div className="card-r">
+          <span className="l" style={{ color: "var(--text-3)", fontSize: 13 }}>{fmtK(Math.round(s.context * 2000))} / 200k tokens</span>
+        </div>
+      </Card>
+    </aside>
   );
 }
 
@@ -148,6 +234,8 @@ function Scroller({ s }: { s: SessionState }) {
 export function Session({ s }: { s: SessionState }) {
   const { app, composer } = useUI();
   const running = s.status === "running";
+  const { panes } = app.state;
+  const anyPane = panes.diff || panes.terminal || panes.preview;
   return (
     <div className="session">
       <Header s={s} />
@@ -160,22 +248,16 @@ export function Session({ s }: { s: SessionState }) {
             <Composer
               textarea={composer}
               value={s.draft}
-              placeholder={running ? "Queue a follow-up message..." : s.status === "input" ? "Answer the prompt above, or reply to Claude..." : "Reply to Claude..."}
+              placeholder={running ? "Queue a follow-up message..." : s.status === "input" ? "Answer the prompt above, or reply to Claude..." : "Type / for commands"}
               model={s.model}
               mode={s.mode}
               attachments={s.attachments}
               running={running}
               onSend={app.ui.send}
             />
-            <div className="foot-hint">
-              <span><kbd>↵</kbd> send</span>
-              <span><kbd>⇧</kbd><kbd>↵</kbd> new line</span>
-              <span><kbd>Esc</kbd> interrupt</span>
-              <span><kbd>{MOD}</kbd><kbd>J</kbd> terminal</span>
-            </div>
           </div>
         </div>
-        <Panes s={s} />
+        {anyPane ? <Panes s={s} /> : app.state.rail !== false ? <Rail s={s} /> : null}
       </div>
     </div>
   );

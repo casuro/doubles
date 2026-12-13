@@ -1228,12 +1228,22 @@ function PreviewPage({ s }: { s: SessionState }) {
 
 // ---------- The preview ----------
 
+// ?theme=dark|light, ?open=<session id>|new and ?pane=diff|terminal|preview
+// open the preview in a given state, for screenshots and side-by-side checks.
+const PARAMS = new URLSearchParams(location.search);
+const PREVIEW_SEED: ClaudeCodeSeed = {
+  ...CLAUDE_CODE_DEMO,
+  open: PARAMS.has("open") ? (PARAMS.get("open") === "new" ? null : PARAMS.get("open")) : CLAUDE_CODE_DEMO.open,
+  theme: PARAMS.get("theme") === "dark" ? "dark" : PARAMS.get("theme") === "light" ? "light" : CLAUDE_CODE_DEMO.theme,
+};
+const PANE = PARAMS.get("pane");
+
 export function ClaudeCodePreview() {
   const ref = useRef<ClaudeCodeApp | null>(null);
   const agent = useRef<ReturnType<typeof createAgent> | null>(null);
   agent.current ??= createAgent(() => ref.current!);
 
-  const claudeCode = useClaudeCode(CLAUDE_CODE_DEMO, {
+  const claudeCode = useClaudeCode(PREVIEW_SEED, {
     onEvent(event) {
       const cc = ref.current!;
       const a = agent.current!;
@@ -1269,7 +1279,7 @@ export function ClaudeCodePreview() {
           if (event.label === "View PR") return cc.toast(`Opening github.com/${s?.repo}/pull/${pr && pr.type === "pr" ? pr.number : ""} (mockup)`, { icon: "ext" });
           if (event.label === "Help & support") return cc.toast("Help center opens in your browser (mockup)", { icon: "help" });
           if (event.label === "Log out") return cc.toast("Logged out of naman@casuro.com (mockup)", { icon: "logout" });
-          return;
+          return cc.toast(`${event.label} (mockup)`);
         }
         case "preview":
           if (event.action === "open") cc.toast("Opening localhost in your browser (mockup)", { icon: "ext" });
@@ -1278,6 +1288,10 @@ export function ClaudeCodePreview() {
     },
   });
   ref.current = claudeCode;
+
+  useEffect(() => {
+    if (PANE === "diff" || PANE === "terminal" || PANE === "preview") ref.current!.ui.togglePane(PANE, true);
+  }, []);
 
   // Session s3 is mid-run when the app opens.
   useEffect(() => {

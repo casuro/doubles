@@ -79,6 +79,17 @@ export function ClaudeCode({ claudeCode: app, renderItem, renderPreview, renderT
       }
       return;
     }
+    // The Code tab's pane shortcuts: Ctrl+` terminal, Cmd+Shift+D changes, Cmd+Shift+B browser.
+    if (session && e.ctrlKey && !e.metaKey && e.key === "`") {
+      e.preventDefault();
+      app.ui.togglePane("terminal", undefined, narrow());
+      return;
+    }
+    if (session && mod && e.shiftKey && !e.altKey && /^[db]$/i.test(e.key)) {
+      e.preventDefault();
+      app.ui.togglePane(e.key.toLowerCase() === "d" ? "diff" : "preview", undefined, narrow());
+      return;
+    }
     if (mod && !e.shiftKey && !e.altKey) {
       const k = e.key.toLowerCase();
       if (k === "n") {

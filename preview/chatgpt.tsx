@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ChatGPT, useChatGPT, type ChatGPTAnswerInput, type ChatGPTApp, type ChatGPTChatInput, type ChatGPTGpt, type ChatGPTMessageInput, type ChatGPTSeed, type ChatGPTTool, type RespondOptions, type StatusStep } from "../apps/chatgpt";
 import { FACES } from "./faces";
 
@@ -577,6 +577,10 @@ const TOASTS: Record<string, string> = {
   "Release notes": "Release notes opened in a new tab",
   "Terms & policies": "Terms & policies opened in a new tab",
   "Log out": "Logged out of Casuro workspace (preview)",
+  Settings: "Settings isn't part of this preview",
+  apps: "Apps isn't part of this preview",
+  codex: "Codex isn't part of this preview",
+  work: "Work mode isn't part of this preview",
 };
 
 export function ChatGPTPreview() {
@@ -606,7 +610,13 @@ export function ChatGPTPreview() {
     void ref.current!.respond(chatId, text, options);
   };
 
-  const chatgpt = useChatGPT(CHATGPT_DEMO, {
+  // ?theme=dark and ?open=<chat id> pick the starting screen (for screenshots).
+  const [seed] = useState<ChatGPTSeed>(() => {
+    const q = new URLSearchParams(location.search);
+    const theme = q.get("theme");
+    return { ...CHATGPT_DEMO, ...(theme === "dark" || theme === "light" ? { theme } : {}), ...(q.get("open") ? { open: q.get("open")! } : {}) };
+  });
+  const chatgpt = useChatGPT(seed, {
     onEvent(event) {
       const s = ref.current!;
       const chat = (id: string) => s.state.chats.find((c) => c.id === id);

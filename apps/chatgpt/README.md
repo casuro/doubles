@@ -1,7 +1,12 @@
 # ChatGPT (React)
 
-`apps/chatgpt.html` as React components: the same look, pixel for pixel, with
-the sample data swapped for props. Like a shadcn component, you copy the
+ChatGPT as React components, matched to chatgpt.com as it looks in December
+2026 (measured 2026-12-13 at 1710x1073: a 340px sidebar with the "ChatGPT"
+switch, Recents and Projects, the Chat / Work switch on top, the model picker
+in the composer, and a pure black dark mode). The React version leads:
+`apps/chatgpt.html` still shows the mid-2025 look it was built from.
+
+Like a shadcn component, you copy the
 folder into your project and it is yours: use it as it is, or change any
 file for what your screen needs.
 
@@ -63,17 +68,19 @@ larger screen.
 `types.ts` has the full shape, commented. In short:
 
 - `me`, the signed-in person (a `photo` URL, otherwise initials), with the
-  `workspace` and `plan` shown under their name.
-- `chats`, each with a `title`, `at` (ms or a date string; the sidebar groups
-  them into Today, Yesterday, Previous 7 days...), an optional `project` or
+  `plan` (or else the `workspace`) shown under their name.
+- `chats`, each with a `title`, `at` (ms or a date string; the sidebar lists the
+  newest first under Recents, ten at a time; search groups them by date), an optional `project` or
   `gpt`, and `messages`. A user message has `text` and `files`; an answer has
   markdown `text` (headings, bold, lists, tables, fenced code with
   highlighting, quotes, links) and can carry a `thought`, `sources`, an
   `image`, `followups`, or several `versions` for the "2/2" switcher.
-- `gpts` (pinned ones sit in the sidebar; each has a start screen with
-  `starters`), `projects`, `models` (ChatGPT 5's by default, with legacy
-  ones in a submenu), `recentFiles` for the file picker, and the empty
-  screen's `greeting` and `suggestions`.
+- `gpts` (pinned ones sit under Pinned in the sidebar; each has a start
+  screen with `starters`), `projects`, `models` (ChatGPT 5's by default,
+  with legacy ones in a submenu; picked from the label in the composer),
+  `recentFiles` for the file picker, and the empty screen's `greeting` and
+  `suggestions` (no chips unless you pass them: the real new-chat screen has
+  none).
 
 ## Driving it
 
@@ -106,7 +113,7 @@ The signed-in person's actions arrive through `onEvent`:
 | `{ type: "open" }`, `"new-chat"`, `"rename"`, `"archive"`, `"delete"`, `"move"`, `"share"`, `"model"`, `"pin-gpt"` | Moving around and tidying the history. |
 | `{ type: "dictate" }` | They finish dictating: put the words in with `draft`. |
 | `{ type: "voice", action }` | Voice mode starts, ends, mutes. |
-| `{ type: "action", kind, label?, id? }` | Everything the kit only draws: Library, Explore GPTs, New project, read aloud, a code block's Edit, report, the account menu. |
+| `{ type: "action", kind, label?, id? }` | Everything the kit only draws: Images, Apps, Codex, GPTs, the Work tab, New project, read aloud, a code block's Edit, report, the account menu and Settings. |
 
 `chatgpt.state` is everything that changed, as plain JSON: save it, and pass
 it back as `useChatGPT(seed, { restore })` to pick up where they left off. An
@@ -280,8 +287,9 @@ type ChatGPTEvent =
   | { type: "dictate" }                                     // put words in with chatgpt.draft
   | { type: "voice"; action: "start" | "end" | "mute" | "unmute" }
   | { type: "action"; kind: string; label?: string; id?: string };
-  // action kinds: "library", "explore", "new-project", "project", "read-aloud", "copy",
-  // "code-edit", "image-download", "image-edit", "report", "account"
+  // action kinds: "library" (Images), "explore" (GPTs), "apps", "codex", "work" (the Work tab),
+  // "new-project", "project", "read-aloud", "copy", "code-edit", "image-download", "image-edit",
+  // "report", "account" (label: the menu item, or "Settings" for the sidebar's gear)
 ```
 
 In `prompt`, `messageId` is the user's message; the pending reply is the
@@ -443,13 +451,13 @@ The files are small and do one thing each:
 | --- | --- |
 | `ChatGPT.tsx` | The layout, scrolling, keyboard shortcuts, toasts, tooltips. |
 | `Sidebar.tsx` | The sidebar, its rail and drawer, the chat menu, renaming, the account menu. |
-| `TopBar.tsx` | The model picker, the GPT menu, share and the conversation menu. |
+| `TopBar.tsx` | The Chat / Work switch, the GPT menu, share, the conversation menu, and the model menu the composer opens. |
 | `Conversation.tsx` | The empty screen, prompts with their edit box, answers with their action row, versions, feedback and follow-ups. |
 | `Composer.tsx` | The composer: files, the + menu and tools, dictation, send and stop. |
 | `Dialogs.tsx` | Share, delete, search, the file picker, voice mode. |
 | `markdown.tsx` | Markdown, code highlighting, streaming. |
 | `use-chatgpt.ts` | The state and what changes it. |
-| `chatgpt.css` | The look, from the mockup. |
+| `chatgpt.css` | The look, measured on chatgpt.com (2026-12-13). |
 
 The kit leaves out the mockup's Library, Explore GPTs and project pages,
 canvas and the settings dialog: their buttons send an `action` event, so a
@@ -458,6 +466,7 @@ screen can react (a toast, its own page). For anything else, edit the files.
 ## Preview
 
 `npm install && npm run dev` in the repo root, then open
-`/preview/?app=chatgpt` next to `/apps/chatgpt.html`: the same history and
-GPTs, with the mockup's keyword-routed canned answers streamed back through
-`respond`.
+`/preview/?app=chatgpt`: the mockup's history and GPTs, with its
+keyword-routed canned answers streamed back through `respond`. Add
+`&theme=dark` for dark mode and `&open=c-backfill` (any chat id) to start in
+a conversation.

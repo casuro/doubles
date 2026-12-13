@@ -73,7 +73,14 @@ export const ChevRight = line(<path d="m8 5.5 4.5 4.5L8 14.5" />);
 export const ChevLeft = line(<path d="M12 5.5 7.5 10l4.5 4.5" />);
 export const ArrowDown = line(<path d="M10 4v12M5.25 11.25 10 16l4.75-4.75" />);
 export const X = line(<path d="M5 5l10 10M15 5 5 15" />);
-export const Settings = line(<><circle cx="10" cy="10" r="2.5" /><path d="M10 2.75v1.5M10 15.75v1.5M17.25 10h-1.5M4.25 10h-1.5M15.13 4.87l-1.06 1.06M5.93 14.07l-1.06 1.06M15.13 15.13l-1.06-1.06M5.93 5.93 4.87 4.87" /></>);
+export function Settings(props: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M9.67 4.14a2.34 2.34 0 0 1 4.66 0 2.34 2.34 0 0 0 3.32 1.92 2.34 2.34 0 0 1 2.33 4.03 2.34 2.34 0 0 0 0 3.83 2.34 2.34 0 0 1-2.33 4.03 2.34 2.34 0 0 0-3.32 1.92 2.34 2.34 0 0 1-4.66 0 2.34 2.34 0 0 0-3.32-1.92 2.34 2.34 0 0 1-2.33-4.03 2.34 2.34 0 0 0 0-3.83 2.34 2.34 0 0 1 2.33-4.03 2.34 2.34 0 0 0 3.32-1.92" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
 export const Help = line(<><circle cx="10" cy="10" r="7.25" /><path d="M7.9 7.8a2.2 2.2 0 1 1 3.1 2c-.6.3-1 .8-1 1.45v.25" /><circle cx="10" cy="14" r=".5" fill="currentColor" /></>);
 export const Logout = line(<path d="M8 3.25H5.5a2 2 0 0 0-2 2v9.5a2 2 0 0 0 2 2H8M12.5 6.5 16 10l-3.5 3.5M16 10H7.5" />);
 export const Globe = line(<><circle cx="10" cy="10" r="7.25" /><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25z" /></>);
@@ -95,6 +102,9 @@ export const Users = line(<><circle cx="7.5" cy="7" r="3" /><path d="M2.5 16.5a5
 export const Menu = line(<path d="M3.5 6h13M3.5 10h9M3.5 14h13" />);
 export const Info = line(<><circle cx="10" cy="10" r="7.25" /><path d="M10 9.25v4.5" /><circle cx="10" cy="6.6" r=".5" fill="currentColor" /></>);
 export const Pin = line(<path d="M12.5 3 17 7.5l-2.2.8-3 3 .4 3.3-1.2 1.2-3-3L4 16l-.1-.1 3.2-4-3-3 1.2-1.2 3.3.4 3-3z" />);
+export const Images = line(<><rect x="2.75" y="2.75" width="14.5" height="14.5" rx="4" /><circle cx="12.75" cy="7.25" r="1.5" /><path d="m3 13.25 3.7-3.4a1.6 1.6 0 0 1 2.15 0L16.9 17" /></>);
+export const Apps = solid(<><circle cx="4.75" cy="4.75" r="1.6" /><circle cx="10" cy="4.75" r="1.6" /><circle cx="15.25" cy="4.75" r="1.6" /><circle cx="4.75" cy="10" r="1.6" /><circle cx="10" cy="10" r="1.6" /><circle cx="15.25" cy="10" r="1.6" /><circle cx="4.75" cy="15.25" r="1.6" /><circle cx="10" cy="15.25" r="1.6" /><circle cx="15.25" cy="15.25" r="1.6" /></>);
+export const Codex = line(<><path d="M5.5 16.25a3.75 3.75 0 0 1-.6-7.45 5.25 5.25 0 0 1 10.2.3 3.6 3.6 0 0 1-.6 7.15z" /><path d="m7.75 10.5 1.75 1.5-1.75 1.5M11 13.5h1.75" /></>);
 export const EyeOff = line(<path d="M3 3l14 14M8.3 5.2A7.8 7.8 0 0 1 10 5c4.5 0 7.25 5 7.25 5a13 13 0 0 1-2.3 2.9M5.4 6.6A13 13 0 0 0 2.75 10S5.5 15 10 15a7.3 7.3 0 0 0 3.4-.8M8.2 8.3a2.5 2.5 0 0 0 3.5 3.5" />);
 
 /** The glyphs on GPT avatars. */

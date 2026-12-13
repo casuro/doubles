@@ -11,13 +11,9 @@ import { cur, textOf, type Generation } from "./use-chatgpt";
 // edit box, and the answers with their status, thought, picture, markdown,
 // action row, version switcher, feedback card and follow-ups.
 
-const DEFAULT_SUGGESTIONS: ChatGPTSuggestion[] = [
-  { label: "Summarize a doc", icon: "doc", insert: "Summarize this doc in five bullets for a leadership update: " },
-  { label: "Write code", icon: "code", insert: "Write code for " },
-  { label: "Brainstorm", icon: "bulb", insert: "Brainstorm ideas for " },
-  { label: "Analyze data", icon: "chart", insert: "Analyze this data and tell me what stands out: " },
-  { label: "Create image", icon: "image", tool: "image" },
-];
+// chatgpt.com's desktop empty screen (December 2026) has no suggestion chips:
+// they show only when the seed passes `suggestions`.
+const DEFAULT_SUGGESTIONS: ChatGPTSuggestion[] = [];
 const SUGGESTION_ICON = { doc: I.Doc, code: I.Code, bulb: I.Bulb, chart: I.Chart, image: I.Image, globe: I.Globe, sparkle: I.Sparkle };
 
 export function Hero() {
@@ -56,7 +52,7 @@ export function Hero() {
   const suggestions = seed.suggestions ?? DEFAULT_SUGGESTIONS;
   return (
     <div className="hero-wrap">
-      <div className={`hero${gpt ? " has-starters" : ""}`}>
+      <div className={`hero${gpt ? " has-starters" : ""}${state.temporary && !gpt ? " temp" : ""}`}>
         {head}
         <div className="slot"><Composer /></div>
         {gpt ? (

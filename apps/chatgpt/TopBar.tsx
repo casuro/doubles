@@ -2,16 +2,16 @@ import { useState } from "react";
 import { Ck, Dialog, GptAvatar, openClass, useUI } from "./context";
 import * as I from "./icons";
 
-// The top bar: the model picker (or the GPT's menu), and on the right the
-// share button and the conversation's menu, or the temporary-chat switch on
-// a new chat.
+// The top bar: the GPT's menu when a GPT is open, the Chat / Work switch in
+// the middle of a new chat, and on the right the share button and the
+// conversation's menu, or the temporary-chat switch on a new chat. The model
+// picker sits in the composer, as on chatgpt.com since late 2026.
 
 export function TopBar({ shadowed }: { shadowed: boolean }) {
   const ui = useUI();
   const { chatgpt } = ui;
   const { state, chat, seed } = chatgpt;
   const gpt = state.gpt ? seed.gpts?.find((g) => g.id === state.gpt) : null;
-  const model = chatgpt.models.find((m) => m.id === state.model);
 
   let right = null;
   if (chat && chat.messages.length && !chat.temporary)
@@ -87,16 +87,13 @@ export function TopBar({ shadowed }: { shadowed: boolean }) {
           <span className="t">{gpt.name}</span>
           <I.ChevDown />
         </button>
-      ) : (
-        <button
-          className={`model-btn${openClass(ui, "model")}`}
-          aria-haspopup="menu"
-          onClick={(e) => ui.openMenu({ key: "model", anchor: e.currentTarget, cls: "model-menu", content: <ModelMenu /> })}
-        >
-          <span className="t">ChatGPT <span className="v">{model?.label ?? model?.name ?? state.model}</span></span>
-          <I.ChevDown />
-        </button>
-      )}
+      ) : null}
+      {!chat && !gpt && !state.temporary ? (
+        <div className="seg" role="tablist" aria-label="Mode">
+          <button role="tab" aria-selected="true" className="on">Chat</button>
+          <button role="tab" aria-selected="false" onClick={() => chatgpt.ui.emit({ type: "action", kind: "work" })}>Work</button>
+        </div>
+      ) : null}
       <div className="grow" />
       <div className="top-actions">
         {right}
@@ -106,7 +103,7 @@ export function TopBar({ shadowed }: { shadowed: boolean }) {
   );
 }
 
-function ModelMenu() {
+export function ModelMenu() {
   const ui = useUI();
   const { chatgpt } = ui;
   const [legacy, setLegacy] = useState(false);

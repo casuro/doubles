@@ -62,7 +62,7 @@ export function MacOS({ mac, dock = [], renderWindow, idleApp = "Finder", onTras
 
   const menus: Record<string, MenuItem[]> = {
     apple: [
-      { label: "About This Mac", run: () => mac.toast("MacBook Pro", "Apple M4 Pro, 24 GB, macOS Tahoe 26.0") },
+      { label: "About This Mac", run: () => mac.toast("MacBook Pro", "Apple M4 Pro, 24 GB, macOS Golden Gate 27.2") },
       "-",
       { label: "Dark Mode", run: theme, checked: state.theme === "dark" },
       "-",
@@ -115,7 +115,7 @@ export function MacOS({ mac, dock = [], renderWindow, idleApp = "Finder", onTras
           ))}
         </div>
         <div>
-          <span className="mb">87%<I.Battery /></span>
+          <span className="mb" aria-label="Battery"><I.Battery /></span>
           <span className="mb"><I.Wifi /></span>
           <button className="mb" aria-label="Dark Mode" onClick={theme}><I.ControlCenter /></button>
           <span className="mb clock">

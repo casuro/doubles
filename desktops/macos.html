@@ -8,54 +8,72 @@
 <style>
   :root {
     color-scheme: light;
-    --text: #1d1d1f; --text-2: #3c3c43; --text-3: rgba(60,60,67,.6); --accent: #0a84ff;
-    --bar: rgba(246,246,250,.42); --bar-text: #111; --menu: rgba(242,242,246,.82); --edge: rgba(0,0,0,.12); --line: rgba(255,255,255,.55);
-    --sep: rgba(0,0,0,.1); --win: #fff; --title: #ececec; --side: rgba(236,236,240,.9); --field: rgba(0,0,0,.06); --sel: rgba(0,0,0,.08);
-    --light-off: #d0d0d2; --dock: rgba(255,255,255,.28); --dock-edge: rgba(255,255,255,.5); --dot: rgba(0,0,0,.7);
-    --shadow: 0 22px 70px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.12);
+    --text: #1d1d1f; --text-2: #3c3c43; --text-3: rgba(60,60,67,.6); --accent: #007aff;
+    --bar-text: #fff; --bar-open: rgba(255,255,255,.22);
+    --menu: rgba(246,246,248,.78); --menu-edge: rgba(0,0,0,.1); --menu-rim: rgba(255,255,255,.7); --edge: rgba(0,0,0,.12); --line: rgba(255,255,255,.55);
+    --sep: rgba(0,0,0,.1); --win: #fff; --title: #fff; --title-sep: rgba(0,0,0,.07); --side: #efedec; --field: rgba(0,0,0,.06); --sel: rgba(0,0,0,.08);
+    --light-off: #dcdcdc; --light-rim: rgba(0,0,0,.14);
+    --dock: rgba(255,255,255,.16); --dock-rim: rgba(255,255,255,.55); --dock-edge: rgba(255,255,255,.22); --dock-sep: rgba(0,0,0,.18); --dot: rgba(0,0,0,.75);
+    --win-shadow: 0 0 0 .5px rgba(0,0,0,.16), 0 4px 12px rgba(0,0,0,.08), 0 14px 32px rgba(0,0,0,.12);
+    --win-shadow-focus: 0 0 0 .5px rgba(0,0,0,.2), 0 8px 18px rgba(0,0,0,.14), 0 28px 70px rgba(0,0,0,.3);
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --text: #f5f5f7; --text-2: #d1d1d6; --text-3: rgba(235,235,245,.55);
-    --bar: rgba(20,20,26,.38); --bar-text: #fff; --menu: rgba(38,38,44,.8); --edge: rgba(0,0,0,.5); --line: rgba(255,255,255,.12);
-    --sep: rgba(255,255,255,.12); --win: #1e1e20; --title: #2c2c2e; --side: rgba(44,44,50,.9); --field: rgba(255,255,255,.1); --sel: rgba(255,255,255,.1);
-    --light-off: #4a4a4e; --dock: rgba(30,30,36,.32); --dock-edge: rgba(255,255,255,.16); --dot: rgba(255,255,255,.8);
-    --shadow: 0 22px 70px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.3);
+    --text: #f5f5f7; --text-2: #d1d1d6; --text-3: rgba(235,235,245,.55); --accent: #0a84ff;
+    --bar-open: rgba(255,255,255,.2);
+    --menu: rgba(38,38,40,.76); --menu-edge: rgba(0,0,0,.55); --menu-rim: rgba(255,255,255,.14); --edge: rgba(0,0,0,.5); --line: rgba(255,255,255,.12);
+    --sep: rgba(255,255,255,.12); --win: #272727; --title: #272727; --title-sep: rgba(0,0,0,.5); --side: #2a2a2c; --field: rgba(255,255,255,.1); --sel: rgba(255,255,255,.1);
+    --light-off: #4b4b4d; --light-rim: rgba(0,0,0,.3);
+    --dock: rgba(28,28,32,.3); --dock-rim: rgba(255,255,255,.3); --dock-edge: rgba(255,255,255,.12); --dock-sep: rgba(255,255,255,.25); --dot: rgba(255,255,255,.85);
+    --win-shadow: 0 0 0 .5px rgba(0,0,0,.6), inset 0 0 0 .5px rgba(255,255,255,.12), 0 14px 32px rgba(0,0,0,.35);
+    --win-shadow-focus: 0 0 0 .5px rgba(0,0,0,.7), inset 0 0 0 .5px rgba(255,255,255,.16), 0 8px 18px rgba(0,0,0,.3), 0 28px 70px rgba(0,0,0,.55);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; }
-  body { font: 13px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--text); background: #1b4fb8; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  body { font: 13px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", "Helvetica Neue", Inter, Arial, sans-serif; color: var(--text); background: #8a9cc4; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; }
   input { font: inherit; color: inherit; }
   svg { display: block; }
 
-  .wall { position: fixed; inset: 0; overflow: hidden; background: radial-gradient(90% 70% at 10% 0%, #bfe3ff, transparent 55%), linear-gradient(160deg, #8fd0ff, #4a9cf5 35%, #1d5fd6 65%, #123fa8); }
-  .wall i { position: absolute; border-radius: 50%; filter: blur(40px); }
-  .wall i:nth-child(1) { width: 140vw; height: 60vh; left: -30vw; top: 28vh; transform: rotate(-14deg); background: linear-gradient(90deg, transparent, rgba(214,240,255,.85) 45%, transparent); }
-  .wall i:nth-child(2) { width: 120vw; height: 42vh; left: -10vw; top: 52vh; transform: rotate(-9deg); background: linear-gradient(90deg, transparent, #2d6bff 40%, #6a4cff 75%, transparent); opacity: .75; }
-  .wall i:nth-child(3) { width: 90vw; height: 34vh; right: -25vw; top: 8vh; transform: rotate(-22deg); background: linear-gradient(90deg, transparent, #7fe0ff 50%, #fff); opacity: .55; }
-  :root[data-theme="dark"] .wall { background: radial-gradient(90% 70% at 10% 0%, #173a7a, transparent 55%), linear-gradient(160deg, #1a3a78, #0f2a66 35%, #0b1d4d 65%, #060d2a); }
-  :root[data-theme="dark"] .wall i { opacity: .45; }
+  .wall { position: fixed; inset: 0; overflow: hidden;
+    background:
+      radial-gradient(45% 22% at 30% 44%, rgba(255,205,150,.85), transparent 75%),
+      linear-gradient(180deg, #7c94c3 0%, #9fa6c9 18%, #c4b5c6 30%, #e2c3ae 39%, #efc79f 44%, #c9a28a 47.5%, #b5a6a6 52%, #a39ea6 60%, #8e8a93 68%, #6e6870 76%, #3e383d 88%, #2a2629 100%); }
+  .wall i { position: absolute; display: block; }
+  /* the far ridge, a low line of hills on the horizon */
+  .wall i:nth-child(1) { left: 0; right: 0; top: 37%; height: 10%; --hill: #87695b; background: radial-gradient(22% 80% at 8% 100%, var(--hill) 97%, transparent 100%), radial-gradient(18% 100% at 27% 100%, var(--hill) 97%, transparent 100%), radial-gradient(16% 70% at 42% 100%, var(--hill) 97%, transparent 100%), radial-gradient(20% 85% at 58% 100%, var(--hill) 97%, transparent 100%), radial-gradient(17% 55% at 76% 100%, var(--hill) 97%, transparent 100%), radial-gradient(22% 45% at 95% 100%, var(--hill) 97%, transparent 100%); filter: blur(.8px); }
+  /* light on the water */
+  .wall i:nth-child(2) { left: 8%; width: 55%; top: 50%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,226,196,.6), transparent); filter: blur(12px); }
+  /* the near shore */
+  .wall i:nth-child(3) { left: -10%; right: -10%; top: 80%; bottom: -10%; border-radius: 50% 50% 0 0 / 40% 60% 0 0; background: linear-gradient(180deg, #403a3f, #241f23); filter: blur(10px); }
+  :root[data-theme="dark"] .wall {
+    background:
+      radial-gradient(45% 20% at 30% 45%, rgba(214,128,92,.5), transparent 75%),
+      linear-gradient(180deg, #1a2240 0%, #262b4e 20%, #3c3a5c 32%, #6a5068 41%, #8a5d5c 45%, #4a3b48 48%, #3a3848 56%, #2e2d3a 66%, #22212b 78%, #141317 100%); }
+  :root[data-theme="dark"] .wall i:nth-child(1) { --hill: #33283a; }
+  :root[data-theme="dark"] .wall i:nth-child(2) { opacity: .35; }
+  :root[data-theme="dark"] .wall i:nth-child(3) { background: linear-gradient(180deg, #17151b, #0d0c10); }
 
-  .menubar { position: fixed; inset: 0 0 auto; height: 28px; z-index: 9000; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; color: var(--bar-text); background: var(--bar); backdrop-filter: blur(40px) saturate(1.8); -webkit-backdrop-filter: blur(40px) saturate(1.8); }
+  .menubar { position: fixed; inset: 0 0 auto; height: 24px; z-index: 9000; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 11px; color: var(--bar-text); text-shadow: 0 0 6px rgba(0,0,0,.18); }
   .menubar > div { display: flex; align-items: center; min-width: 0; overflow: hidden; }
-  .mb { height: 22px; padding: 0 9px; border-radius: 5px; display: flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: 500; }
-  .mb svg { width: 17px; height: 17px; }
-  .mb.batt svg { width: 25px; height: 12px; }
-  .mb.apple svg { width: 14px; height: 17px; margin-top: -2px; }
+  .mb { height: 22px; padding: 0 10px; border-radius: 11px; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 500; }
+  .mb svg { width: 16px; height: 16px; filter: drop-shadow(0 0 4px rgba(0,0,0,.15)); }
+  .mb.batt svg { width: 24px; height: 11px; }
+  .mb.apple svg { width: 13px; height: 16px; margin-top: -2px; }
+  .mb.apple { padding: 0 11px 0 10px; }
   .mb.name { font-weight: 700; }
-  .mb.open { background: rgba(127,127,127,.28); }
-  .clock { font-variant-numeric: tabular-nums; }
-  .menu { position: fixed; z-index: 9500; min-width: 210px; padding: 5px; border-radius: 10px; background: var(--menu); backdrop-filter: blur(50px) saturate(1.8); -webkit-backdrop-filter: blur(50px) saturate(1.8); box-shadow: 0 0 0 .5px var(--edge), inset 0 0 0 .5px var(--line), 0 12px 40px rgba(0,0,0,.22); }
-  .menu .it { display: flex; width: 100%; height: 22px; align-items: center; padding: 0 10px 0 22px; border-radius: 5px; position: relative; white-space: nowrap; }
-  .menu .k { margin-left: auto; padding-left: 24px; color: var(--text-3); }
-  .menu .chk::before { content: "\2713"; position: absolute; left: 7px; font-size: 12px; }
+  .mb.open { background: var(--bar-open); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.35); }
+  .clock { font-variant-numeric: tabular-nums; word-spacing: 2px; white-space: pre; }
+  .menu { position: fixed; z-index: 9500; min-width: 220px; padding: 5px; border-radius: 13px; background: var(--menu); backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8); box-shadow: 0 0 0 .5px var(--menu-edge), inset 0 0 0 .5px var(--menu-rim), 0 10px 32px rgba(0,0,0,.2); }
+  .menu .it { display: flex; width: 100%; height: 24px; align-items: center; padding: 0 12px 0 23px; border-radius: 8px; position: relative; white-space: nowrap; }
+  .menu .k { margin-left: auto; padding-left: 28px; color: var(--text-3); }
+  .menu .chk::before { content: "\2713"; position: absolute; left: 9px; font-size: 12px; }
   .menu .it:not(.dis):hover { background: var(--accent); color: #fff; }
   .menu .it:not(.dis):hover .k { color: rgba(255,255,255,.85); }
   .menu .dis { color: var(--text-3); }
-  .menu hr { border: 0; height: 1px; background: var(--sep); margin: 5px 10px; }
+  .menu hr { border: 0; height: 1px; background: var(--sep); margin: 5px 12px; }
 
-  /* An app icon as macOS Tahoe draws it: a squircle of glass, a light rim, a soft shadow (as the React kit's AppTile). */
+  /* An app icon as macOS 27 draws it: a squircle of glass, a light rim, a soft shadow (as the React kit's AppTile). */
   .icon { position: relative; width: 100%; height: 100%; border-radius: 22.4%; display: grid; overflow: hidden; isolation: isolate; background: var(--bg, linear-gradient(180deg, #fff, #fafafc 45%, #ebebf0)); box-shadow: 0 0 0 .5px rgba(0,0,0,.07), 0 .4px .7px rgba(0,0,0,.14), 0 1.2px 2.5px rgba(0,0,0,.14); }
   @supports (corner-shape: superellipse(2)) { .icon { border-radius: 50%; corner-shape: superellipse(2.4); } }
   .icon svg { width: 100%; height: 100%; filter: drop-shadow(0 .5px .6px rgba(0,0,0,.16)); }
@@ -66,20 +84,19 @@
   .icon.bare svg { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25)); }
 
   .dock-wrap { position: fixed; inset: auto 0 6px; z-index: 8000; display: flex; justify-content: center; pointer-events: none; }
-  .dock { pointer-events: auto; position: relative; display: flex; align-items: flex-end; padding: 5px; height: 62px; border-radius: 20px; }
-  .dock::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--dock); backdrop-filter: blur(30px) saturate(1.7); -webkit-backdrop-filter: blur(30px) saturate(1.7); box-shadow: inset 0 0 0 1px var(--dock-edge), 0 0 0 .5px rgba(0,0,0,.18), 0 10px 30px rgba(0,0,0,.18); }
-  .ditem { position: relative; width: 54px; height: 50px; padding: 2px 4px; transition: transform .15s; }
-  .ditem:hover { transform: translateY(-4px); }
+  .dock { pointer-events: auto; position: relative; display: flex; align-items: center; padding: 0 8px; height: 67px; border-radius: 20px; }
+  .dock::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--dock); backdrop-filter: blur(14px) saturate(1.6) brightness(1.04); -webkit-backdrop-filter: blur(14px) saturate(1.6) brightness(1.04); box-shadow: inset 0 1px 0 var(--dock-rim), inset 0 0 0 1px var(--dock-edge), 0 0 0 .5px rgba(0,0,0,.14), 0 8px 24px rgba(0,0,0,.16); }
+  .ditem { position: relative; width: 52px; height: 39px; padding: 0 6.5px; }
   .ditem:active .icon { filter: brightness(.82); }
-  .ditem .dot { position: absolute; left: 50%; bottom: -4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--dot); opacity: 0; }
+  .ditem .dot { position: absolute; left: 50%; bottom: -8px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--dot); opacity: 0; }
   .ditem.running .dot { opacity: 1; }
-  .ditem .tip { position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); padding: 3px 10px; border-radius: 7px; background: var(--menu); box-shadow: 0 0 0 .5px var(--edge), 0 4px 14px rgba(0,0,0,.18); white-space: nowrap; opacity: 0; pointer-events: none; }
+  .ditem .tip { position: absolute; bottom: calc(100% + 22px); left: 50%; transform: translateX(-50%); height: 26px; display: flex; align-items: center; padding: 0 12px; border-radius: 13px; background: var(--menu); backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8); box-shadow: 0 0 0 .5px var(--menu-edge), inset 0 0 0 .5px var(--menu-rim), 0 4px 14px rgba(0,0,0,.16); white-space: nowrap; opacity: 0; pointer-events: none; }
   .ditem:hover .tip { opacity: 1; }
-  .dsep { width: 1px; align-self: stretch; margin: 6px 7px; background: var(--sep); }
+  .dsep { width: 1px; height: 42px; margin: 0 6px; background: var(--dock-sep); }
 
   .windows { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
-  .win { position: absolute; pointer-events: auto; display: flex; flex-direction: column; border-radius: 14px; background: var(--win); box-shadow: 0 0 0 .5px var(--edge), 0 12px 36px rgba(0,0,0,.16); overflow: hidden; }
-  .win.focused { box-shadow: 0 0 0 .5px var(--edge), var(--shadow); }
+  .win { position: absolute; pointer-events: auto; display: flex; flex-direction: column; border-radius: 16px; background: var(--win); box-shadow: var(--win-shadow); overflow: hidden; }
+  .win.focused { box-shadow: var(--win-shadow-focus); }
   .win.opening { animation: winIn .2s cubic-bezier(.2,.8,.3,1); }
   @keyframes winIn { from { transform: scale(.94); opacity: 0; } }
   .win.closing { transition: .16s ease-in; transform: scale(.95); opacity: 0; }
@@ -87,12 +104,12 @@
   .win.min { transform: translateY(40vh) scale(.08); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .35s cubic-bezier(.5,0,.3,1), opacity .35s, visibility 0s .35s; }
   .win { transition: transform .3s cubic-bezier(.2,.8,.3,1), opacity .3s; }
   .win.max { border-radius: 0; }
-  .tbar { height: 30px; flex: none; display: flex; align-items: center; background: var(--title); border-bottom: .5px solid var(--sep); }
+  .tbar { height: 32px; flex: none; display: flex; align-items: center; background: var(--title); box-shadow: 0 .5px 0 var(--title-sep); position: relative; z-index: 1; }
   .tbar .tt { position: absolute; left: 90px; right: 90px; text-align: center; font-weight: 600; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
   .win:not(.focused) .tt { opacity: .55; }
-  .lights { display: flex; gap: 8px; padding: 0 13px; height: 100%; align-items: center; z-index: 3; }
-  .win.native > .lights { position: absolute; top: 0; left: 6px; height: 52px; }
-  .lights button { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.18); display: grid; place-items: center; }
+  .lights { display: flex; gap: 9px; padding: 0 9px; height: 100%; align-items: center; z-index: 3; }
+  .win.native > .lights { position: absolute; top: 0; left: 10px; height: 52px; }
+  .lights button { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 .5px var(--light-rim); display: grid; place-items: center; }
   .lights .cl { background: #ff5f57; } .lights .mn { background: #febc2e; } .lights .zm { background: #28c840; }
   .win:not(.focused) .lights:not(:hover) button { background: var(--light-off); }
   .lights svg { width: 8px; height: 8px; opacity: 0; stroke: rgba(0,0,0,.55); fill: none; stroke-width: 1.3; stroke-linecap: round; }
@@ -147,7 +164,7 @@
   .look i { width: 62px; height: 40px; border-radius: 7px; box-shadow: 0 0 0 .5px rgba(0,0,0,.25); }
   .look.on i { box-shadow: 0 0 0 3px var(--accent); }
   .about { position: absolute; inset: 0; padding: 40px 24px 20px; display: flex; flex-direction: column; align-items: center; }
-  .about .mac { width: 150px; height: 96px; margin-bottom: 16px; border-radius: 8px 8px 3px 3px; background: #111 linear-gradient(160deg, #8fd0ff, #4a9cf5 35%, #1d5fd6 65%, #6a4cff) content-box; padding: 5px 5px 14px; box-shadow: 0 0 0 1px #9a9aa0; }
+  .about .mac { width: 150px; height: 96px; margin-bottom: 16px; border-radius: 8px 8px 3px 3px; background: #111 linear-gradient(180deg, #7c94c3, #c4b5c6 30%, #efc79f 44%, #87695b 47%, #a39ea6 60%, #2a2629) content-box; padding: 5px 5px 14px; box-shadow: 0 0 0 1px #9a9aa0; }
   .about h2 { margin: 0; font-size: 24px; }
   .about p { margin: 2px 0 14px; color: var(--text-3); font-size: 12px; }
   .about dl { display: grid; grid-template-columns: auto auto; gap: 4px 10px; margin: 0; font-size: 12px; }
@@ -219,7 +236,7 @@ function syncRunning() { for (const a of APPS) dockBtn(a.id).classList.toggle("r
 const layer = $("#windows");
 const wins = new Map(); // key -> { key, el, app, min, max, prev }
 let zTop = 20, cascade = 0, focusedKey = null;
-const workArea = () => ({ x: 0, y: 28, w: innerWidth, h: innerHeight - dock.getBoundingClientRect().height - 42 });
+const workArea = () => ({ x: 0, y: 24, w: innerWidth, h: innerHeight - dock.getBoundingClientRect().height - 36 });
 const LIGHTS = `<div class="lights">
   <button class="cl" aria-label="Close"><svg viewBox="0 0 8 8"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg></button>
   <button class="mn" aria-label="Minimize"><svg viewBox="0 0 8 8"><path d="M1.2 4h5.6"/></svg></button>
@@ -269,7 +286,7 @@ function wire(W) {
         const dx = ev.clientX - sx, dy = ev.clientY - sy;
         if (!moved && Math.hypot(dx, dy) < 3) return;
         moved = true;
-        place(el, { ...r, x: r.x + dx, y: Math.min(Math.max(28, r.y + dy), innerHeight - 60) });
+        place(el, { ...r, x: r.x + dx, y: Math.min(Math.max(24, r.y + dy), innerHeight - 60) });
       });
     });
   }
@@ -341,11 +358,11 @@ addEventListener("resize", () => { for (const W of wins.values()) if (W.max) pla
 const I = {
   cc: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="4" width="15" height="5" rx="2.5"/><circle cx="6" cy="6.5" r="1.4" fill="currentColor"/><rect x="2.5" y="11" width="15" height="5" rx="2.5"/><circle cx="14" cy="13.5" r="1.4" fill="currentColor"/></svg>`,
   wifi: `<svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 15.6a1.5 1.5 0 1 1 0 .01zM5.7 11.7a6.1 6.1 0 0 1 8.6 0l-1.3 1.3a4.3 4.3 0 0 0-6 0zM3 9a9.9 9.9 0 0 1 14 0l-1.3 1.3a8.1 8.1 0 0 0-11.4 0zM.4 6.3a13.6 13.6 0 0 1 19.2 0L18.3 7.6a11.8 11.8 0 0 0-16.6 0z"/></svg>`,
-  batt: `<svg viewBox="0 0 27 13" fill="none"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.4" stroke="currentColor" stroke-opacity=".45" stroke-width="1.1"/><rect x="2.2" y="2.2" width="16.9" height="8.6" rx="2" fill="currentColor"/><path d="M24.8 4.4v4.2c.9-.3 1.5-1.1 1.5-2.1s-.6-1.8-1.5-2.1z" fill="currentColor" fill-opacity=".45"/></svg>`,
+  batt: `<svg viewBox="0 0 24 11" fill="currentColor"><rect width="21.5" height="11" rx="3.6"/><path d="M22.6 3.6c.8.3 1.4 1 1.4 1.9s-.6 1.6-1.4 1.9z" fill-opacity=".5"/></svg>`,
   back: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>`,
   fwd: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>`,
 };
-$("#mbRight").innerHTML = `<span class="mb batt">87%${I.batt}</span><span class="mb">${I.wifi}</span>
+$("#mbRight").innerHTML = `<span class="mb batt" aria-label="Battery">${I.batt}</span><span class="mb">${I.wifi}</span>
   <button class="mb" data-menu="cc" aria-label="Control Center">${I.cc}</button><span class="mb clock" id="clock"></span>`;
 const focused = () => focusedKey ? wins.get(focusedKey) : null;
 const dark = () => document.documentElement.dataset.theme === "dark";
@@ -498,7 +515,7 @@ function settings() {
   W.refresh = () => {
     const th = document.documentElement.dataset.theme;
     $(".grp", W.el).innerHTML = `<div class="r">Appearance<span>${[["light", "#f2f2f7"], ["dark", "#1c1c1e"]].map(([k, c]) => `<button class="look${th === k ? " on" : ""}" data-look="${k}"><i style="background:${c}"></i>${k === "light" ? "Light" : "Dark"}</button>`).join("")}</span></div>` +
-      [["Wi-Fi", "Casuro"], ["Bluetooth", "On"], ["Account", ME.name], ["macOS", "Tahoe 26.0"]].map(([a, b]) => `<div class="r">${a}<span>${b}</span></div>`).join("");
+      [["Wi-Fi", "Casuro"], ["Bluetooth", "On"], ["Account", ME.name], ["macOS", "Golden Gate 27.2"]].map(([a, b]) => `<div class="r">${a}<span>${b}</span></div>`).join("");
   };
   $(".grp", W.el).onclick = e => { const l = e.target.closest("[data-look]"); if (l && l.dataset.look !== document.documentElement.dataset.theme) toggleTheme(); };
   W.refresh();
@@ -507,7 +524,7 @@ function settings() {
 function about() {
   if (wins.has("about")) return restoreWin("about");
   const W = createWindow("about", { id: "about", name: "Finder" }, `<div class="about" data-drag><div class="mac"></div><h2>MacBook Pro</h2><p>14-inch, 2024</p>
-    <dl><dt>Chip</dt><dd>Apple M4 Pro</dd><dt>Memory</dt><dd>24 GB</dd><dt>macOS</dt><dd>Tahoe 26.0</dd><dt>User</dt><dd>${ME.name}</dd></dl></div>`, { w: 280, h: 360, native: true, fixed: true, title: "About This Mac" });
+    <dl><dt>Chip</dt><dd>Apple M4 Pro</dd><dt>Memory</dt><dd>24 GB</dd><dt>macOS</dt><dd>Golden Gate 27.2</dd><dt>User</dt><dd>${ME.name}</dd></dl></div>`, { w: 280, h: 360, native: true, fixed: true, title: "About This Mac" });
   place(W.el, { x: Math.round((innerWidth - 280) / 2), y: Math.round(innerHeight * .15), w: 280, h: 360 });
 }
 

@@ -48,12 +48,12 @@ function Desktop() {
 - `renderWindow(window)`: draws windows opened without `content`, e.g. from saved state.
 - `idleApp`: the menu bar's app name when no window is focused (default "Finder").
 
-`AppIcon` draws macOS's own icons: `finder`, `safari`, `notes`, `terminal`, `settings`, `trash`, `folder`.
+`AppIcon` draws macOS's own icons: `finder`, `apps`, `safari`, `notes`, `terminal`, `settings`, `trash`, `folder`.
 
 ### App icons: pass the logo, the Dock draws the tile
 
 Every app icon (the Dock, the phone's home screen, notifications, the
-Window menu) is drawn as a macOS Tahoe icon: a squircle of glass with a
+Window menu) is drawn as a macOS 27 icon: a squircle of glass with a
 light rim and a soft shadow, the logo inside at a fixed size. Pass only the
 logo, at any size it was drawn at; it is fitted to the tile:
 
@@ -88,6 +88,19 @@ The menu bar has the Apple menu (About This Mac, Dark Mode), the focused
 app's menu and a Window menu; the Control Center icon switches dark mode.
 Cmd+W closes and Cmd+M minimizes the focused window while focus is in the desktop.
 
+## Fidelity: macOS 27 Golden Gate
+
+Drawn to the current release (macOS 27 Golden Gate, December 2026), measured
+from dated captures listed in the team's `shots-doubles/ref/sources-macos.md`.
+1px is 1pt on the Mac. The React version and `desktops/macos.html` share these values.
+
+- Menu bar: 24pt, transparent (labels straight on the wallpaper, white), SF 13pt, app name bold, titles 20pt apart; an open title is a glass capsule. Status items: solid battery, Wi-Fi, Control Center, then "Sun Dec 13  3:09 PM".
+- Menus: 13pt corners, 5pt padding, 24pt rows, an 8pt-round highlight in the accent blue (#007AFF, dark #0A84FF).
+- Windows: one 16pt corner radius for every window, 32pt title bar, traffic lights 14pt, 9pt apart, 9pt from the edge; the focused window casts the deeper shadow.
+- Dock: 48pt tiles (a 39pt icon body) 52pt apart on a 67pt Liquid Glass plate with 20pt corners, 6pt above the screen edge; a 4pt running dot under the icon; the Apps tile second (pass `<AppIcon name="apps" />`).
+- Wallpaper: our own sunset-bay stand-in in the palette of macOS 27's default; no Apple artwork.
+- Not measured, so best judgement: notification banner size (344pt wide, 22pt corners), the Liquid Glass tint values, dark-mode window colours beyond Finder's #272727.
+
 ## API reference
 
 Everything below is taken from `index.ts`, `types.ts`, `use-macos.ts`, `tile.tsx` and
@@ -104,7 +117,7 @@ import {
 ```
 
 `AppIcon` is `({ name: IconName; background?: string; bare?: boolean }) => JSX`
-with `IconName` one of `"finder" | "safari" | "notes" | "terminal" | "settings" | "trash" | "folder"`;
+with `IconName` one of `"finder" | "apps" | "safari" | "notes" | "terminal" | "settings" | "trash" | "folder"`;
 `TILES` is each name's default tile (`"none"` for the Trash and the folder,
 which have none); `bare` draws it without its tile.
 

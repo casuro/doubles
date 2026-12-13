@@ -13,7 +13,7 @@ import "./macos.css";
 
 const muted = "var(--text-3)";
 const fill: CSSProperties = { position: "absolute", inset: 0, display: "flex" };
-const side: CSSProperties = { width: 170, flex: "none", padding: "12px 10px", background: "var(--title)", borderRight: ".5px solid var(--sep)" };
+const side: CSSProperties = { width: 170, flex: "none", padding: "12px 10px", background: "var(--side)", borderRight: ".5px solid var(--sep)" };
 
 function Finder({ trash }: { trash?: boolean }) {
   const [sel, setSel] = useState<string | null>(null);
@@ -91,7 +91,7 @@ function Terminal() {
 }
 
 function Settings({ dark, toggle }: { dark: boolean; toggle: () => void }) {
-  const rows: [string, string][] = [["Wi-Fi", "Casuro"], ["Bluetooth", "On"], ["Account", "Naman Shukla"], ["macOS", "Tahoe 26.0"]];
+  const rows: [string, string][] = [["Wi-Fi", "Casuro"], ["Bluetooth", "On"], ["Account", "Naman Shukla"], ["macOS", "Golden Gate 27.2"]];
   const row: CSSProperties = { display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 40, borderTop: ".5px solid var(--sep)" };
   return (
     <div style={{ padding: 20 }}>
@@ -107,6 +107,7 @@ function Settings({ dark, toggle }: { dark: boolean; toggle: () => void }) {
 
 const WINDOWS: Record<string, MacWindowInput> = {
   finder: { id: "finder", title: "Documents", app: "Finder", dockId: "finder", width: 740, height: 440 },
+  apps: { id: "apps", title: "Apps", dockId: "apps", width: 640, height: 400 },
   safari: { id: "safari", title: "casuro.com", app: "Safari", dockId: "safari", width: 860, height: 520 },
   notes: { id: "notes", title: "Notes", dockId: "notes", width: 700, height: 440 },
   terminal: { id: "terminal", title: "naman - -zsh - 80x24", app: "Terminal", dockId: "terminal", width: 600, height: 360 },
@@ -130,7 +131,7 @@ for (const a of APPS) WINDOWS[a.id] = { id: a.id, title: a.name, dockId: a.id, w
 export function MacOSPreview() {
   const mac = useMacOS({ windows: [WINDOWS.finder, WINDOWS.notes], onEvent: (e) => console.debug("macos", e) });
   const dock: DockItem[] = [
-    ...(["finder", "safari", "notes", "terminal", "settings"] as const).map((id) => ({
+    ...(["finder", "apps", "safari", "notes", "terminal", "settings"] as const).map((id) => ({
       id, name: id === "settings" ? "System Settings" : WINDOWS[id].app ?? WINDOWS[id].title, icon: <AppIcon name={id} />, onOpen: () => mac.open(WINDOWS[id]),
     })),
     // Opening an app also brings a notification from it, with its icon.

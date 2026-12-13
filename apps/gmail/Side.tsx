@@ -21,6 +21,9 @@ export function SideStrip() {
           <Logo />
         </button>
       ))}
+      <button className="side-app" title="Contacts" aria-label="Contacts" onClick={() => gmail.toast("Contacts")}>
+        <I.ContactsLogo />
+      </button>
       <span className="side-sep" />
       <button className="side-app" title="Get add-ons" aria-label="Get add-ons" onClick={() => gmail.toast("Get add-ons")}>
         <I.Plus style={{ color: "var(--text-2)" }} />

@@ -59,11 +59,12 @@ export function ListToolbar({ list }: { list: GmailMail[] }) {
       <IconButton tip="More" onClick={() => gmail.toast("More")}><I.More /></IconButton>
       <span className="grow" />
       <span className="range">{list.length ? `1-${list.length} of ${list.length}` : "0 of 0"}</span>
-      <IconButton className="icon-btn sm" label="Newer" disabled style={{ opacity: 0.4 }}><I.ChevronLeft /></IconButton>
-      <IconButton className="icon-btn sm" label="Older" disabled style={{ opacity: 0.4 }}><I.ChevronRight /></IconButton>
-      <IconButton className="icon-btn hide-m" tip="Toggle split pane mode" onClick={() => ui.set("pane", state.pane === "right" ? "none" : "right")}>
+      <IconButton label="Newer" disabled style={{ opacity: 0.4 }}><I.ChevronLeft /></IconButton>
+      <IconButton label="Older" disabled style={{ opacity: 0.4 }}><I.ChevronRight /></IconButton>
+      <button className="pane-btn hide-m" aria-label="Toggle split pane mode" title="Toggle split pane mode" onClick={() => ui.set("pane", state.pane === "right" ? "none" : "right")}>
         <I.SplitPane />
-      </IconButton>
+        <I.Caret />
+      </button>
     </div>
   );
 }
@@ -112,7 +113,7 @@ export function Tabs() {
         const senders = t.id === "primary" ? "" : [...new Set(unread.map((m) => gmail.person(m.messages[m.messages.length - 1].from).name))].join(", ");
         return (
           <button key={t.id} role="tab" aria-selected={active} className={`tab${active ? " active" : ""}`} style={{ ["--tabc" as string]: t.color }} onClick={() => ui.show({ tab: t.id })}>
-            <t.icon />
+            {active && t.id === "primary" ? <I.InboxFilled /> : <t.icon />}
             <span className="t">
               <b>
                 {t.name}

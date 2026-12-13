@@ -11,7 +11,7 @@ import { inLabel, LABEL_COLORS } from "./use-gmail";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 const FOLDERS: { id: GmailView; name: string; icon: Icon; on?: Icon; more?: boolean }[] = [
-  { id: "inbox", name: "Inbox", icon: I.Inbox },
+  { id: "inbox", name: "Inbox", icon: I.Inbox, on: I.InboxFilled },
   { id: "starred", name: "Starred", icon: I.Star, on: I.StarFilled },
   { id: "snoozed", name: "Snoozed", icon: I.Snooze },
   { id: "sent", name: "Sent", icon: I.Send },

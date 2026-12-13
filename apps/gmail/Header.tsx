@@ -62,6 +62,9 @@ export function Header() {
       <IconButton className="icon-btn hide-m" tip="Settings" onClick={() => setQuickSettings(!quickSettings)}>
         <I.Gear />
       </IconButton>
+      <IconButton className="icon-btn hide-m" tip="Try Gemini" onClick={() => gmail.toast("Gemini in Gmail")}>
+        <I.Gemini />
+      </IconButton>
       <IconButton className="icon-btn hide-m" tip="Google apps" data-pop-anchor onClick={(e) => toggle(e, { kind: "apps" })}>
         <I.Apps />
       </IconButton>

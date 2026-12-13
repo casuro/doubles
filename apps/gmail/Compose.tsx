@@ -126,9 +126,10 @@ export function Compose() {
         <div className="send-bar">
           <span className="send">
             <button onClick={send}>Send</button>
-            <span className="more" title="More send options"><I.ChevronDown /></span>
+            <span className="more" title="More send options"><I.Caret /></span>
           </span>
           <IconButton className="icon-btn sm" tip="Formatting options"><I.Format /></IconButton>
+          <IconButton className="icon-btn sm" tip="Help me write"><I.HelpMeWrite /></IconButton>
           <IconButton className="icon-btn sm" tip="Attach files"><I.Attach /></IconButton>
           <IconButton className="icon-btn sm" tip="Insert link"><I.Link /></IconButton>
           <IconButton className="icon-btn sm" tip="Insert emoji"><I.Emoji /></IconButton>
@@ -136,6 +137,7 @@ export function Compose() {
           <IconButton className="icon-btn sm" tip="Insert photo"><I.Image /></IconButton>
           <IconButton className="icon-btn sm" tip="Toggle confidential mode"><I.Lock /></IconButton>
           <IconButton className="icon-btn sm" tip="Insert signature"><I.Signature /></IconButton>
+          <IconButton className="icon-btn sm" tip="More options"><I.More /></IconButton>
           <span className="grow" />
           <IconButton className="icon-btn sm" tip="Discard draft" onClick={ui.discardCompose}><I.Trash /></IconButton>
         </div>

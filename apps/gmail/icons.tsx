@@ -75,6 +75,18 @@ export const Scheduled = sym("M120-160v-640l572 240h-12q-35 0-66 8t-60 22L200-68
 export const AllMail = sym("M280-280q-33 0-56.5-23.5T200-360v-400q0-33 23.5-56.5T280-840h560q33 0 56.5 23.5T920-760v400q0 33-23.5 56.5T840-280H280Zm280-188L280-663v303h560v-303L560-468Zm0-98 280-194H280l280 194ZM120-120q-33 0-56.5-23.5T40-200v-500h80v500h660v80H120Zm720-546v-94H280v94-94h560v94Z");
 export const SplitPane = sym("M120-360v-80h320v80H120Zm0 160v-80h320v80H120Zm0-320v-80h320v80H120Zm0-160v-80h320v80H120Zm480 480q-33 0-56.5-23.5T520-280v-400q0-33 23.5-56.5T600-760h160q33 0 56.5 23.5T840-680v400q0 33-23.5 56.5T760-200H600Zm0-80h160v-400H600v400Zm80-200Z");
 
+export const ExpandAll = sym("M480-120 300-300l58-58 122 122 122-122 58 58-180 180ZM358-598l-58-58 180-180 180 180-58 58-122-122-122 122Z");
+
+/** "Help me write": Material's pen with a small spark, as the compose bar draws it. */
+export function HelpMeWrite(props: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor" {...props}>
+      <path transform="translate(0 96) scale(.8)" d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z" />
+      <path d="M760-920q8 64 51 107t107 51q-64 8-107 51t-51 107q-8-64-51-107t-107-51q64-8 107-51t51-107Z" />
+    </svg>
+  );
+}
+
 /** A label's tag (Material Symbols "label", filled), in its color. */
 export function LabelIcon({ color }: { color: string }) {
   return (

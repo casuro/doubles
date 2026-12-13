@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Slack, useSlack, type SlackSeed, type SlackWorkspace } from "../apps/slack";
 import { FACES } from "./faces";
 
@@ -134,7 +134,9 @@ export function SlackPreview() {
     return id !== SLACK_DEMO.me && !!p && p.online !== false && !p.bot;
   };
 
-  const slack = useSlack(SLACK_DEMO, {
+  // ?theme=dark shows the dark theme, as Slack's Preferences > Appearance would.
+  const [seed] = useState<SlackSeed>(() => (new URLSearchParams(location.search).get("theme") === "dark" ? { ...SLACK_DEMO, theme: "dark" } : SLACK_DEMO));
+  const slack = useSlack(seed, {
     onEvent(event) {
       const s = ref.current!;
       if (event.type === "send") {

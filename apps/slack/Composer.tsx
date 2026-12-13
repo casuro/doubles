@@ -30,13 +30,6 @@ export function Composer() {
   }, [draft, composer]);
   return (
     <div className={`composer-wrap${ready ? " typing" : ""}`}>
-      <div className="typing-ind" aria-live="polite">
-        {typing ? (
-          <>
-            <span className="dots"><span /><span /><span /></span> <b>{typing.name}</b> is typing...
-          </>
-        ) : null}
-      </div>
       <div className={`composer${ready ? " ready" : ""}`}>
         <div className="fmt">
           <button aria-label="Bold"><b>B</b></button>
@@ -79,7 +72,16 @@ export function Composer() {
           </div>
         </div>
       </div>
-      <div className="hint"><b>Shift + Return</b> to add a new line</div>
+      <div className="comp-under">
+        <div className="typing-ind" aria-live="polite">
+          {typing ? (
+            <>
+              <span className="dots"><span /><span /><span /></span> <b>{typing.name}</b> is typing...
+            </>
+          ) : null}
+        </div>
+        <div className="hint"><b>Shift + Return</b> to add a new line</div>
+      </div>
     </div>
   );
 }

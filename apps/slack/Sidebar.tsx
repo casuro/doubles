@@ -8,7 +8,7 @@ import { keyOf } from "./use-slack";
 
 export function TopBar({ search }: { search: RefObject<HTMLInputElement | null> }) {
   const { slack, toggleSide } = useUI();
-  const { seed, people, state } = slack;
+  const { seed, people } = slack;
   const find = (raw: string) => {
     const q = raw.trim().replace(/^[#@]/, "").toLowerCase();
     const channel = q && seed.channels.find((c) => c.id.includes(q));
@@ -23,17 +23,14 @@ export function TopBar({ search }: { search: RefObject<HTMLInputElement | null> 
         <button className="icon-btn menu-btn" aria-label="Open sidebar" style={{ color: "#fff" }} onClick={toggleSide}>
           <I.Menu />
         </button>
-        <span className="slack-logo" title="Slack" aria-label="Slack">
-          <I.SlackLogo />
-        </span>
         <div className="nav">
-          <button aria-label="Back"><I.Back /></button>
-          <button aria-label="Forward"><I.Forward /></button>
-          <button aria-label="History"><I.History /></button>
+          <button aria-label="Back"><I.Back2 /></button>
+          <button aria-label="Forward"><I.Forward2 /></button>
+          <button aria-label="History"><I.Clock /></button>
         </div>
       </div>
       <label className="search">
-        <I.Search strokeWidth={1.8} />
+        <I.SearchSmall />
         <input
           ref={search}
           placeholder={`Search ${seed.workspace.name}`}
@@ -48,10 +45,9 @@ export function TopBar({ search }: { search: RefObject<HTMLInputElement | null> 
         />
       </label>
       <div className="right">
-        <button className="help" aria-label="Toggle theme" onClick={() => slack.ui.setTheme(state.theme === "dark" ? "light" : "dark")}>
-          <I.Moon />
-        </button>
-        <button className="help" aria-label="Help"><I.Help /></button>
+        <button className="assist" aria-label="Slackbot"><I.Assistant /></button>
+        <span className="grow" />
+        <button className="help" aria-label="Help"><I.HelpCircle /></button>
       </div>
     </header>
   );
@@ -66,12 +62,14 @@ export function Rail() {
         {workspace.initial ?? workspace.name.charAt(0).toUpperCase()}
       </button>
       <div className="rail-nav">
-        <button className="rail-btn active"><span className="ico"><I.Home /></span>Home</button>
-        <button className="rail-btn"><span className="ico"><I.Bubble /></span>DMs</button>
-        <button className="rail-btn"><span className="ico"><I.Bell /></span>Activity</button>
-        <button className="rail-btn"><span className="ico"><I.Dots /></span>More</button>
+        <button className="rail-btn active"><span className="ico"><I.HomeRail /></span>Home</button>
+        <button className="rail-btn"><span className="ico"><I.DmsRail /></span>DMs</button>
+        <button className="rail-btn"><span className="ico"><I.BellRail /></span>Activity</button>
+        <button className="rail-btn"><span className="ico"><I.FilesRail /></span>Files</button>
+        <button className="rail-btn"><span className="ico"><I.MoreRail /></span>More</button>
       </div>
       <div className="spacer" />
+      <button className="rail-create" aria-label="Create new"><I.PlusRail /></button>
       <div className="me">
         <span><Avatar id={slack.me} /></span>
         <span className="presence" />
@@ -86,7 +84,7 @@ function Section({ title, children, after }: { title: string; children: ReactNod
     <div className={`section${collapsed ? " collapsed" : ""}`}>
       <button className="sec-title" onClick={() => setCollapsed(!collapsed)}>
         <I.Caret />
-        {title}
+        <span className="lbl">{title}</span>
       </button>
       <div className="sec-items">{children}</div>
       {after}
@@ -112,20 +110,39 @@ export function Sidebar() {
     <aside className="sidebar" aria-label={`${seed.workspace.name} sidebar`}>
       <div className="side-head">
         <h1>
-          {seed.workspace.name} <I.Caret style={{ width: 12, height: 12 }} />
+          {seed.workspace.name} <I.ChevronDown />
         </h1>
-        <button className="compose" aria-label="New message"><I.Pencil /></button>
+        <div className="btns">
+          <button className="side-btn" aria-label="Filter and sort"><I.Filter /></button>
+          <button className="compose" aria-label="New message"><I.Compose /></button>
+        </div>
       </div>
+      <label className="jump">
+        <I.SearchSmall />
+        <input placeholder="Find conversation..." aria-label="Find a conversation" autoComplete="off" onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          const q = e.currentTarget.value.trim().replace(/^[#@]/, "").toLowerCase();
+          const channel = q && seed.channels.find((c) => c.id.includes(q));
+          const person = q && Object.values(people).find((p) => p.name.toLowerCase().includes(q));
+          if (channel) slack.open({ channel: channel.id });
+          else if (person) slack.open({ dm: person.id });
+          e.currentTarget.value = "";
+        }} />
+      </label>
       <div className="side-scroll">
-        <button className="item"><I.Bubble /><span className="lbl">Threads</span></button>
-        <button className="item"><I.At /><span className="lbl">Mentions &amp; reactions</span></button>
-        <button className="item">
-          <I.Bookmark />
-          <span className="lbl">Later</span>
-          {seed.later ? <span className="badge" style={{ background: "rgba(255,255,255,.2)" }}>{seed.later}</span> : null}
-        </button>
+        <button className="item"><I.Threads /><span className="lbl">Threads</span></button>
+        <button className="item"><I.Headphones /><span className="lbl">Huddles</span></button>
+        <button className="item"><I.Drafts /><span className="lbl">Drafts &amp; sent</span></button>
+        <button className="item"><I.Directory /><span className="lbl">Directories</span></button>
+        {seed.later ? (
+          <button className="item">
+            <I.Bookmark />
+            <span className="lbl">Later</span>
+            <span className="badge">{seed.later}</span>
+          </button>
+        ) : null}
 
-        <Section title="Channels" after={<button className="item add-row"><span className="plus">+</span><span className="lbl">Add channels</span></button>}>
+        <Section title="Channels" after={<button className="item add-row"><span className="plus"><I.PlusRail /></span><span className="lbl">Add channels</span></button>}>
           {seed.channels.map((c) => {
             const key = keyOf({ channel: c.id });
             const active = current === key;
@@ -139,7 +156,7 @@ export function Sidebar() {
                 aria-current={active ? "page" : undefined}
                 onClick={() => slack.open({ channel: c.id })}
               >
-                <span className="hash">#</span>
+                <span className="hash"><I.Hash /></span>
                 <span className="lbl">{c.id}</span>
                 {state.huddles[key] ? <span className="hud" title="Huddle in progress"><I.Headphones /></span> : null}
                 {unread && cs.mentions ? <span className="badge">{cs.mentions}</span> : null}
@@ -148,7 +165,7 @@ export function Sidebar() {
           })}
         </Section>
 
-        <Section title="Direct messages" after={<button className="item add-row"><span className="plus">+</span><span className="lbl">Add coworkers</span></button>}>
+        <Section title="Direct messages" after={<button className="item add-row"><span className="plus"><I.PlusRail /></span><span className="lbl">Add coworkers</span></button>}>
           {dmIds.map((id) => {
             const p = people[id];
             const key = keyOf({ dm: id });

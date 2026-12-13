@@ -87,6 +87,7 @@ export function HuddleSlot() {
   return (
     <button className="huddle-pill" title="Start a huddle" aria-label="Start a huddle" onClick={() => slack.ui.joinHuddle(key)}>
       <I.Headphones />
+      <I.ChevronDown className="chev" />
     </button>
   );
 }

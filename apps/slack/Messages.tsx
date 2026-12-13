@@ -27,7 +27,7 @@ export function MessageList({ messages, newFrom, inThread = false }: { messages:
 function MessageGroup({ message, prev, newDay, isNew, inThread }: { message: SlackMessage; prev: SlackMessage | null; newDay: boolean; isNew: boolean; inThread: boolean }) {
   return (
     <>
-      {newDay ? <div className="divider"><span>{dayLabel(message.at)}</span></div> : null}
+      {newDay ? <div className="divider"><span>{dayLabel(message.at)}<I.ChevronDown /></span></div> : null}
       {isNew ? <div className="divider new"><em>New</em></div> : null}
       {message.huddle ? <HuddleCard message={message} /> : <Message message={message} prev={isNew ? null : prev} inThread={inThread} />}
     </>

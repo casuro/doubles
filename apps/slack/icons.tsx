@@ -64,6 +64,48 @@ export const Audio = outline(<><rect x="7.5" y="3" width="5" height="9" rx="2.5"
 export const Send = solid(<path d="M3 3l15 7-15 7 2-7zm2 7h6" />);
 export const Close = outline(<path d="M5 5l10 10M15 5L5 15" />, 1.8);
 
+// The frame's newer icons (Slack, 2026): drawn on the 20px grid at 1.5 stroke.
+export const Star = rounded(<path d="M10 2.8l2.2 4.5 4.9.7-3.6 3.5.9 4.9L10 14.1l-4.4 2.3.9-4.9L2.9 8l4.9-.7z" />);
+export const Person = rounded(<><circle cx="10" cy="6.5" r="3.5" /><path d="M3.5 17c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5" /></>);
+export const Hash = rounded(<path d="M8 3l-2 14M14 3l-2 14M3.5 7.5h14M2.5 12.5h14" />);
+export const ChevronDown = rounded(<path d="M5.5 8l4.5 4.5L14.5 8" />);
+export const Filter = rounded(<path d="M3 5h14M5.5 10h9M8 15h4" />);
+export const Compose = rounded(<><path d="M9 3.5H5A1.5 1.5 0 003.5 5v10A1.5 1.5 0 005 16.5h10a1.5 1.5 0 001.5-1.5v-4" /><path d="M14.5 2.8l2.7 2.7L10 12.7H7.3V10z" /></>);
+export const Threads = rounded(<><path d="M3 4.5A1.5 1.5 0 014.5 3h11A1.5 1.5 0 0117 4.5v7a1.5 1.5 0 01-1.5 1.5H9l-4 3.5V13h-.5A1.5 1.5 0 013 11.5z" /><path d="M7 7h6M7 9.8h4" /></>);
+export const Drafts = rounded(<path d="M3 3.5l14 6.5-14 6.5 2.5-6.5zM5.5 10H11" />);
+export const Directory = rounded(<><rect x="3.5" y="3" width="13" height="14" rx="2" /><circle cx="10" cy="8.5" r="2" /><path d="M6.5 14c.6-1.8 2-2.7 3.5-2.7s2.9.9 3.5 2.7" /></>);
+export const Lock = rounded(<><rect x="4.5" y="9" width="11" height="8" rx="1.5" /><path d="M7 9V6.5a3 3 0 016 0V9" /></>);
+export const FilesRail = rounded(<><path d="M4 5.5A1.5 1.5 0 015.5 4h4l2 2h3A1.5 1.5 0 0116 7.5v7a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 014 14.5z" /></>);
+export const HomeRail = solid(<path d="M9.2 2.6a1.3 1.3 0 011.6 0l6 4.8c.3.3.5.6.5 1V16a1.5 1.5 0 01-1.5 1.5h-3.3v-4.7a2.5 2.5 0 00-5 0v4.7H4.2A1.5 1.5 0 012.7 16V8.4c0-.4.2-.7.5-1z" />);
+export const DmsRail = rounded(<><path d="M12.5 7.5a4.5 4.5 0 10-8.3 2.4L3.5 13l3.1-.7a4.5 4.5 0 001.3.5" /><path d="M8 12a4.5 4.5 0 108.3 2.4l.7 3.1-3.1-.7A4.5 4.5 0 018 12z" /></>);
+export const BellRail = rounded(<path d="M10 2.8a5 5 0 015 5v3.3l1.5 2.9h-13L5 11.1V7.8a5 5 0 015-5zM8 16.8a2 2 0 004 0" />);
+export const MoreRail = solid(<><circle cx="4.5" cy="10" r="1.6" /><circle cx="10" cy="10" r="1.6" /><circle cx="15.5" cy="10" r="1.6" /></>);
+export const PlusRail = rounded(<path d="M10 4.5v11M4.5 10h11" />);
+export const Kebab = solid(<><circle cx="10" cy="4.5" r="1.5" /><circle cx="10" cy="10" r="1.5" /><circle cx="10" cy="15.5" r="1.5" /></>);
+export const MessagesTab = solid(<path d="M10 2.5c-4.4 0-7.5 2.9-7.5 6.7 0 1.9.8 3.6 2.2 4.8l-.6 3c-.1.4.3.7.7.5l3.3-1.6c.6.1 1.2.2 1.9.2 4.4 0 7.5-2.9 7.5-6.9S14.4 2.5 10 2.5zM6.5 8.3h7v1.4h-7zm0 2.6h4.5v1.4H6.5z" />);
+export const FolderTab = rounded(<path d="M3 5.5A1.5 1.5 0 014.5 4h3.7l1.8 2h5.5A1.5 1.5 0 0117 7.5v7a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 14.5z" />);
+export const CanvasTab = rounded(<><path d="M5 3h7l3.5 3.5V16a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" /><path d="M12 3v3.5h3.5M7 10h6M7 13h4" /></>);
+export const SearchSmall = rounded(<><circle cx="8.8" cy="8.8" r="5.3" /><path d="M12.8 12.8l4.2 4.2" /></>);
+export const Back2 = rounded(<path d="M16 10H4.5M9 5l-5 5 5 5" />);
+export const Forward2 = rounded(<path d="M4 10h11.5M11 5l5 5-5 5" />);
+export const Clock = rounded(<><circle cx="10" cy="10" r="7" /><path d="M10 6v4.2l2.8 1.8" /></>);
+export const HelpCircle = rounded(<><circle cx="10" cy="10" r="7.5" /><path d="M7.9 7.9a2.2 2.2 0 014.2.9c0 1.5-2.1 1.8-2.1 3.2" /><circle cx="10" cy="14.4" r=".4" fill="currentColor" /></>);
+
+/** The top bar's AI assistant button: Slack's four-colour mark as a sparkle. */
+export function Assistant(props: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" {...props}>
+      <defs>
+        <linearGradient id="slack-assist" x1="3" y1="3" x2="17" y2="17" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#36c5f0" /><stop offset=".35" stopColor="#2eb67d" /><stop offset=".65" stopColor="#ecb22e" /><stop offset="1" stopColor="#e01e5a" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="16" height="16" rx="5" fill="url(#slack-assist)" />
+      <path d="M10 5.2c.4 2.6 2.2 4.4 4.8 4.8-2.6.4-4.4 2.2-4.8 4.8-.4-2.6-2.2-4.4-4.8-4.8 2.6-.4 4.4-2.2 4.8-4.8z" fill="#fff" />
+    </svg>
+  );
+}
+
 const SLASH = <path d="M3.5 3.5l13 13" />;
 export const Headphones = rounded(<><path d="M3.5 12.5V10a6.5 6.5 0 0113 0v2.5" /><rect x="2.5" y="11.5" width="4" height="5.5" rx="1.5" /><rect x="13.5" y="11.5" width="4" height="5.5" rx="1.5" /></>);
 export const Mic = rounded(<><rect x="7.5" y="2.5" width="5" height="9.5" rx="2.5" /><path d="M4.5 9.5a5.5 5.5 0 0011 0M10 15v2.5" /></>);

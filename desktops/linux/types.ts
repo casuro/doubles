@@ -13,12 +13,24 @@ export interface LinuxWindowInput {
   /** Header bar extras, left of the title and right of it (before the window buttons). */
   headerStart?: ReactNode;
   headerEnd?: ReactNode;
+  /** A libadwaita split view: a sidebar with its own header bar (as Files and Settings have), left of the content. */
+  sidebar?: LinuxSidebar;
   /** Size and place in the desktop area (right of the dock, below the top bar). Defaults: 720x480, cascaded. */
   width?: number;
   height?: number;
   x?: number;
   y?: number;
   maximized?: boolean;
+}
+
+/** The sidebar of a split window: its header bar (start, title, end) over its content, on the sidebar color. */
+export interface LinuxSidebar {
+  content: ReactNode;
+  title?: ReactNode;
+  start?: ReactNode;
+  end?: ReactNode;
+  /** Default 180, as Files. */
+  width?: number;
 }
 
 export interface LinuxWindow extends LinuxWindowInput {

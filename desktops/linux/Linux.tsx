@@ -4,10 +4,11 @@ import type { LinuxApp, LinuxWindow } from "./types";
 import type { LinuxDesktop } from "./use-linux";
 import "./linux.css";
 
-// An Ubuntu (GNOME 46) desktop, as in desktops/linux.html: top bar, Ubuntu
-// Dock, app grid and windows that hold any React content. Give it a desktop
-// from useLinux(); it fills the box it is put in (give that box a height),
-// and under 760px wide it becomes an app grid whose apps open full screen.
+// An Ubuntu 26.04 LTS desktop (GNOME 50, Yaru): top bar, Quick Settings,
+// Ubuntu Dock, app grid and libadwaita windows that hold any React content.
+// Give it a desktop from useLinux(); it fills the box it is put in (give that
+// box a height), and under 760px wide it becomes an app grid whose apps open
+// full screen.
 
 export interface LinuxProps {
   linux: LinuxDesktop;
@@ -17,6 +18,8 @@ export interface LinuxProps {
   renderWindow?: (window: LinuxWindow) => ReactNode;
   /** Super opens the app grid, Escape closes it, Ctrl+W closes the focused window (default true). */
   keyboard?: boolean;
+  /** The Trash at the end of the dock and the Home icon on the desktop, as Ubuntu shows them (default true). A click on either opens the app with id "trash" or "files" when there is one, else sends `launch`. */
+  places?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -33,13 +36,14 @@ function useNow() {
   return now;
 }
 
-export function Linux({ linux, apps = [], renderWindow, keyboard = true, className, style }: LinuxProps) {
+export function Linux({ linux, apps = [], renderWindow, keyboard = true, places = true, className, style }: LinuxProps) {
   const { state } = linux;
   const [grid, setGrid] = useState(false);
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [toggles, setToggles] = useState({ wifi: true, bt: true });
+  const [toggles, setToggles] = useState({ wifi: true, bt: false, dnd: false });
+  const [volume, setVolume] = useState(62);
   const area = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const now = useNow();
@@ -71,6 +75,13 @@ export function Linux({ linux, apps = [], renderWindow, keyboard = true, classNa
       const y = input.y ?? Math.max(12, ((r?.height ?? 0) - height) / 2 - 40 + n * 28);
       linux.open({ ...input, id: app.id, width, height, x, y });
     }
+  }
+
+  // The Trash and the desktop's Home icon open an app of that id when there is one.
+  function place(id: string) {
+    const app = apps.find((a) => a.id === id);
+    if (app) launch(app);
+    else { showGrid(false); linux.emit({ type: "launch", app: id }); }
   }
 
   // Keyboard: Super alone toggles the app grid, as in GNOME.
@@ -106,28 +117,42 @@ export function Linux({ linux, apps = [], renderWindow, keyboard = true, classNa
       style={style}
       onPointerDown={(e) => { if (menu && !(e.target as Element).closest(".lx-qs, .lx-status")) setMenu(false); }}
     >
-      <div className="lx-wall"><I.Wallpaper /></div>
+      <div className="lx-wall"><I.Wallpaper dark={state.dark} /></div>
+      {places && (
+        <button className="lx-desk" onDoubleClick={() => place("files")}>
+          <I.FolderIcon glyph="home" />Home
+        </button>
+      )}
 
       <header className="lx-panel">
         <button className="lx-pbtn lx-ws" aria-label="Activities" aria-pressed={grid} onClick={() => showGrid(!grid)}><i /><i /></button>
-        <span className="lx-clock">{MONTHS[now.getMonth()]} {now.getDate()}&nbsp;&nbsp;{pad(now.getHours())}:{pad(now.getMinutes())}</span>
+        {/* GNOME's clock: "%b %-d", an en space, "%R" */}
+        <button className="lx-pbtn lx-clock" aria-label="Date and notifications">{MONTHS[now.getMonth()]} {now.getDate()}{"\u2002"}{pad(now.getHours())}:{pad(now.getMinutes())}</button>
         <button className={`lx-pbtn lx-status${menu ? " lx-open" : ""}`} aria-label="System menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-          <I.Wifi /><I.Volume /><I.Battery /><I.Power />
+          <I.Wifi /><I.Volume /><I.Battery />
         </button>
       </header>
 
       {menu && (
         <div className="lx-qs" role="dialog" aria-label="Quick Settings">
           <div className="lx-qs-top">
-            <span className="lx-pct"><I.Battery />84 %</span>
+            <button className="lx-pct" aria-label="Battery 84 %"><I.Battery />84 %</button>
+            <button className="lx-round" aria-label="Take Screenshot" onClick={() => { setMenu(false); linux.toast("Screenshot", "Not available in this mockup."); }}><I.Screenshot /></button>
+            <button className="lx-round" aria-label="Settings" onClick={() => { const s = apps.find((a) => a.id === "settings"); setMenu(false); if (s) launch(s); }}><I.Gear /></button>
+            <span className="lx-grow" />
             <button className="lx-round" aria-label="Lock" onClick={() => { setMenu(false); linux.toast("Lock", "Not available in this mockup."); }}><I.Lock /></button>
             <button className="lx-round" aria-label="Power Off" onClick={() => { setMenu(false); linux.toast("Power Off", "Not available in this mockup."); }}><I.Power /></button>
           </div>
-          <label className="lx-slider"><I.Volume /><input type="range" defaultValue={62} aria-label="Volume" /></label>
+          <label className="lx-slider">
+            <I.Volume />
+            <input type="range" value={volume} aria-label="Volume" style={{ "--v": `${volume}%` } as CSSProperties} onChange={(e) => setVolume(Number(e.target.value))} />
+          </label>
           <div className="lx-toggles">
-            <Toggle on={toggles.wifi} icon={<I.Wifi />} name="Wi-Fi" sub={toggles.wifi ? "Casuro HQ" : "Off"} onClick={() => setToggles({ ...toggles, wifi: !toggles.wifi })} />
-            <Toggle on={toggles.bt} icon={<I.Bluetooth />} name="Bluetooth" sub={toggles.bt ? "On" : "Off"} onClick={() => setToggles({ ...toggles, bt: !toggles.bt })} />
-            <Toggle on={state.dark} icon={<I.Moon />} name="Dark Style" sub={state.dark ? "On" : "Off"} onClick={() => linux.setDark(!state.dark)} />
+            <Toggle on={toggles.wifi} menu icon={<I.Wifi />} name="Wi-Fi" sub={toggles.wifi ? "Casuro HQ" : undefined} onClick={() => setToggles({ ...toggles, wifi: !toggles.wifi })} />
+            <Toggle on={toggles.bt} menu icon={<I.Bluetooth />} name="Bluetooth" onClick={() => setToggles({ ...toggles, bt: !toggles.bt })} />
+            <Toggle on={false} menu icon={<I.PowerMode />} name="Power Mode" sub="Balanced" onClick={() => {}} />
+            <Toggle on={state.dark} icon={<I.Moon />} name="Dark Style" onClick={() => linux.setDark(!state.dark)} />
+            <Toggle on={toggles.dnd} icon={<I.BellOff />} name="Do Not Disturb" onClick={() => setToggles({ ...toggles, dnd: !toggles.dnd })} />
           </div>
         </div>
       )}
@@ -141,8 +166,14 @@ export function Linux({ linux, apps = [], renderWindow, keyboard = true, classNa
             </button>
           );
         })}
+        {places && <>
+          <span className="lx-sep" />
+          <button className={`lx-dk${state.windows.some((x) => x.id === "trash") ? " lx-run" : ""}${front?.id === "trash" && !grid ? " lx-on" : ""}`} aria-label="Trash" onClick={() => place("trash")}>
+            <span className="lx-ico"><I.TrashIcon /></span>
+          </button>
+        </>}
         <span className="lx-grow" />
-        <button className={`lx-dk${grid ? " lx-on" : ""}`} aria-label="Show Apps" onClick={() => showGrid(!grid)}>
+        <button className={`lx-dk lx-apps-btn${grid ? " lx-on" : ""}`} aria-label="Show Apps" onClick={() => showGrid(!grid)}>
           <span className="lx-ico"><I.ShowApps /></span>
         </button>
       </nav>
@@ -159,11 +190,18 @@ export function Linux({ linux, apps = [], renderWindow, keyboard = true, classNa
             onKeyDown={(e) => { if (e.key === "Enter" && found[0]) launch(found[0]); }}
           />
         </label>
+        <div className="lx-thumbs" aria-hidden="true">
+          <div className="lx-thumb">
+            <I.Wallpaper dark={state.dark} />
+            {state.windows.filter((w) => !w.minimized).sort((a, b) => a.z - b.z).map((w) => <Mini key={w.id} w={w} area={area} />)}
+          </div>
+          <div className="lx-thumb"><I.Wallpaper dark={state.dark} /></div>
+        </div>
         <div className="lx-apps">
           {found.map((a) => (
             <button key={a.id} className="lx-app" onClick={() => launch(a)}>
               <span className="lx-ico">{a.icon}</span>
-              {a.name}
+              <span>{a.name}</span>
             </button>
           ))}
         </div>
@@ -188,13 +226,28 @@ export function Linux({ linux, apps = [], renderWindow, keyboard = true, classNa
   );
 }
 
-function Toggle({ on, icon, name, sub, onClick }: { on: boolean; icon: ReactNode; name: string; sub: string; onClick: () => void }) {
+// A Quick Settings toggle: a 48px squircle, its menu arrow split off when it has one.
+function Toggle({ on, icon, name, sub, menu, onClick }: { on: boolean; icon: ReactNode; name: string; sub?: string; menu?: boolean; onClick: () => void }) {
   return (
-    <button className={`lx-toggle${on ? " lx-on" : ""}`} aria-pressed={on} onClick={onClick}>
-      {icon}
-      <span><b>{name}</b><small>{sub}</small></span>
-    </button>
+    <div className={`lx-toggle${on ? " lx-on" : ""}`}>
+      <button aria-pressed={on} onClick={onClick}>
+        {icon}
+        <span><b>{name}</b>{sub && <small>{sub}</small>}</span>
+      </button>
+      {menu && <button className="lx-arrow" aria-label={`${name} settings`}><I.Forward /></button>}
+    </div>
   );
+}
+
+// A window as a box in a workspace thumbnail.
+function Mini({ w, area }: { w: LinuxWindow; area: RefObject<HTMLDivElement | null> }) {
+  const r = area.current?.getBoundingClientRect();
+  const W = r?.width || 1, H = r?.height || 1;
+  const pct = (n: number, of: number) => `${(n / of) * 100}%`;
+  const box: CSSProperties = w.maximized
+    ? { left: 0, top: 0, width: "100%", height: "100%" }
+    : { left: pct(w.x, W), top: pct(w.y, H), width: pct(w.width, W), height: pct(w.height, H) };
+  return <i style={box} />;
 }
 
 // Inline: the kit's stylesheet stops at .lx-content, so what goes in a window keeps the page's styles.
@@ -246,34 +299,48 @@ function Window({ w, linux, focused, area, onDrag, children }: WindowProps) {
   };
 
   const box: CSSProperties = w.maximized ? { inset: 0, zIndex: w.z } : { left: w.x, top: w.y, width: w.width, height: w.height, zIndex: w.z };
+  const header = (className: string, content: ReactNode) => (
+    <header
+      className={className}
+      onPointerDown={start("move")}
+      onPointerMove={move}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onDoubleClick={(e) => { if (!(e.target as Element).closest("button, input")) linux.toggleMaximize(w.id); }}
+    >
+      {content}
+    </header>
+  );
+  const sb = w.sidebar;
   return (
     <section
-      className={`lx-win${focused ? " lx-focused" : ""}${w.maximized ? " lx-max" : ""}`}
+      className={`lx-win${sb ? " lx-split" : ""}${focused ? " lx-focused" : ""}${w.maximized ? " lx-max" : ""}`}
       style={box}
       hidden={w.minimized}
       aria-label={typeof w.title === "string" ? w.title : undefined}
       onPointerDownCapture={() => { if (!focused) linux.focus(w.id); }}
     >
-      <header
-        className="lx-hb"
-        onPointerDown={start("move")}
-        onPointerMove={move}
-        onPointerUp={end}
-        onPointerCancel={end}
-        onDoubleClick={(e) => { if (!(e.target as Element).closest("button, input")) linux.toggleMaximize(w.id); }}
-      >
-        {w.headerStart}
-        <span className="lx-title">{w.title}</span>
-        <span className="lx-grow" />
-        {w.headerEnd}
-        <span className="lx-ctl">
-          <button aria-label="Minimize" onClick={() => linux.minimize(w.id)}><I.Minimize /></button>
-          <button aria-label={w.maximized ? "Restore" : "Maximize"} onClick={() => linux.toggleMaximize(w.id)}>{w.maximized ? <I.Restore /> : <I.Maximize />}</button>
-          <button className="lx-x" aria-label="Close" onClick={() => linux.close(w.id)}><I.Close /></button>
-        </span>
-      </header>
-      <div className="lx-body">
-        <div className="lx-content" style={CONTENT}>{children}</div>
+      {sb && (
+        <aside className="lx-sb" style={{ width: sb.width ?? 180 }}>
+          {header("lx-hb", <>{sb.start}<span className="lx-title">{sb.title}</span><span className="lx-grow" />{sb.end}</>)}
+          <div className="lx-content" style={CONTENT}>{sb.content}</div>
+        </aside>
+      )}
+      <div className="lx-main">
+        {header("lx-hb", <>
+          {w.headerStart}
+          <span className="lx-title">{w.title}</span>
+          <span className="lx-grow" />
+          {w.headerEnd}
+          <span className="lx-ctl">
+            <button aria-label="Minimize" onClick={() => linux.minimize(w.id)}><I.Minimize /></button>
+            <button aria-label={w.maximized ? "Restore" : "Maximize"} onClick={() => linux.toggleMaximize(w.id)}>{w.maximized ? <I.Restore /> : <I.Maximize />}</button>
+            <button className="lx-x" aria-label="Close" onClick={() => linux.close(w.id)}><I.Close /></button>
+          </span>
+        </>)}
+        <div className="lx-body">
+          <div className="lx-content" style={CONTENT}>{children}</div>
+        </div>
       </div>
       {["e", "s", "se"].map((d) => (
         <span key={d} className={`lx-rz lx-rz-${d}`} onPointerDown={start(d)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} />

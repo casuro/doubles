@@ -122,7 +122,7 @@
     .topbar .help:hover { background: var(--window-btn); color: #fff; }
     .topbar .help svg { width: 18px; height: 18px; }
 
-    .body { display: grid; grid-template-columns: 70px var(--side-w) 1fr; min-height: 0; background: var(--window); padding: 0 4px 4px 0; }
+    .body { display: grid; grid-template-columns: 70px var(--side-w) 1fr; grid-template-rows: minmax(0, 1fr); min-height: 0; background: var(--window); padding: 0 4px 4px 0; }
     .body.thread-open { grid-template-columns: 70px var(--side-w) 1fr 400px; }
     /* The content panel's frame: drawn on its three parts so they stay one box. */
     .sidebar { border: 1px solid var(--panel-line); border-right: 0; border-radius: 8px 0 0 0; }

@@ -1,7 +1,10 @@
 # Zoom (React)
 
-`apps/zoom.html` as React components: Zoom's in-meeting window, the same
-look pixel for pixel, with the sample data swapped for props. Like a shadcn
+Zoom Workplace's in-meeting window as React components, with the sample data
+swapped for props. It follows the current client (the 6.7 toolbar of
+December 2025 and the 7.2 tiles and appearance of September 2026), measured
+from Zoom's own macOS captures; `apps/zoom.html` is the older mockup it
+started from, and where they differ the React version leads. Like a shadcn
 component, you copy the folder into your project and it is yours: use it as
 it is, or change any file for what your screen needs.
 
@@ -11,8 +14,11 @@ cp -r apps/zoom src/apps/zoom
 
 It needs only React 19. The styles are plain CSS scoped to `.kit-zoom`, so
 they neither leak into the rest of the page nor pick up its styles (Tailwind
-included), and Lato is embedded, so nothing loads from the network. The
-meeting window is always dark, like the real client.
+included), and it draws with the system font, as Zoom does (SF Pro on a Mac,
+Segoe UI on Windows), so nothing loads from the network. The meeting is dark
+by default, as Zoom keeps it; `theme: "light"` in the seed (or Light under
+More > Settings > Appearance) turns the top bar, toolbar, panels, menus and
+dialogs light, and the video area stays dark.
 
 ## Use
 
@@ -112,7 +118,7 @@ The signed-in person's actions arrive through `onEvent`:
 | `{ type: "admit", person }` / `{ type: "deny", person }` | They admit someone from the waiting room, or remove them from it. |
 | `{ type: "participant", action, person }` | As host: mute, ask to unmute, ask to start video, stop video, lower a hand, pin, spotlight, put in the waiting room, remove. Asking only asks: answer with `zoom.mute` or `zoom.camera`. |
 | `{ type: "mute-all", allowUnmute }` / `{ type: "invite", people }` | Mute All; the Invite dialog (bring them in with `zoom.join`). |
-| `{ type: "view", view }` / `{ type: "captions", on }` / `{ type: "security", setting, on }` / `{ type: "app", name }` | The View menu, captions, the Security menu, an app in the Apps panel. |
+| `{ type: "view", view }` / `{ type: "captions", on }` / `{ type: "security", setting, on }` / `{ type: "app", name }` | The View menu, captions, the Host tools panel (formerly Security), an app in the Apps panel or the top bar's AI Companion (`name: "AI Companion"`). |
 | `{ type: "annotate", surface, tool }` | They draw, stamp or erase on the whiteboard or a shared screen. The marks are on a canvas, which nothing can read, so record this if they matter. |
 | `{ type: "end" }` / `{ type: "leave" }` / `{ type: "rejoin" }` | They end the meeting for all, leave it, or rejoin from the "You left" screen. |
 
@@ -132,7 +138,7 @@ import {
   type ZoomProps, type ZoomMeetingApi, type ZoomOptions, type Person,
   type ZoomSeed, type ZoomState, type ZoomEvent, type ZoomPerson, type ZoomMeeting,
   type ZoomChatInput, type ZoomChatMessage, type ZoomScreen, type ZoomWhiteboard, type ZoomNote,
-  type ZoomApp, type ZoomShare, type ZoomSecurity,
+  type ZoomApp, type ZoomShare, type ZoomSecurity, type ZoomTheme, type ZoomPanel,
 } from "./apps/zoom";
 // The launcher logo and its Dock tile are not re-exported by index.ts (see the repo README):
 import { AppLogo, appTile } from "./apps/zoom/icons";
@@ -172,6 +178,7 @@ interface ZoomSeed {
   apps?: ZoomApp[];                        // the Apps panel
   share?: { by: string; screen: string };  // someone already sharing (must be a participant)
   view?: "gallery" | "speaker";            // default "gallery"
+  theme?: "dark" | "light";                // Zoom's appearance; default "dark"
 }
 
 interface ZoomMeeting {
@@ -275,10 +282,12 @@ type ZoomEvent =
 "left" | "ended"`, `startedAt`, `host`, `people` (in the meeting, `me`
 first), `waiting`, `muted`, `video` (cameras on), `hands` (id to ms),
 `feedback`, `audio`, `view`, `hideSelf`, `hideNonVideo`, `pinned`,
-`spotlight`, `panels`, `chat: ZoomChatMessage[]` (`{ id, from, to, text, at,
+`spotlight`, `panels` (`participants`, `chat`, `apps`, and `host` and
+`settings`, which states saved before they existed lack), `chat: ZoomChatMessage[]` (`{ id, from, to, text, at,
 file?, system? }`), `chatTo`, `unread`, `share: ZoomShare | null` (`{ by,
 kind, screen, title?, notes?, paused?, annotate?, fit?, sideBySide? }`),
-`recording`, `captions`, `notice`, `security`, `sounds`, `seq`. Save it
+`recording`, `captions`, `notice`, `security`, `sounds`, `theme?` (absent
+means dark), `seq`. Save it
 whenever it changes and pass it back as `useZoom(seed, { restore })`. Who is
 speaking, the caption line and reactions are not in it.
 
@@ -305,7 +314,7 @@ Worth knowing before you build on it:
   `{ type: "mute" }`; it does not mute the real microphone of `casuro.call`.
 - `say()` replaces the speaking list with just that person and leaves it
   there: call `speaking([])` (or your own list) when they stop.
-- Captions show only after the person turns them on (Show Captions); the
+- Captions show only after the person turns them on (More > Show captions); the
   world has no call for it. `state.captions` says whether they are on.
 - `speaking()` replaces the whole list each time, so keep your own record of
   who is talking when the agent and the candidate report separately.
@@ -440,15 +449,15 @@ The files are small and do one thing each:
 
 | File | What it is |
 | --- | --- |
-| `Zoom.tsx` | The window, the top bar with the meeting info and View menu, the waiting room notice, the "You left" screen, menus, toast, keyboard shortcuts. |
+| `Zoom.tsx` | The window, the top bar (meeting name and info on the left; the encryption shield, Annotate, AI Companion and View on the right), the waiting room notice, the "You left" screen, menus, toast, keyboard shortcuts. |
 | `Stage.tsx` | The video tiles in gallery, speaker and phone layouts, a shared screen and its view options, annotation, the whiteboard, captions, and your own share with its floating controls. |
-| `Toolbar.tsx` | The bottom toolbar, its overflow into More, and the menus it opens (audio, video, security, record, reactions, whiteboards, end). |
-| `Panels.tsx` | The Participants panel with the waiting room, the Meeting Chat with the recipient picker, the Apps panel. |
+| `Toolbar.tsx` | The bottom toolbar as Zoom 6.7+ draws it (Audio, Video / Participants, Chat, React, Share, Host tools, More / End), its overflow into More's grid, Record and Captions shown on the bar while on, and the menus it opens (audio, video, record, reactions, whiteboards, end). |
+| `Panels.tsx` | The right-hand panel: Participants with the waiting room, Meeting Chat with the recipient picker, Host tools (grouped as Zoom 7.2 groups them), Settings with Appearance, and Apps. Two stack at most. |
 | `Dialogs.tsx` | The confirm, Share Screen and Invite dialogs. |
 | `use-zoom.ts` | The state and what changes it. |
 | `context.tsx` | What the parts share: the context, the avatar, the clock, menu items. |
 | `icons.tsx` | Zoom's icons and logo. |
-| `zoom.css` | The look, from the mockup. |
+| `zoom.css` | The look: dark and light tokens at the top, measured from Zoom's 2026 macOS captures. |
 
 What is on a shared screen is yours to draw with `renderScreen`. For
 anything else, edit the files. The mockup's virtual backgrounds dialog,

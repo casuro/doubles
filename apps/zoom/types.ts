@@ -133,6 +133,8 @@ export interface ZoomSeed {
   /** Someone already sharing when the meeting opens. */
   share?: { by: string; screen: string };
   view?: "gallery" | "speaker";
+  /** Zoom's appearance: "dark" (the default, as Zoom keeps meetings dark unless that policy is off) or "light". The video area stays dark either way. */
+  theme?: ZoomTheme;
 }
 
 export interface ZoomSecurity {
@@ -146,6 +148,11 @@ export interface ZoomSecurity {
   unmute: boolean;
   video: boolean;
 }
+
+export type ZoomTheme = "dark" | "light";
+
+/** The right-hand panels. */
+export type ZoomPanel = "participants" | "chat" | "apps" | "host" | "settings";
 
 /** Everything that changes while the meeting is used. Plain JSON. */
 export interface ZoomState {
@@ -171,7 +178,8 @@ export interface ZoomState {
   hideNonVideo: boolean;
   pinned: string | null;
   spotlight: string | null;
-  panels: { participants: boolean; chat: boolean; apps: boolean };
+  /** The right-hand panels. `host` (Host tools) and `settings` are absent in states saved before they existed. */
+  panels: { participants: boolean; chat: boolean; apps: boolean; host?: boolean; settings?: boolean };
   chat: ZoomChatMessage[];
   /** Who the chat composer sends to: "everyone" or a person's id. */
   chatTo: string;
@@ -184,6 +192,8 @@ export interface ZoomState {
   security: ZoomSecurity;
   /** Chime when someone joins or leaves. */
   sounds: boolean;
+  /** Absent in states saved before it existed: dark. */
+  theme?: ZoomTheme;
   seq: number;
 }
 

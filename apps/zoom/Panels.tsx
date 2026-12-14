@@ -1,23 +1,115 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar, MH, MI, Sep, timeOf, useUI } from "./context";
 import * as I from "./icons";
 import { inviteOrWarn } from "./Toolbar";
 import { FEEDBACK } from "./use-zoom";
 
-// The side panels: Participants (with the waiting room), Meeting Chat (with
-// the recipient picker) and Apps. Participants and Chat stack when both are
-// open; on a phone one fills the screen.
+// The right-hand panel, as in Zoom Workplace 6.7+: Participants (with the
+// waiting room), Meeting Chat (with the recipient picker), Host tools,
+// Settings and Apps. Two can be open at once, stacked; on a phone one fills
+// the screen.
 
 export function Side() {
   const { zoom } = useUI();
   const p = zoom.state.panels;
-  if (!p.participants && !p.chat && !p.apps) return null;
+  if (!p.participants && !p.chat && !p.apps && !p.host && !p.settings) return null;
   return (
     <aside className="c-side">
+      {p.host ? <HostTools /> : null}
       {p.participants ? <Participants /> : null}
       {p.chat ? <Chat /> : null}
+      {p.settings ? <Settings /> : null}
       {p.apps ? <Apps /> : null}
     </aside>
+  );
+}
+
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: () => void }) {
+  return (
+    <button className="ht-row" role="switch" aria-checked={on} onClick={onChange}>
+      <span className="l">{label}</span>
+      <span className={`sw${on ? " on" : ""}`} aria-hidden="true"><i /></span>
+    </button>
+  );
+}
+
+/** Host tools, laid out as Zoom 7.2 groups them. */
+function HostTools() {
+  const { zoom, openModal } = useUI();
+  const s = zoom.state.security;
+  const t = zoom.ui.security;
+  const [advanced, setAdvanced] = useState(false);
+  return (
+    <section className="panel" aria-label="Host tools">
+      <div className="p-head">
+        <b>Host tools</b>
+        <button className="icon-btn" aria-label="Close host tools" onClick={() => zoom.ui.closePanels("host")}><I.Close /></button>
+      </div>
+      <div className="p-scroll ht">
+        <div className="ht-h">Meeting controls</div>
+        <Toggle label="Lock meeting" on={s.locked} onChange={() => t("locked")} />
+        <Toggle label="Enable waiting room" on={s.waitingRoom} onChange={() => t("waitingRoom")} />
+        <div className="ht-h">Allow all participants to</div>
+        <Toggle label="Share screen" on={s.share} onChange={() => t("share")} />
+        <Toggle label="Chat" on={s.chat} onChange={() => t("chat")} />
+        <Toggle label="Rename themselves" on={s.rename} onChange={() => t("rename")} />
+        <Toggle label="Unmute themselves" on={s.unmute} onChange={() => t("unmute")} />
+        <Toggle label="Start video" on={s.video} onChange={() => t("video")} />
+        <div className="ht-sep" />
+        <button className="ht-row" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}>
+          <span className="l">Advanced</span>
+          <I.ChevDown className={`chev${advanced ? " up" : ""}`} />
+        </button>
+        {advanced ? <Toggle label="Hide profile pictures" on={s.hidePictures} onChange={() => t("hidePictures")} /> : null}
+        <div className="ht-sep" />
+        <button
+          className="ht-row danger"
+          onClick={() => openModal({ type: "confirm", title: "Suspend participant activities?", body: "Everyone's video, audio and screen sharing will stop, and the meeting will be locked.", ok: "Suspend", danger: true, onOk: zoom.ui.suspend })}
+        >
+          <span className="l">Suspend participant activities</span>
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** Settings: the appearance choice, and the rest of Zoom's settings as rows. */
+function Settings() {
+  const { zoom } = useUI();
+  const theme = zoom.state.theme ?? "dark";
+  const rows: [string, ReactNode][] = [
+    ["Video & effects", <I.Video key="v" />],
+    ["Audio", <I.Headphones key="a" />],
+    ["Display & controls", <I.Computer key="d" />],
+    ["Recording", <I.RecordDot key="r" on={false} />],
+    ["Share screen", <I.TbShare key="s" />],
+    ["Accessibility", <I.Info key="i" />],
+  ];
+  return (
+    <section className="panel" aria-label="Settings">
+      <div className="p-head">
+        <b>Settings</b>
+        <button className="icon-btn" aria-label="Close settings" onClick={() => zoom.ui.closePanels("settings")}><I.Close /></button>
+      </div>
+      <div className="p-scroll ht">
+        <div className="ht-h">Appearance</div>
+        <div className="seg" role="radiogroup" aria-label="Appearance">
+          {(["light", "dark"] as const).map((v) => (
+            <button key={v} role="radio" aria-checked={theme === v} className={theme === v ? "on" : ""} onClick={() => zoom.ui.setTheme(v)}>
+              {v === "light" ? "Light" : "Dark"}
+            </button>
+          ))}
+        </div>
+        <div className="ht-sep" />
+        {rows.map(([label, icon]) => (
+          <button key={label} className="ht-row set" onClick={() => zoom.toast(`${label} settings are not available in this meeting`)}>
+            {icon}
+            <span className="l">{label}</span>
+            <I.ChevRight className="chev" />
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 

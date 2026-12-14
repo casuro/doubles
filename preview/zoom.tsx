@@ -283,9 +283,12 @@ function useDemo(zoom: ZoomMeetingApi) {
   return { scenario, later };
 }
 
+// ?theme=light opens the meeting in Zoom's light appearance.
+const PREVIEW_SEED: ZoomSeed = new URLSearchParams(location.search).get("theme") === "light" ? { ...ZOOM_DEMO, theme: "light" } : ZOOM_DEMO;
+
 export function ZoomPreview() {
   const demo = useRef<ReturnType<typeof useDemo> | null>(null);
-  const zoom = useZoom(ZOOM_DEMO, {
+  const zoom = useZoom(PREVIEW_SEED, {
     onEvent(event) {
       const z = zoomRef.current;
       const d = demo.current;

@@ -9,8 +9,13 @@ import { FEEDBACK } from "./use-zoom";
 // phone layout, someone's shared screen with the green bar, a whiteboard,
 // captions, and your own screen share with its floating controls.
 
+/** The space between tiles: Zoom 7.2 widened it. */
+const GAP = 8;
+/** The stage's padding around the grid. */
+const PAD = 12;
+
 /** The biggest 16:9 tiles that fit `n` into W x H. */
-function fit(n: number, W: number, H: number, gap = 6, ar = 16 / 9) {
+function fit(n: number, W: number, H: number, gap = GAP, ar = 16 / 9) {
   let best = { w: 0, h: 0, cols: 1 };
   for (let cols = 1; cols <= n; cols++) {
     const rows = Math.ceil(n / cols);
@@ -70,7 +75,7 @@ export function Tile({ id, cls = "" }: { id: string; cls?: string }) {
       </button>
       {pinned ? <span className="t-pin"><I.Pin />{s.spotlight === id ? "Spotlight" : "Pinned"}</span> : null}
       <span className="t-name">
-        {muted ? <span className="mm"><I.MicOff /></span> : <span className="lv"><I.MicLevel /></span>}
+        {muted ? <span className="mm"><I.TagMicOff /></span> : <span className="lv"><I.MicLevel /></span>}
         <span>{p.name}</span>
       </span>
     </div>
@@ -108,10 +113,10 @@ const ordered = (vis: string[], me: string) => [...vis.filter((v) => v === me), 
 function Gallery({ ids }: { ids: string[] }) {
   const box = useRef<HTMLDivElement>(null);
   const { w, h } = useSize(box);
-  const b = fit(ids.length, w - 12, h - 12);
+  const b = fit(ids.length, w - 2 * PAD, h - 2 * PAD);
   return (
     <div className="gallery" ref={box}>
-      <div className="g-wrap" style={{ ["--tw" as string]: `${b.w}px`, ["--th" as string]: `${b.h}px`, width: b.cols * b.w + (b.cols - 1) * 6 }}>
+      <div className="g-wrap" style={{ ["--tw" as string]: `${b.w}px`, ["--th" as string]: `${b.h}px`, width: b.cols * b.w + (b.cols - 1) * GAP }}>
         {ids.map((id) => <Tile key={id} id={id} />)}
       </div>
     </div>
@@ -124,7 +129,7 @@ function Speaker({ ids }: { ids: string[] }) {
   const rest = ids.filter((v) => v !== main);
   const box = useRef<HTMLDivElement>(null);
   const { w, h } = useSize(box);
-  const b = fit(1, w - 12, h - 12);
+  const b = fit(1, w - 2 * PAD, h - 2 * PAD);
   return (
     <div className="spkv">
       {rest.length ? <div className="strip">{rest.map((id) => <Tile key={id} id={id} />)}</div> : null}
@@ -423,8 +428,8 @@ export function MyShare() {
   const muted = s.muted.includes(zoom.me) || !s.audio;
   const video = s.video.includes(zoom.me);
   const focus = focusId(zoom, visibleIds(zoom));
-  const b = (label: string, icon: ReactNode, onClick: (el: HTMLElement) => void, cls = "") => (
-    <button className={`tbtn${cls ? ` ${cls}` : ""}`} onClick={(e) => onClick(e.currentTarget)}>
+  const b = (label: string, icon: ReactNode, onClick: (el: HTMLElement) => void, cls = "", name = label) => (
+    <button className={`tbtn${cls ? ` ${cls}` : ""}`} aria-label={name} onClick={(e) => onClick(e.currentTarget)}>
       <span className="ico">{icon}</span>
       <span className="lbl">{label}</span>
     </button>
@@ -445,17 +450,17 @@ export function MyShare() {
           <button className="sc-stop" onClick={zoom.ui.stopShare}>Stop Share</button>
         </div>
         <div className="sc-bar">
-          {b(muted ? "Unmute" : "Mute", muted ? <span className="off"><I.MicOff /></span> : <I.Mic />, zoom.ui.toggleMic)}
-          {b(video ? "Stop Video" : "Start Video", video ? <I.Video /> : <span className="off"><I.VideoOff /></span>, zoom.ui.toggleVideo)}
-          {b("Participants", <><I.People /><span className="cnt">{s.people.length}</span></>, () => zoom.ui.togglePanel("participants", ui.narrow))}
-          {b("New Share", <span className="share-ico"><I.ArrowUp /></span>, () => openModal({ type: "share" }))}
-          {b(share.paused ? "Resume Share" : "Pause Share", share.paused ? <I.Play /> : <I.Pause />, zoom.ui.pauseShare)}
-          {b("Annotate", <I.Pen />, () => {
+          {b("Audio", <I.TbMic off={muted} />, zoom.ui.toggleMic, "", muted ? "Unmute" : "Mute")}
+          {b("Video", <I.TbVideo off={!video} />, zoom.ui.toggleVideo, "", video ? "Stop Video" : "Start Video")}
+          {b("Participants", <><I.TbPeople /><span className="cnt">{s.people.length}</span></>, () => zoom.ui.togglePanel("participants", ui.narrow))}
+          {b("New share", <I.TbShare />, () => openModal({ type: "share" }), "", "New Share")}
+          {b(share.paused ? "Resume share" : "Pause share", share.paused ? <I.Play /> : <I.Pause />, zoom.ui.pauseShare, "", share.paused ? "Resume Share" : "Pause Share")}
+          {b("Annotate", <I.TopAnnotate />, () => {
             zoom.ui.shareOption({ annotate: !share.annotate });
             setAnno({ tool: share.annotate ? "mouse" : "draw" });
           }, share.annotate ? "on" : "")}
-          {b("Chat", <><I.Chat />{s.unread ? <span className="badge">{s.unread}</span> : null}</>, () => zoom.ui.togglePanel("chat", ui.narrow))}
-          {b("More", <I.Dots />, (el) => openMoreMenu(ui, el, true))}
+          {b("Chat", <><I.TbChat />{s.unread ? <span className="badge">{s.unread}</span> : null}</>, () => zoom.ui.togglePanel("chat", ui.narrow))}
+          {b("More", <I.TbMore />, (el) => openMoreMenu(ui, el, true))}
         </div>
       </div>
       {share.annotate ? <AnnoBar surface="me" bottom /> : null}

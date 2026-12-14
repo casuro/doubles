@@ -43,3 +43,20 @@ meet, notion, outlook, pagerduty, slack, supabase, teams, whatsapp, zendesk,
 zoom.
 
 `npm run check` type-checks the React versions and the previews.
+
+## Versions
+
+Every double has its own version, in `double.json` inside its folder
+(`apps/gmail/double.json`), so the number goes along when an episode
+copies the folder: an episode's `src/apps/gmail/double.json` says which
+Gmail it holds. Each version is also a tag here, `gmail-v2.0.0`.
+
+Change a double, raise its version in the same commit: the first number
+when the look or the layout changes, the second for something added, the
+third for a fix. Then:
+
+```sh
+npm run versions          # every double and its version
+npm run versions check    # fails if a double changed since its tag
+npm run versions tag      # tags the new versions; then git push --tags
+```

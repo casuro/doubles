@@ -2,7 +2,7 @@
 
 Microsoft Teams as React components, drawn as Teams looks in December 2026
 (see "The look" below), with the sample data as props. It began as
-`apps/teams.html` and now leads it. Like a shadcn component, you copy the
+`apps/teams.html`; now it leads, and `apps/teams.html` follows it. Like a shadcn component, you copy the
 folder into your project and it is yours: use it as it is, or change any
 file for what your screen needs.
 
@@ -18,8 +18,11 @@ and nothing loads from the network.
 
 ## The look (December 2026)
 
-The kit draws Teams as it looks after its 2026 changes, and leads
-`apps/teams.html`, which still has the earlier look:
+The kit draws Teams as it looks after its 2026 changes. `apps/teams.html`
+draws the same: its `<style>` is `teams.css` copied verbatim and its
+renderers emit the components' markup, so a change here is copied there
+(the icons in its script are generated from `icons.tsx`). Both open in a
+theme and state from the URL: `?theme=dark&state=teams|activity|calendar|calls|call`.
 
 - The app bar shows icons only (names on hover), 44px apart: Activity,
   Chat, Calendar, Calls, OneDrive, Copilot, "View more apps", Apps. The

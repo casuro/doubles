@@ -205,10 +205,7 @@ export function MessageList() {
 
   return (
     <section className={`list${state.selectMode ? " selmode" : ""}`} aria-label="Message list">
-      <div className="lhead">
-        <button className={`ib${state.selectMode ? " on" : ""}`} data-tip="Select" aria-label="Select" aria-pressed={state.selectMode} onClick={() => outlook.ui.setSelection([], !state.selectMode)}>
-          <I.Multiselect />
-        </button>
+      <div className={`lhead${!q && inbox ? " piv" : ""}`}>
         {q ? (
           <>
             <button className="ib" data-tip="Exit search" aria-label="Exit search" onClick={() => outlook.ui.search("")}><I.Back /></button>
@@ -234,6 +231,9 @@ export function MessageList() {
           </>
         )}
         <span className="grow" />
+        <button className={`ib tip-l${state.selectMode ? " on" : ""}`} data-tip="Select" aria-label="Select" aria-pressed={state.selectMode} onClick={() => outlook.ui.setSelection([], !state.selectMode)}>
+          <I.Multiselect />
+        </button>
         <button
           className="ib tip-l"
           data-tip="Filter"

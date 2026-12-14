@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Outlook, useOutlook, type OutlookMailbox, type OutlookSeed } from "../apps/outlook";
 import { FACES } from "./faces";
 
@@ -84,7 +84,7 @@ export const OUTLOOK_DEMO: OutlookSeed = {
       ],
     },
     {
-      subject: "Can we move our 1:1 to Thursday?", unread: true,
+      id: "hana-1on1", subject: "Can we move our 1:1 to Thursday?", unread: true,
       messages: [{ from: "hana", to: [ME], at: at(0, 10, 20), text: "Hi Naman,\n\nSomething came up with the leadership offsite prep on Wednesday afternoon. Could we move our 1:1 to Thursday at 3:30 PM instead?\n\nIf Thursday is tight for you, Friday morning works too. I'll send an updated invite once you confirm.\n\nThanks!", signature: sig("hana") }],
     },
     {
@@ -176,10 +176,18 @@ const REPLIES: Record<Colleague, string[]> = {
 };
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 
+// URL switches for screenshots: ?theme=dark, ?open=<conversation id>, ?compose=1.
+const PARAMS = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
+const SEED: OutlookSeed = {
+  ...OUTLOOK_DEMO,
+  theme: PARAMS.get("theme") === "dark" ? "dark" : OUTLOOK_DEMO.theme,
+  open: PARAMS.get("open") ?? OUTLOOK_DEMO.open,
+};
+
 export function OutlookPreview() {
   const ref = useRef<OutlookMailbox | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const outlook = useOutlook(OUTLOOK_DEMO, {
+  const outlook = useOutlook(SEED, {
     onEvent(event) {
       const o = ref.current!;
       // A colleague you write to answers five seconds later (unless you undo the send).
@@ -192,5 +200,9 @@ export function OutlookPreview() {
     },
   });
   ref.current = outlook;
+  const { compose } = outlook;
+  useEffect(() => {
+    if (PARAMS.get("compose")) compose();
+  }, [compose]);
   return <Outlook outlook={outlook} />;
 }

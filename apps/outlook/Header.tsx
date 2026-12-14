@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject, type SVGProps } from "react";
-import { FormatButtons } from "./Compose";
+import { FormatButtons, type ComposeTab } from "./Compose";
 import { Avatar, useUI, type MenuItem } from "./context";
 import { fmtDay, fmtTime, Highlight, listTime } from "./format";
 import * as I from "./icons";
@@ -83,7 +83,7 @@ export function TopBar({ search }: { search: RefObject<HTMLInputElement | null> 
     <header className="top">
       <div className="brand">
         <button className="ib drawer-btn" aria-label="Open navigation" onClick={() => setDrawer(!drawer)}><I.Menu /></button>
-        <span className="logo" aria-label="Outlook"><I.Logo name="outlook" /><span>Outlook</span></span>
+        <span className="logo" aria-label="Outlook"><I.OutlookMono /><span>Outlook</span></span>
       </div>
       <div
         className="search"
@@ -92,11 +92,11 @@ export function TopBar({ search }: { search: RefObject<HTMLInputElement | null> 
           if (!box.current?.contains(e.relatedTarget as Node)) setFocused(false);
         }}
       >
-        <I.Search />
+        <I.SearchSpark />
         <input
           ref={search}
           value={q}
-          placeholder="Search"
+          placeholder="Search or ask Copilot"
           autoComplete="off"
           aria-label="Search mail and people"
           onFocus={() => setFocused(true)}
@@ -144,15 +144,40 @@ export function TopBar({ search }: { search: RefObject<HTMLInputElement | null> 
         ) : null}
       </div>
       <div className="top-right">
+        <button className="ib" data-tip="Chat in Teams" aria-label="Chat in Teams" onClick={() => outlook.toast("Teams chat opens in a pane next to your mail.")}><I.Chat /></button>
+        <button className="ib" data-tip="My Day" aria-label="My Day" onClick={() => outlook.toast("My Day: your calendar and to do list, next to your mail.")}><I.MyDay /></button>
         <button ref={bell} className={`ib${menuAnchor && menuAnchor === bell.current ? " open" : ""}`} data-tip="Notifications" aria-label="Notifications" onClick={(e) => openBell(e.currentTarget)}>
           <I.Bell />
           {!seenBell && unread.length ? <i className="dot-badge" /> : null}
         </button>
         <button className={`ib${settings ? " on" : ""}`} data-settings data-tip="Settings" aria-label="Settings" onClick={() => setSettings(!settings)}><I.Gear /></button>
-        <button className="ib tip-l" data-tip="Help" aria-label="Help" onClick={() => shortcutsDialog(outlook)}><I.Help /></button>
         <button className="me" aria-label={`Account manager for ${people[me].name}`} onClick={(e) => openMe(e.currentTarget)}><Avatar id={me} /></button>
       </div>
     </header>
+  );
+}
+
+const APPS: [string, (p: SVGProps<SVGSVGElement>) => ReactNode][] = [
+  ["Mail", I.Mail], ["Calendar", I.Calendar], ["Copilot", I.Copilot], ["People", I.People], ["To Do", I.Todo],
+  ["Notes", I.Box], ["Org Explorer", I.Org], ["OneDrive", I.Cloud],
+];
+
+function openApps(outlook: OutlookMailbox, menu: ReturnType<typeof useUI>["menu"], el: HTMLElement) {
+  menu(el, [{ caption: "Apps" }, ...APPS.map(([n, Icon]) => ({ label: n, icon: <Icon />, run: () => (n === "Mail" ? undefined : outlook.toast(`${n} opens in a new tab.`)) }))]);
+}
+
+/** The app bar down the left edge: Mail, Calendar, Copilot and the rest of Microsoft 365, then More apps. */
+export function AppBar() {
+  const { outlook, menu } = useUI();
+  return (
+    <nav className="appbar" aria-label="Apps">
+      {APPS.map(([n, Icon]) => (
+        <button key={n} className={`ab${n === "Mail" ? " on" : ""}`} data-tip={n} aria-label={n} aria-current={n === "Mail" ? "page" : undefined} onClick={() => (n === "Mail" ? undefined : outlook.toast(`${n} opens in a new tab.`))}>
+          <Icon />
+        </button>
+      ))}
+      <button className="ab" data-tip="More apps" aria-label="More apps" onClick={(e) => openApps(outlook, menu, e.currentTarget)}><I.Apps /></button>
+    </nav>
   );
 }
 
@@ -176,7 +201,8 @@ export function shortcutsDialog(outlook: OutlookMailbox) {
 
 // ---------- Ribbon ----------
 
-type Tab = "home" | "view" | "help" | "message";
+type Tab = "file" | "home" | "view" | "help" | ComposeTab;
+const COMPOSE_TABS: [ComposeTab, string][] = [["message", "Message"], ["insert", "Insert"], ["format", "Format text"], ["draw", "Draw"], ["options", "Options"]];
 
 function Rb({ icon, label, onClick, lv, drop, disabled, on, cls = "", tip }: { icon: ReactNode; label: string; onClick: (el: HTMLElement) => void; lv?: 1 | 2; drop?: boolean; disabled?: boolean; on?: boolean; cls?: string; tip?: string }) {
   const { menuAnchor } = useUI();
@@ -211,52 +237,65 @@ function useHomeCommands() {
   const allFlagged = !none && ts.every((c) => c.flagged);
   const allPinned = !none && ts.every((c) => c.pinned);
   const anyUnread = ts.some((c) => c.unread);
-  type Cmd = { key: string; icon: ReactNode; label: string; run: (el: HTMLElement) => void; lv: 1 | 2; drop?: boolean; disabled?: boolean; cls?: string; tip?: string } | "|";
+  // lv 1 keeps its label until the ribbon runs short of room; lv 2 is an icon with a tooltip, as in Outlook.
+  type Cmd = { key: string; icon: ReactNode; label: string; run: (el: HTMLElement) => void; lv: 1 | 2; drop?: boolean; disabled?: boolean; cls?: string; tip?: string; menuOnly?: boolean } | "|";
   const cmds: Cmd[] = [
     { key: "delete", icon: <I.Trash />, label: "Delete", lv: 1, disabled: none, run: () => outlook.ui.remove(targets) },
-    { key: "archive", icon: <I.Archive />, label: "Archive", lv: 1, disabled: none || (state.folder === "archive" && !state.query), run: () => outlook.ui.archive(targets) },
+    { key: "archive", icon: <I.Archive />, label: "Archive", lv: 1, disabled: none || (state.folder === "archive" && !state.query), cls: "c-g", run: () => outlook.ui.archive(targets) },
     inJunk
       ? { key: "notjunk", icon: <I.Inbox />, label: "Not junk", lv: 1, disabled: none, run: () => outlook.ui.junk(targets, false) }
-      : { key: "report", icon: <I.Shield />, label: "Report", lv: 1, drop: true, disabled: none, run: (el) => menu(el, [
+      : { key: "report", icon: <I.Shield />, label: "Report", lv: 1, drop: true, disabled: none, cls: "c-r", run: (el) => menu(el, [
           { label: "Report junk", icon: <I.Junk />, run: () => outlook.ui.junk(targets) },
           { label: "Report phishing", icon: <I.Shield />, run: () => outlook.ui.junk(targets, true, true) },
         ]) },
-    { key: "move", icon: <I.MoveTo />, label: "Move to", lv: 1, drop: true, disabled: none, run: (el) => openMoveMenu(ui, el, targets) },
+    { key: "sweep", icon: <I.Sweep />, label: "Sweep", lv: 1, disabled: none, cls: "ov2", run: () => outlook.toast("Sweep: move or delete every message from this sender in one go.") },
+    { key: "move", icon: <I.MoveTo />, label: "Move to", lv: 1, drop: true, disabled: none, cls: "c-b", run: (el) => openMoveMenu(ui, el, targets) },
     "|",
-    { key: "reply", icon: <I.Reply />, label: "Reply", lv: 2, disabled: !one, run: () => outlook.ui.respond("reply", targets[0]) },
-    { key: "replyAll", icon: <I.ReplyAll />, label: "Reply all", lv: 2, disabled: !one, run: () => outlook.ui.respond("replyAll", targets[0]) },
-    { key: "forward", icon: <I.Forward />, label: "Forward", lv: 2, disabled: !one, cls: "ov", run: () => outlook.ui.respond("forward", targets[0]) },
+    { key: "reply", icon: <I.Reply />, label: "Reply", lv: 2, disabled: !one, cls: "c-p", run: () => outlook.ui.respond("reply", targets[0]) },
+    { key: "replyAll", icon: <I.ReplyAll />, label: "Reply all", lv: 2, disabled: !one, cls: "c-p", run: () => outlook.ui.respond("replyAll", targets[0]) },
+    { key: "forward", icon: <I.Forward />, label: "Forward", lv: 2, drop: true, disabled: !one, cls: "ov c-b", run: () => outlook.ui.respond("forward", targets[0]) },
+    "|",
+    { key: "quick", icon: <I.Bolt />, label: "Quick Steps", lv: 1, drop: true, cls: "ov2 qs c-y", run: (el) => menu(el, [
+      { caption: "Quick steps" },
+      { label: "Move to: Projects", icon: <I.MoveTo />, disabled: none, run: () => outlook.ui.move(targets, state.folders[0]?.id ?? "archive") },
+      { label: "Reply and delete", icon: <I.Reply />, disabled: !one, run: () => outlook.ui.respond("reply", targets[0]) },
+      { label: "Done", icon: <I.Check />, disabled: none, run: () => outlook.ui.archive(targets) },
+    ]) },
     "|",
     { key: "read", icon: anyUnread ? <I.Read /> : <I.Mail />, label: "Read / Unread", tip: anyUnread ? "Mark as read" : "Mark as unread", lv: 1, disabled: none, run: () => outlook.ui.markRead(targets) },
-    { key: "flag", icon: allFlagged ? <I.FlagF className="red" /> : <I.Flag />, label: allFlagged ? "Unflag" : "Flag", lv: 2, disabled: none, run: () => outlook.ui.flag(targets) },
-    { key: "pin", icon: allPinned ? <I.PinF /> : <I.Pin />, label: allPinned ? "Unpin" : "Pin", lv: 2, disabled: none, cls: "ov", run: () => outlook.ui.pin(targets) },
-    { key: "snooze", icon: <I.Snooze />, label: "Snooze", lv: 2, drop: true, disabled: none, cls: "ov", run: (el) => openSnoozeMenu(ui, el, targets) },
-    { key: "categorize", icon: <I.Tag />, label: "Categorize", lv: 1, drop: true, disabled: none, cls: "ov2", run: (el) => openCategoryMenu(ui, el, targets) },
-    "|",
-    { key: "undo", icon: <I.Undo />, label: "Undo", lv: 2, disabled: !outlook.canUndo, cls: "ov2", run: () => outlook.ui.undo() },
+    { key: "categorize", icon: <I.Tag />, label: "Categorize", lv: 2, drop: true, disabled: none, cls: "ov2", run: (el) => openCategoryMenu(ui, el, targets) },
+    { key: "flag", icon: allFlagged ? <I.FlagF /> : <I.Flag />, label: allFlagged ? "Unflag" : "Flag", lv: 2, drop: true, disabled: none, cls: "c-r", run: () => outlook.ui.flag(targets) },
+    { key: "pin", icon: allPinned ? <I.PinF /> : <I.Pin />, label: allPinned ? "Unpin" : "Pin", lv: 2, disabled: none, cls: "ov c-b", run: () => outlook.ui.pin(targets) },
+    { key: "snooze", icon: <I.Clock />, label: "Snooze", lv: 2, drop: true, disabled: none, cls: "ov", run: (el) => openSnoozeMenu(ui, el, targets) },
+    { key: "undo", icon: <I.Undo />, label: "Undo", lv: 2, disabled: !outlook.canUndo, menuOnly: true, run: () => outlook.ui.undo() },
   ];
   return cmds;
 }
 
 export function Ribbon() {
-  const { outlook, menu } = useUI();
+  const { outlook, menu, setSettings } = useUI();
   const { state } = outlook;
   const composing = !!state.compose;
   const [tab, setTab] = useState<Tab>("home");
   const home = useHomeCommands();
   // Writing brings up the Message tab; it goes away with the composer.
   const key = state.compose?.key;
-  useEffect(() => setTab(key ? "message" : (t) => (t === "message" ? "home" : t)), [key]);
-  const tabs: [Tab, string][] = [["home", "Home"], ["view", "View"], ["help", "Help"], ...(composing ? [["message", "Message"] as [Tab, string]] : [])];
+  useEffect(() => setTab(key ? "message" : (t) => (COMPOSE_TABS.some(([id]) => id === t) ? "home" : t)), [key]);
+  const tabs: [Tab, string][] = [["file", "File"], ["home", "Home"], ["view", "View"], ["help", "Help"], ...(composing ? COMPOSE_TABS : [])];
   const dark = state.theme === "dark";
   const check = (on: boolean) => (on ? { checked: true } : {});
+  const openFile = (el: HTMLElement) => menu(el, [
+    { label: "Print", icon: <I.Print />, disabled: !state.open, run: () => outlook.toast("Print: opens a printable view of this message.") },
+    { label: "Save as", icon: <I.Download />, disabled: !state.open, run: () => outlook.toast("Saved a copy to your Downloads folder.", { ok: true }) },
+    { label: "Settings", icon: <I.Gear />, run: () => setSettings(true) },
+  ]);
 
   let bar: ReactNode;
   if (tab === "home") {
     bar = (
       <>
         <span className="split">
-          <button className="main" onClick={() => outlook.ui.startCompose()}><I.NewMail /><span>New mail</span></button>
+          <button className="main" onClick={() => outlook.ui.startCompose()}><I.Mail /><span>New mail</span></button>
           <button className="drop" aria-label="More new items" onClick={(e) => menu(e.currentTarget, [
             { label: "Mail", icon: <I.Mail />, run: () => outlook.ui.startCompose() },
             { label: "Event", icon: <I.Calendar />, run: () => outlook.toast("New event: it opens in Calendar with your mail still a click away.") },
@@ -264,7 +303,7 @@ export function Ribbon() {
           ])}><I.ChevD /></button>
         </span>
         {home.map((c, i) =>
-          c === "|" ? <span key={i} className="rsep" /> : <Rb key={c.key} icon={c.icon} label={c.label} tip={c.tip} lv={c.lv} drop={c.drop} disabled={c.disabled} cls={c.cls} onClick={c.run} />
+          c === "|" ? <span key={i} className="rsep" /> : c.menuOnly ? null : <Rb key={c.key} icon={c.icon} label={c.label} tip={c.tip} lv={c.lv} drop={c.drop} disabled={c.disabled} cls={c.cls} onClick={c.run} />
         )}
       </>
     );
@@ -300,23 +339,31 @@ export function Ribbon() {
         })} />
       </>
     );
-  } else bar = <FormatButtons ribbon />;
+  } else if (tab !== "file") bar = <FormatButtons ribbon tab={tab} />;
 
   return (
     <div className="ribbon">
       <div className="rtabs">
         <button className="ib" data-tip={`${state.navHidden ? "Show" : "Hide"} navigation pane`} aria-label="Toggle navigation pane" style={{ marginLeft: 4 }} onClick={() => outlook.ui.setView({ navHidden: !state.navHidden })}><I.Menu /></button>
         {tabs.map(([id, n]) => (
-          <button key={id} className={`rtab${tab === id ? " active" : ""}`} data-label={n} onClick={() => setTab(id)}>{n}</button>
+          <button key={id} className={`rtab${tab === id ? " active" : ""}`} data-label={n} onClick={(e) => (id === "file" ? openFile(e.currentTarget) : setTab(id))}>{n}</button>
         ))}
       </div>
-      <div className="rbar" role="toolbar" aria-label={`${tabs.find((t) => t[0] === tab)?.[1] ?? "Home"} commands`}>
-        <div className="rbi">{bar}</div>
-        {tab === "home" ? (
-          <Rb cls="rb-more" icon={<I.More />} label="" tip="More options" onClick={(el) => menu(el, home.filter((c) => c !== "|").map((c) => ({
-            label: c.label, icon: c.icon, disabled: c.disabled, hint: c.drop ? <I.ChevR style={{ width: 12, height: 12 }} /> : undefined, run: () => c.run(el),
-          })), { align: "right" })} />
-        ) : null}
+      <div className="rrow">
+        <div className="rbar" role="toolbar" aria-label={`${tabs.find((t) => t[0] === tab)?.[1] ?? "Home"} commands`}>
+          <div className="rbi">{bar}</div>
+          {tab === "home" ? (
+            <Rb cls="rb-more" icon={<I.More />} label="" tip="More options" onClick={(el) => menu(el, home.filter((c) => c !== "|").map((c) => ({
+              label: c.label, icon: c.icon, disabled: c.disabled, hint: c.drop ? <I.ChevR style={{ width: 12, height: 12 }} /> : undefined, run: () => c.run(el),
+            })), { align: "right" })} />
+          ) : null}
+          <button className="ib sm rb-layout tip-l" data-tip="Ribbon layout" aria-label="Ribbon layout" onClick={(e) => menu(e.currentTarget, [
+            { caption: "Ribbon layout" },
+            { label: "Simplified ribbon", icon: <span style={{ width: 20, flex: "none" }} />, checked: true, run: () => undefined },
+            { label: "Classic ribbon", icon: <span style={{ width: 20, flex: "none" }} />, run: () => outlook.toast("The classic ribbon shows every command with a label, in groups.") },
+          ], { align: "right" })}><I.ChevD /></button>
+        </div>
+        <button className="copilot-btn tip-l" data-tip="Copilot" aria-label="Copilot" onClick={() => outlook.toast("Copilot opens in a pane next to your mail.")}><I.Logo name="copilot" /></button>
       </div>
     </div>
   );

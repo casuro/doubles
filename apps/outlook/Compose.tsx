@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar, useUI } from "./context";
 import { escapeHtml, fmtDay, fmtSize, fmtTime, Highlight, isEmail } from "./format";
 import * as I from "./icons";
@@ -220,11 +220,15 @@ export function Compose() {
             ...[["Tomorrow morning", future(1, 8)], ["Monday morning", monday()]].map(([label, t]) => ({ label: label as string, icon: <I.Clock />, hint: `${fmtDay(t as number)} ${fmtTime(t as number)}`, run: () => send(t as number) })),
           ])}><I.ChevD /></button>
         </span>
-        <button className="btn subtle" onClick={() => outlook.ui.discardCompose()}><I.Trash />Discard</button>
-        <AttachButton className="ib" />
         <span className="grow" />
-        {inline ? <button className="ib" data-tip="Open in new window" aria-label="Open in new window" onClick={() => outlook.toast("Opened in a new window")}><I.Popout /></button> : null}
-        <button className="ib tip-l" data-tip="Close" aria-label="Close and save draft" onClick={() => { commitTyped(); outlook.ui.closeCompose(); }}><I.Close /></button>
+        <button className="ib sens" data-tip="Sensitivity" aria-label="Sensitivity" onClick={(e) => menu(e.currentTarget, [
+          { caption: "Sensitivity" },
+          ...["General", "Confidential", "Highly confidential"].map((n) => ({ label: n, icon: <I.Shield />, run: () => outlook.toast(`Sensitivity set to ${n}.`) })),
+        ], { align: "right" })}><I.ShieldF /><I.ChevD className="cv" /></button>
+        <button className="ib" data-tip="Discard" aria-label="Discard" onClick={() => outlook.ui.discardCompose()}><I.Trash /></button>
+        <button className="ib tip-l" data-tip="Open in new window" aria-label="Open in new window" onClick={() => { commitTyped(); outlook.toast("Opened in a new window"); }}><I.Popout /></button>
+        <button className="ib close-x tip-l" data-tip="Close" aria-label="Close and save draft" onClick={() => { commitTyped(); outlook.ui.closeCompose(); }}><I.Close /></button>
+
       </div>
       <RecipientField c={c} field="to" typed={typed.to} setTyped={setTyped("to")} />
       {c.showCc ? <RecipientField c={c} field="cc" typed={typed.cc} setTyped={setTyped("cc")} /> : null}
@@ -318,8 +322,66 @@ function AttachButton({ className, ribbon }: { className: string; ribbon?: boole
 const EMOJI = ["😀", "😂", "😊", "😍", "🎉", "👍", "👏", "🙏", "🔥", "✅", "🚀", "💡", "☕", "📅", "📎", "❤️"];
 
 /** The formatting commands, as the compose bar's small buttons or the ribbon's Message tab. */
-export function FormatButtons({ ribbon = false }: { ribbon?: boolean }) {
+const FONTS = ["Aptos", "Arial", "Calibri", "Georgia", "Segoe UI", "Times New Roman", "Verdana"];
+const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
+// execCommand("fontSize") takes HTML's 1-7 scale, which is 7.5, 10, 12, 13.5, 18, 24 and 36pt: the nearest step wins.
+const HTML_PT = [7.5, 10, 12, 13.5, 18, 24, 36];
+const htmlSize = (pt: number) => HTML_PT.reduce((best, p, i) => (Math.abs(p - pt) < Math.abs(HTML_PT[best] - pt) ? i : best), 0) + 1;
+
+/** The font and size the Message tab shows: those set on the text at the cursor, else the defaults (Aptos 12). */
+function useSelectionFont(editor: { current: HTMLElement | null }) {
+  const [font, setFont] = useState({ name: "Aptos", size: "12" });
+  useEffect(() => {
+    const update = () => {
+      const el = editor.current, sel = document.getSelection();
+      if (!el || !sel || !sel.anchorNode || !el.contains(sel.anchorNode)) return;
+      let name = "", size = "";
+      for (let n: Node | null = sel.anchorNode; n && n !== el; n = n.parentNode) {
+        if (!(n instanceof HTMLElement)) continue;
+        name ||= (n.getAttribute("face") || n.style.fontFamily).split(",")[0].replace(/["']/g, "").trim();
+        const s = Number(n.getAttribute("size"));
+        if (!size && s >= 1 && s <= 7) size = String(Math.round(HTML_PT[s - 1]));
+      }
+      setFont({ name: name || "Aptos", size: size || "12" });
+    };
+    document.addEventListener("selectionchange", update);
+    return () => document.removeEventListener("selectionchange", update);
+  }, [editor]);
+  return font;
+}
+
+/** Whether the cursor is in the message body: Outlook greys the Message and Format text tabs out until it is. */
+function useFocusIn(editor: { current: HTMLElement | null }) {
+  const [inside, setInside] = useState(false);
+  useEffect(() => {
+    const check = () => setTimeout(() => {
+      const el = editor.current, a = document.activeElement;
+      setInside(!!el && !!a && el.contains(a));
+    });
+    check();
+    document.addEventListener("focusin", check);
+    document.addEventListener("focusout", check);
+    return () => {
+      document.removeEventListener("focusin", check);
+      document.removeEventListener("focusout", check);
+    };
+  }, [editor]);
+  return inside;
+}
+
+// Insert > Table: a 3 by 2 grid with Outlook's light borders, and a line after it to keep writing on.
+const CELL = '<td style="border:1px solid #d1d1d1;padding:4px 8px">&nbsp;</td>';
+const TABLE = `<table style="border-collapse:collapse;width:100%"><tr>${CELL.repeat(3)}</tr><tr>${CELL.repeat(3)}</tr></table><p><br></p>`;
+
+/** The ribbon tabs that come up while writing, in Outlook on the web's 2026 order. */
+export type ComposeTab = "message" | "insert" | "format" | "draw" | "options";
+
+export function FormatButtons({ ribbon = false, tab = "message" }: { ribbon?: boolean; tab?: ComposeTab }) {
   const { outlook, editor, scheduleSave, menu, closeMenu } = useUI();
+  const current = useSelectionFont(editor);
+  const inBody = useFocusIn(editor);
+  const off = ribbon && !inBody;
+  const [receipts, setReceipts] = useState({ read: false, delivery: false });
   const changed = () => {
     if (!editor.current) return;
     outlook.ui.setBody(editor.current.innerHTML);
@@ -362,45 +424,143 @@ export function FormatButtons({ ribbon = false }: { ribbon?: boolean }) {
       </div>
     );
 
-  const LABELLED = ["link", "emoji"];
-  const b = (key: string, icon: ReactNode, tip: string, run: (el: HTMLElement) => void, swatch?: string) => (
+  type Opt = { swatch?: string; drop?: boolean; label?: boolean; cls?: string; on?: boolean; always?: boolean };
+  const b = (key: string, icon: ReactNode, tip: string, run: (el: HTMLElement) => void, o: Opt = {}) => {
+    const dis = off && !o.always;
+    return (
+      <button
+        key={key}
+        className={`${ribbon ? "rb" : "ib"}${o.cls ? " " + o.cls : ""}${dis ? " dis" : ""}${o.on ? " on" : ""}`}
+        data-lv={ribbon && o.label ? 1 : undefined}
+        data-tip={tip}
+        aria-label={tip}
+        aria-disabled={dis || undefined}
+        aria-pressed={o.on === undefined ? undefined : o.on}
+        style={o.swatch && ribbon ? { position: "relative" } : undefined}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={(e) => run(e.currentTarget)}
+      >
+        {icon}
+        {ribbon && o.label ? <span className="lbl">{tip}</span> : null}
+        {o.swatch ? <i className="fmt-swatch" style={{ background: o.swatch }} /> : null}
+        {ribbon && o.drop ? <I.ChevD className="cv" /> : null}
+      </button>
+    );
+  };
+  const keep = () => editor.current && keepRange(editor.current);
+  const paste = () => {
+    keep();
+    navigator.clipboard?.readText().then((t) => exec("insertText", t), () => outlook.toast("Press Ctrl+V to paste."))
+      ?? outlook.toast("Press Ctrl+V to paste.");
+  };
+
+  const fontBox = (key: string, label: string, width: number, items: string[], run: (v: string) => void) => (
     <button
       key={key}
-      className={ribbon ? "rb" : "ib"}
-      data-lv={ribbon && LABELLED.includes(key) ? 1 : undefined}
-      data-tip={tip}
-      aria-label={tip}
-      style={swatch && ribbon ? { position: "relative" } : undefined}
+      className={`rb fbox${off ? " dis" : ""}`}
+      style={{ width }}
+      aria-label={key === "font" ? "Font" : "Font size"}
+      aria-disabled={off || undefined}
       onMouseDown={(e) => e.preventDefault()}
-      onClick={(e) => run(e.currentTarget)}
+      onClick={(e) => {
+        const el = editor.current;
+        if (el) keepRange(el);
+        menu(e.currentTarget, items.map((v) => ({ label: v, run: () => run(v) })));
+      }}
     >
-      {icon}
-      {ribbon && LABELLED.includes(key) ? <span className="lbl">{tip}</span> : null}
-      {swatch ? <i className="fmt-swatch" style={{ background: swatch }} /> : null}
+      <span>{label}</span>
+      <I.ChevD className="cv" />
     </button>
   );
-  const sep = (k: string) => <span key={k} className={ribbon ? "rsep" : "sep"} />;
-  return (
+  const c = outlook.state.compose;
+  const fonts = (
+    <>
+      {fontBox("font", current.name, 128, FONTS, (v) => exec("fontName", v))}
+      {fontBox("size", current.size, 64, SIZES.map(String), (v) => exec("fontSize", String(htmlSize(Number(v)))))}
+    </>
+  );
+  const text = (
     <>
       {b("bold", <I.Bold />, "Bold", () => exec("bold"))}
       {b("italic", <I.Italic />, "Italic", () => exec("italic"))}
       {b("underline", <I.Underline />, "Underline", () => exec("underline"))}
       {b("strike", <I.Strike />, "Strikethrough", () => exec("strikeThrough"))}
-      {sep("s1")}
-      {b("color", <I.FontColor />, "Font color", () => exec("foreColor", "#d13438"), "#d13438")}
-      {b("hilite", <I.Highlight />, "Highlight", () => exec("hiliteColor", "#fff100"), "#fff100")}
-      {sep("s2")}
-      {b("bullets", <I.Bullets />, "Bullets", () => exec("insertUnorderedList"))}
-      {b("numbers", <I.Numbers />, "Numbering", () => exec("insertOrderedList"))}
-      {b("indent", <I.Indent />, "Increase indent", () => exec("indent"))}
-      {sep("s3")}
-      {b("alignL", <I.AlignL />, "Align left", () => exec("justifyLeft"))}
-      {b("alignC", <I.AlignC />, "Center", () => exec("justifyCenter"))}
-      {sep("s4")}
-      {b("link", <I.Link />, "Insert link", link)}
-      <AttachButton className={ribbon ? "rb" : "ib"} ribbon={ribbon} />
-      {b("emoji", <I.Emoji />, "Emoji", emoji)}
+      {b("hilite", <I.Highlight />, "Highlight", () => exec("hiliteColor", "#fff100"), { swatch: "#fff100", drop: true })}
+      {b("color", <I.FontColor />, "Font color", () => exec("foreColor", "#d13438"), { swatch: "#d13438", drop: true })}
       {b("clear", <I.Clear />, "Clear formatting", () => exec("removeFormat"))}
+    </>
+  );
+  const paragraph = (
+    <>
+      {b("bullets", <I.Bullets />, "Bullets", () => exec("insertUnorderedList"), { cls: "c-b" })}
+      {b("numbers", <I.Numbers />, "Numbering", () => exec("insertOrderedList"), { cls: "c-b" })}
+      {b("outdent", <I.Outdent />, "Decrease indent", () => exec("outdent"), { cls: "c-b" })}
+      {b("indent", <I.Indent />, "Increase indent", () => exec("indent"), { cls: "c-b" })}
+      {b("align", <I.AlignL />, "Align", (el) => { keep(); menu(el, [
+        { label: "Align left", icon: <I.AlignL />, run: () => exec("justifyLeft") },
+        { label: "Center", icon: <I.AlignC />, run: () => exec("justifyCenter") },
+        { label: "Align right", icon: <I.AlignR />, run: () => exec("justifyRight") },
+      ]); }, { drop: true })}
+      {b("quote", <I.Quote />, "Quote", () => exec("formatBlock", "blockquote"))}
+    </>
+  );
+  // The phone's bar under the body: the everyday formatting, then insert
+  if (!ribbon) {
+    return (
+      <>
+        {text}
+        <span className="sep" />
+        {paragraph}
+        <span className="sep" />
+        {b("link", <I.Link />, "Insert link", link)}
+        <AttachButton className="ib" />
+        {b("emoji", <I.Emoji />, "Emoji", emoji)}
+      </>
+    );
+  }
+  if (tab === "insert") {
+    return (
+      <>
+        <AttachButton className="rb c-b" ribbon />
+        {b("link", <I.Link />, "Link", link, { label: true, cls: "c-b" })}
+        {b("table", <I.Table />, "Table", () => exec("insertHTML", TABLE), { label: true, cls: "c-b" })}
+        {b("emoji", <I.Emoji />, "Emoji", emoji, { label: true, cls: "c-y" })}
+      </>
+    );
+  }
+  if (tab === "draw") {
+    return b("pen", <I.Pen />, "Draw", () => outlook.toast("Draw: sketch with a pen or your finger, and the drawing goes into the message as a picture."), { label: true, cls: "c-b" });
+  }
+  if (tab === "options") {
+    return (
+      <>
+        {b("bcc", <I.Person />, "Show Bcc", () => outlook.ui.editCompose({ showBcc: !c?.showBcc }), { label: true, always: true, on: !!c?.showBcc })}
+        {b("importance", <I.Important />, "Importance", (el) => menu(el, ["High", "Normal", "Low"].map((n) => ({ label: n, run: () => outlook.toast(`Importance set to ${n.toLowerCase()}.`) }))), { label: true, drop: true, always: true, cls: "c-r" })}
+        <span className="rsep" />
+        {b("readrc", <I.Read />, "Request a read receipt", () => setReceipts((r) => ({ ...r, read: !r.read })), { label: true, always: true, on: receipts.read })}
+        {b("delrc", <I.Mail />, "Request a delivery receipt", () => setReceipts((r) => ({ ...r, delivery: !r.delivery })), { label: true, always: true, on: receipts.delivery })}
+      </>
+    );
+  }
+  return (
+    <>
+      {tab === "message" ? (
+        <>
+          {b("undo", <I.Undo />, "Undo", (el) => { keep(); menu(el, [
+            { label: "Undo", icon: <I.Undo />, run: () => exec("undo") },
+            { label: "Redo", icon: <I.Redo />, run: () => exec("redo") },
+          ]); }, { drop: true })}
+          {b("paste", <I.Paste />, "Paste", (el) => menu(el, [
+            { label: "Paste", icon: <I.Paste />, run: paste },
+            { label: "Paste as plain text", icon: <I.Paste />, run: paste },
+          ]), { drop: true, cls: "c-y" })}
+          {b("painter", <I.Painter />, "Format Painter", () => outlook.toast("Format Painter: select the text to give this format to."), { cls: "c-y" })}
+          <span className="rsep" />
+        </>
+      ) : null}
+      {fonts}
+      {text}
+      {paragraph}
     </>
   );
 }

@@ -8,7 +8,13 @@
 <style>
   :root {
     color-scheme: light;
-    --canvas: #f0f3f8;
+    --canvas: #f5f5f5;
+    --appbar: #f0f0f0;
+    --header: #0f6cbd;
+    --header-fg: #ffffff;
+    --header-hover: rgba(255,255,255,.12);
+    --dis-bg: #f0f0f0; --dis-fg: #bdbdbd;
+    --ic-green: #498205; --ic-red: #a4262c; --ic-blue: #0078d4; --ic-purple: #881798; --ic-gold: #b27c00;
     --surface: #ffffff;
     --surface-2: #fafafa;
     --hover: #f5f5f5;
@@ -28,9 +34,10 @@
     --brand-tint: #ebf3fc;
     --brand-tint-2: #cfe4fa;
     --on-brand: #ffffff;
-    --sel: #dcebfb;
-    --sel-hover: #cfe4fa;
-    --nav-sel: rgba(15,108,189,.1);
+    --sel: #cfe4fa;
+    --sel-hover: #b4d6fa;
+    --sel-bar: #115ea3;
+    --nav-sel: #ebf3fc;
     --flag: #c50f1f;
     --flag-row: #fff9e5;
     --flag-row-hover: #fdf3d3;
@@ -49,11 +56,11 @@
   /* Light is the default; dark only applies when toggled from Settings */
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --canvas: #1a1a1a; --surface: #292929; --surface-2: #2e2e2e; --hover: #333333; --pressed: #3d3d3d; --subtle: rgba(255,255,255,.06);
+    --canvas: #141414; --appbar: #0a0a0a; --header: #0a0a0a; --header-fg: #ffffff; --header-hover: rgba(255,255,255,.08); --dis-bg: #141414; --dis-fg: #5c5c5c; --ic-green: #92c353; --ic-red: #dc626d; --ic-blue: #479ef5; --ic-purple: #c86fd2; --ic-gold: #eaa300; --surface: #292929; --surface-2: #2e2e2e; --hover: #333333; --pressed: #3d3d3d; --subtle: rgba(255,255,255,.06);
     --text: #ffffff; --text-2: #d6d6d6; --text-3: #adadad; --text-4: #999999;
     --stroke: #3d3d3d; --stroke-2: #525252; --stroke-3: #333333;
     --brand: #115ea3; --brand-hover: #0f6cbd; --brand-pressed: #0f548c; --brand-fg: #479ef5; --brand-tint: #082338; --brand-tint-2: #0c3b5e; --on-brand: #ffffff;
-    --sel: #1e3a55; --sel-hover: #24476a; --nav-sel: rgba(71,158,245,.16);
+    --sel: #1e3a55; --sel-hover: #24476a; --sel-bar: #479ef5; --nav-sel: #082338;
     --flag: #f1707b; --flag-row: #332d1c; --flag-row-hover: #3b3421; --danger: #f1707b; --success: #54b054; --warning: #faa06b; --mark: #6b5e00;
     --shadow2: 0 0 2px rgba(0,0,0,.24), 0 1px 2px rgba(0,0,0,.28);
     --shadow4: 0 0 2px rgba(0,0,0,.24), 0 2px 4px rgba(0,0,0,.28);
@@ -115,15 +122,16 @@
 
   /* Header */
   .app { height: 100dvh; display: flex; flex-direction: column; }
-  .top { height: 48px; flex: none; display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; align-items: center; gap: 12px; padding: 0 12px 0 8px; position: relative; z-index: 20; }
-  .brand { display: flex; align-items: center; gap: 4px; min-width: 0; }
-  .brand .logo { display: flex; align-items: center; gap: 8px; padding: 0 6px; height: 32px; border-radius: 4px; font-size: 16px; font-weight: 600; white-space: nowrap; }
-  .brand .logo svg { width: 24px; height: 24px; }
+/* Outlook on the web's header: a 48px brand-blue bar; mark and name at the left, search from x=300, 48px buttons flush right */
+.top { height: 48px; flex: none; display: grid; grid-template-columns: 300px minmax(0, 360px) 1fr; align-items: center; background: var(--header); color: var(--header-fg); position: relative; z-index: 20; }
+.brand { display: flex; align-items: center; min-width: 0; height: 48px; }
+.brand .logo { display: flex; align-items: center; height: 48px; font-size: 16px; line-height: 22px; font-weight: 600; white-space: nowrap; }
+.brand .logo svg { width: 20px; height: 20px; margin: 0 10px 0 14px; }
   #drawerBtn { display: none; }
-  .search { position: relative; height: 32px; display: flex; align-items: center; background: var(--surface); border-radius: 4px; border: 1px solid var(--stroke); border-bottom-color: var(--stroke-2); min-width: 0; }
-  .search:hover { border-color: var(--stroke-2); border-bottom-color: var(--text-4); }
+.search { position: relative; height: 32px; display: flex; align-items: center; background: var(--surface); color: var(--text); border-radius: 4px; border: 1px solid var(--stroke-2); border-bottom-color: var(--text-4); min-width: 0; }
+.search:hover { border-color: var(--stroke-2); border-bottom-color: var(--text-3); }
   .search:focus-within { border-color: var(--stroke-2); box-shadow: inset 0 -2px 0 var(--brand); }
-  .search > svg { width: 20px; height: 20px; color: var(--brand-fg); margin: 0 8px 0 10px; }
+.search > svg { width: 20px; height: 20px; color: var(--text-2); margin: 0 6px 0 8px; }
   .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; height: 100%; }
   .search input::placeholder { color: var(--text-3); }
   .search .ib { width: 28px; height: 28px; margin-right: 2px; }
@@ -134,30 +142,59 @@
   .suggest button:hover, .suggest button.hl { background: var(--hover); }
   .suggest button > svg { width: 20px; height: 20px; color: var(--text-3); }
   .suggest small { display: block; font-size: 12px; color: var(--text-3); line-height: 16px; }
-  .top-right { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
-  .top-right .ib { width: 40px; height: 40px; }
-  .top-right .ib.on { background: var(--nav-sel); color: var(--brand-fg); }
-  .me { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 4px; margin-left: 4px; }
-  .me:hover { background: var(--hover); }
+  .top-right { display: flex; align-items: center; justify-content: flex-end; height: 48px; }
+  .top-right .ib { width: 48px; height: 48px; border-radius: 0; color: var(--header-fg); }
+  .top-right .ib:hover, .top-right .ib.on, .top-right .ib.open { background: var(--header-hover); color: var(--header-fg); }
+  .me { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 0; }
+  .me:hover { background: var(--header-hover); }
   .me img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
-  .dot-badge { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--canvas); }
+  .dot-badge { position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: #c50f1f; box-shadow: 0 0 0 2px var(--header); }
 
   /* Shell */
-  .shell { flex: 1; min-height: 0; display: flex; padding-left: 8px; }
-  .workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; container: ws / inline-size; }
+  .shell { flex: 1; min-height: 0; display: flex; }
+  .workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; container: ws / inline-size; padding-left: 4px; }
+
+  /* App bar: 48px, icon-only; the current app in brand blue with a 2x32 bar at its left edge */
+  .appbar { width: 48px; flex: none; display: flex; flex-direction: column; align-items: center; background: var(--appbar); padding-top: 2px; }
+  .ab { width: 48px; height: 46px; display: grid; place-items: center; position: relative; color: var(--text-3); }
+  .ab svg { width: 20px; height: 20px; position: relative; }
+  .ab:hover { color: var(--text-2); }
+  .ab:hover::before { content: ""; position: absolute; inset: 3px 6px; border-radius: 4px; background: var(--subtle); }
+  .ab.on { color: var(--brand-fg); }
+  .ab.on::after { content: ""; position: absolute; left: 2px; top: 7px; width: 2px; height: 32px; border-radius: 1px; background: var(--brand-fg); }
 
   /* Ribbon */
-  .rtabs { height: 36px; flex: none; display: flex; align-items: center; gap: 2px; padding: 0 8px 0 0; }
+  .rtabs { height: 36px; flex: none; display: flex; align-items: center; gap: 0; padding: 0 8px 0 7px; }
   .rtab { height: 32px; padding: 0 10px; border-radius: 4px; position: relative; color: var(--text-2); white-space: nowrap; }
   .rtab:hover { background: var(--subtle); color: var(--text); }
   .rtab.active { font-weight: 600; color: var(--text); }
-  .rtab.active::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 2px; height: 3px; border-radius: 2px; background: var(--brand-fg); }
+  .rtab.active::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; border-radius: 1px; background: var(--brand-fg); }
   .rtab::before { content: attr(data-label); display: block; font-weight: 600; height: 0; visibility: hidden; overflow: hidden; }
-  .rbar { height: 40px; flex: none; margin: 0 8px 8px 0; background: var(--surface); border-radius: 8px; box-shadow: var(--shadow4); display: flex; align-items: center; padding: 0 4px; gap: 2px; }
+  .rrow { flex: none; display: flex; align-items: center; margin: 0 0 14px; }
+  .rbar { flex: 1; min-width: 0; height: 40px; background: var(--surface); border-radius: 8px; box-shadow: var(--shadow4); display: flex; align-items: center; padding: 0 4px; gap: 2px; }
+  .rb-layout { color: var(--text-3); margin-left: auto; }
+  .rb.qs { border: 1px solid var(--stroke-2); height: 30px; margin: 0 2px; }
+  .rb-layout svg { width: 16px !important; height: 16px !important; }
+  .copilot-btn { width: 40px; height: 40px; flex: none; margin: 0 21px 0 10px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow4); display: grid; place-items: center; }
+  .copilot-btn:hover { background: var(--hover); }
+  .copilot-btn svg { width: 22px; height: 22px; }
   .rbi { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; overflow-x: clip; overflow-y: visible; }
   .rb { height: 32px; padding: 0 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex: none; color: var(--text); }
-  .rb > svg { width: 20px; height: 20px; color: var(--brand-fg); }
+  /* Ribbon icons in the Office palette, as in Outlook: grey, with green, red, blue, purple and gold accents */
+  .rb > svg { width: 20px; height: 20px; color: var(--text-2); }
+  .rb.c-g > svg { color: var(--ic-green); }
+  .rb.c-r > svg { color: var(--ic-red); }
+  .rb.c-b > svg { color: var(--ic-blue); }
+  .rb.c-p > svg { color: var(--ic-purple); }
+  .rb.c-y > svg { color: var(--ic-gold); }
   .rb .cv { width: 12px; height: 12px; color: var(--text-3); margin-left: -1px; }
+  /* Message tab font and size boxes (2026): 128 and 64 wide, 28 tall, 8 apart; grey until the cursor is in the body */
+  .rb.fbox { height: 28px; margin: 0 4px; padding: 0 6px 0 10px; justify-content: space-between; border: 1px solid var(--stroke-2); background: var(--surface); }
+  .rb.fbox:hover { background: var(--surface); border-color: var(--text-4); }
+  .rb.fbox span { overflow: hidden; text-overflow: ellipsis; }
+  .rb.fbox .cv { width: 14px; height: 14px; color: var(--text-2); }
+  .rb.fbox.dis { opacity: 1; background: var(--dis-bg); color: var(--dis-fg); }
+  .rb.fbox.dis .cv { color: var(--dis-fg); }
   .rb:hover { background: var(--hover); }
   .rb:active, .rb.open { background: var(--pressed); }
   .rb.on { background: var(--nav-sel); }
@@ -172,42 +209,41 @@
   .split .main svg { width: 20px; height: 20px; }
   .split .drop { width: 26px; justify-content: center; border-left: 1px solid rgba(255,255,255,.35); }
   .split .drop svg { width: 14px; height: 14px; }
-  .rb-more { margin-left: auto; }
   .fmt-swatch { width: 14px; height: 3px; border-radius: 1px; position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); }
 
   /* Content */
   .content { flex: 1; min-height: 0; display: flex; }
-  .folders { width: 232px; flex: none; overflow-y: auto; padding: 0 8px 12px 0; }
+  /* Folder pane: on the canvas, 213px from the ribbon's left edge to the message list; 36px rows */
+  .folders { width: 213px; flex: none; overflow-y: auto; padding: 0 20px 12px 6px; }
   .folders.collapsed { display: none; }
-  .fsec { display: flex; align-items: center; gap: 4px; height: 32px; width: 100%; padding: 0 8px 0 4px; font-weight: 600; border-radius: 4px; margin-top: 4px; }
+  .fsec { display: flex; align-items: center; gap: 8px; height: 36px; width: 100%; padding: 0 8px 0 6px; font-weight: 600; border-radius: 4px; margin-top: 12px; }
+  .folders > .fsec:not(.fsec ~ .fsec) { margin-top: 6px; }
   .fsec:hover { background: var(--subtle); }
   .fsec svg { width: 12px; height: 12px; color: var(--text-3); transition: transform .1s; }
   .fsec.shut svg { transform: rotate(-90deg); }
   .fsec span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fi { display: flex; align-items: center; gap: 10px; height: 32px; width: 100%; padding: 0 6px 0 22px; border-radius: 4px; color: var(--text); position: relative; }
+  .fi { display: flex; align-items: center; gap: 6px; height: 36px; width: 100%; padding: 0 7px 0 26px; border-radius: 4px; color: var(--text); position: relative; }
   .fi > svg { width: 20px; height: 20px; color: var(--text-2); }
   .fi .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fi .ct { font-size: 12px; color: var(--text-3); min-width: 16px; text-align: right; }
-  .fi .ct.unread { color: var(--brand-fg); font-weight: 600; }
-  .fi.bold .nm { font-weight: 600; }
+  .fi .ct.unread { color: var(--brand-fg); }
   .fi:hover { background: var(--subtle); }
-  .fi.active { background: var(--nav-sel); font-weight: 600; }
-  .fi.active > svg { color: var(--brand-fg); }
-  .fi.active::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--brand-fg); }
+  .fi.active { background: var(--nav-sel); }
   .fi.drop { background: var(--brand-tint-2); outline: 1px dashed var(--brand-fg); }
   .fi .fmore { display: none; width: 24px; height: 24px; margin-right: -2px; }
   .fi:hover .fmore, .fi .fmore.open { display: grid; }
   .fi:hover .ct.hov-hide { display: none; }
   .fi.add { color: var(--brand-fg); }
   .fi.add > svg { color: var(--brand-fg); }
-  .fi-input { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 6px 0 22px; }
+  .fi-input { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 7px 0 26px; }
   .fi-input > svg { width: 20px; height: 20px; color: var(--text-2); }
   .fi-input input { flex: 1; min-width: 0; height: 28px; border: 1px solid var(--stroke-2); border-bottom: 2px solid var(--brand); border-radius: 4px; padding: 0 8px; background: var(--surface); outline: 0; }
   .fi-input input.bad { border-bottom-color: var(--danger); }
   .fi-err { font-size: 12px; color: var(--danger); padding: 0 8px 4px 52px; line-height: 16px; }
 
-  .mailarea { flex: 1; min-width: 0; display: flex; gap: 8px; padding: 0 8px 8px 0; }
-  .list { width: 400px; min-width: 300px; flex: none; display: flex; flex-direction: column; background: var(--surface); border-radius: 8px; box-shadow: var(--shadow4); overflow: hidden; }
+  /* Message list: a 350px card (rows plus an 18px scroll gutter) down to the bottom edge; 11px to the reading pane */
+  .mailarea { flex: 1; min-width: 0; display: flex; gap: 11px; padding: 0 8px 0 0; }
+  .list { width: 350px; min-width: 300px; flex: none; display: flex; flex-direction: column; background: var(--surface); border-radius: 8px 8px 0 0; box-shadow: var(--shadow4); overflow: hidden; }
   .reading { flex: 1; min-width: 0; overflow-y: auto; position: relative; }
   .mailarea.pane-bottom { flex-direction: column; }
   .mailarea.pane-bottom .list { width: auto; height: 45%; min-height: 200px; }
@@ -218,13 +254,14 @@
   .content.nav-hidden .mailarea { padding-left: 0; }
 
   /* List header */
-  .lhead { flex: none; display: flex; align-items: center; gap: 4px; padding: 8px 8px 0 8px; min-height: 48px; border-bottom: 1px solid var(--stroke-3); }
+  .lhead { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 16px; height: 45px; border-bottom: 1px solid var(--stroke); }
+  .lhead.piv { padding-left: 62px; gap: 0; }
   .lhead .title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; min-width: 0; }
   .lhead .title small { font-size: 12px; font-weight: 400; color: var(--text-3); margin-left: 6px; }
-  .pivot { height: 40px; padding: 0 10px; position: relative; color: var(--text-2); white-space: nowrap; }
+  .pivot { height: 44px; padding: 0 10px; position: relative; color: var(--text-3); white-space: nowrap; }
   .pivot:hover { color: var(--text); }
   .pivot.active { font-weight: 600; color: var(--text); }
-  .pivot.active::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 2px 2px 0 0; background: var(--brand-fg); }
+  .pivot.active::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 5px; height: 2px; border-radius: 1px; background: var(--brand-fg); }
   .pivot::before { content: attr(data-label); display: block; font-weight: 600; height: 0; visibility: hidden; overflow: hidden; }
   .lhead .ib.fav.on { color: #eaa300; }
   .selbar { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 14px; border-bottom: 1px solid var(--stroke-3); background: var(--brand-tint); font-size: 13px; }
@@ -232,22 +269,26 @@
   .filterchip button { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; }
   .filterchip button:hover { background: var(--brand-tint-2); }
   .filterchip svg { width: 12px; height: 12px; }
-  .lbody { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 8px; }
-  .ghead { display: flex; align-items: center; gap: 6px; height: 32px; width: 100%; padding: 8px 14px 0; font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .lbody { flex: 1; overflow-y: scroll; overflow-x: hidden; padding-bottom: 8px; background: var(--canvas); }
+  .lbody::-webkit-scrollbar { width: 18px; }
+  .lbody::-webkit-scrollbar-thumb { border: 6px solid transparent; border-radius: 9px; }
+  .lbody:hover::-webkit-scrollbar-thumb { background-color: var(--text-4); }
+  .ghead { display: flex; align-items: center; gap: 8px; height: 37px; width: 100%; padding: 0 14px 0 29px; font-weight: 600; color: var(--text); border-bottom: 1px solid var(--stroke); }
   .ghead svg { width: 12px; height: 12px; color: var(--text-3); transition: transform .1s; }
   .ghead.shut svg { transform: rotate(-90deg); }
   .ghead .n { font-weight: 400; color: var(--text-3); }
 
   /* Message rows */
-  .mrow { position: relative; display: flex; gap: 12px; padding: 10px 12px 10px 14px; cursor: default; border-bottom: 1px solid var(--stroke-3); user-select: none; }
+  .mrow { position: relative; display: flex; gap: 9px; padding: 8px 20px 12px 31px; cursor: default; background: var(--surface); border-bottom: 1px solid var(--stroke); user-select: none; }
   .mrow:hover { background: var(--hover); }
   .mrow.flagged { background: var(--flag-row); }
   .mrow.flagged:hover { background: var(--flag-row-hover); }
   .mrow.selected, .mrow.checked { background: var(--sel); }
   .mrow.selected:hover, .mrow.checked:hover { background: var(--sel-hover); }
-  .mrow.unread::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--brand-fg); }
+  .mrow.unread::before, .mrow.selected::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--brand-fg); }
+  .mrow.selected::before { background: var(--sel-bar); }
   .mrow.dragging { opacity: .5; }
-  .mlead { position: relative; width: 32px; height: 32px; flex: none; }
+  .mlead { position: relative; width: 32px; height: 32px; flex: none; margin-top: 4px; }
   .mcheck { position: absolute; inset: 0; display: none; place-items: center; border-radius: 50%; }
   .cbx { width: 16px; height: 16px; border: 1px solid var(--text-3); border-radius: 3px; display: grid; place-items: center; background: var(--surface); flex: none; }
   .cbx svg { width: 12px; height: 12px; color: #fff; display: none; }
@@ -255,8 +296,8 @@
   .cbx.on svg { display: block; }
   .cbx.some { background: var(--surface); border-color: var(--brand); }
   .cbx.some::after { content: ""; width: 8px; height: 8px; border-radius: 1px; background: var(--brand); }
-  .mrow:hover .mlead .mcheck, .list.selmode .mcheck, .mrow.checked .mcheck { display: grid; }
-  .mrow:hover .mlead .av, .list.selmode .mlead .av, .mrow.checked .mlead .av { visibility: hidden; }
+  .mrow:hover .mlead .mcheck, .list.selmode .mcheck, .mrow.checked .mcheck, .mrow.selected .mcheck { display: grid; }
+  .mrow:hover .mlead .av, .list.selmode .mlead .av, .mrow.checked .mlead .av, .mrow.selected .mlead .av { visibility: hidden; }
   .mtext { flex: 1; min-width: 0; }
   .l1, .l2 { display: flex; align-items: center; gap: 6px; min-height: 20px; }
   .l1 .snd { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -276,13 +317,14 @@
     .mrow:hover .hov { display: flex; }
     .mrow:hover .ind { display: none; }
   }
-  .l2 .subj { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--text-2); }
+  .l2 .subj { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
   .mrow.unread .subj { color: var(--brand-fg); font-weight: 600; }
   .l2 .meta { display: flex; align-items: center; gap: 4px; flex: none; font-size: 12px; color: var(--text-3); }
   .l2 .meta svg { width: 14px; height: 14px; }
   .l2 .meta .imp { color: var(--danger); }
   .mrow.unread .l2 .time { color: var(--brand-fg); font-weight: 600; }
-  .l3 { font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 18px; margin-top: 1px; }
+  .l3 { color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
+
   .l4 { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .cat { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; font-size: 12px; line-height: 20px; white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis;
     background: color-mix(in srgb, var(--c) 16%, var(--surface)); color: color-mix(in srgb, var(--c) 78%, var(--text)); }
@@ -319,14 +361,15 @@
   .mh { display: flex; gap: 12px; padding: 16px 12px 0 16px; align-items: flex-start; }
   .mcard.collapsed .mh { padding: 12px 16px; align-items: center; }
   .mh .who { flex: 1; min-width: 0; }
-  .mh .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mh .nm .em { font-weight: 400; color: var(--text-3); font-size: 13px; margin-left: 4px; }
-  .mh .rcp { font-size: 12px; color: var(--text-3); line-height: 16px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mh .nm { font-size: 16px; line-height: 22px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mh .nm .em { font-weight: 400; color: var(--text-3); font-size: 14px; margin-left: 4px; }
+  .mh .rcp { font-size: 14px; color: var(--text-2); line-height: 20px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mh .prev { font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mh .side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
   .mh .acts { display: flex; align-items: center; }
   .mh .acts .ib.liked { color: var(--brand-fg); }
-  .mh .when { font-size: 12px; color: var(--text-3); white-space: nowrap; padding-right: 6px; }
+  .mh .when { font-size: 14px; line-height: 20px; color: var(--text-2); white-space: nowrap; padding-right: 6px; }
+
   .mcard.collapsed .when { padding-right: 0; }
   .impbar { margin: 12px 16px 0; padding: 6px 10px; font-size: 12px; border-radius: 4px; background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--text-2); display: flex; gap: 6px; align-items: center; }
   .impbar svg { width: 14px; height: 14px; color: var(--danger); }
@@ -397,6 +440,10 @@
   .psug mark, .suggest mark { background: none; color: inherit; font-weight: 600; }
   .ctop { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 16px; }
   .ctop .split { margin: 0; }
+  .ctop .close-x { display: none; }
+  .ctop .sens { width: auto; padding: 0 4px 0 6px; gap: 2px; display: flex; color: var(--text-2); }
+  .ctop .sens svg { width: 16px; height: 16px; }
+  .ctop .sens .cv { width: 12px; height: 12px; color: var(--text-3); }
   .ctop .split .main { padding: 0 14px 0 10px; }
   .cfield { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 16px; border-bottom: 1px solid var(--stroke-3); position: relative; flex-wrap: wrap; }
   .cfield .lab { height: 28px; padding: 0 8px; border: 1px solid var(--stroke-2); border-radius: 4px; font-size: 13px; flex: none; min-width: 40px; }
@@ -429,7 +476,8 @@
   .cbody blockquote { border-left: 3px solid var(--stroke-2); padding-left: 12px; color: var(--text-3); margin: 8px 0; font-size: 13px; }
   .catts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 8px; }
   .catts:empty { display: none; }
-  .fmtbar { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; padding: 6px 10px; border-top: 1px solid var(--stroke-3); }
+  /* Formatting lives in the ribbon's Message tab; the bar under the body is for the phone layout */
+  .fmtbar { display: none; align-items: center; flex-wrap: wrap; gap: 2px; padding: 6px 10px; border-top: 1px solid var(--stroke-3); }
   .fmtbar .ib { width: 30px; height: 30px; }
   .fmtbar .ib svg { width: 18px; height: 18px; }
   .fmtbar .sep { width: 1px; height: 18px; background: var(--stroke); margin: 0 4px; }
@@ -553,7 +601,7 @@
 
   /* Tablet: folder pane stays expanded; the reading pane overlays the message list */
   /* The ribbon collapses labels, then commands, based on the width it actually has (My Day can narrow it) */
-  @container ws (max-width: 1390px) { .rb[data-lv="2"] .lbl { display: none; } }
+  .rb[data-lv="2"] .lbl { display: none; }
   @container ws (max-width: 1190px) { .rb[data-lv="1"] .lbl { display: none; } }
   @container ws (max-width: 1010px) { .rb.ov { display: none; } }
   @container ws (max-width: 890px) { .rb.ov2 { display: none; } }
@@ -572,6 +620,13 @@
     .brand .logo span, .top-right .ib { display: none; }
     .brand .logo { padding: 0 4px; }
     .ribbon { display: none; }
+    .appbar { display: none; }
+    .top { background: var(--canvas); color: var(--text); --header: var(--canvas); }
+    .top-right .me:hover { background: var(--hover); }
+    .mrow { padding-left: 14px; padding-right: 14px; }
+    .lhead.piv { padding-left: 20px; }
+    .ghead { padding-left: 14px; }
+    .workspace { padding-left: 0; }
     .shell { padding-left: 0; }
     .folders { position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: 288px; max-width: 86vw; background: var(--canvas); padding: 8px 8px 16px; transform: translateX(-100%); transition: transform .2s ease; box-shadow: none; visibility: hidden; }
     .folders.collapsed { display: block; }
@@ -598,6 +653,8 @@
     .myday { left: 8px; width: auto; }
     .flyout { top: 8px; }
     .ctop { flex-wrap: wrap; }
+    .fmtbar { display: flex; }
+    .ctop .close-x { display: grid; }
     .psug { left: 12px; width: calc(100% - 24px); }
     .dayview .ev { left: 56px; }
   }
@@ -615,19 +672,20 @@
     </div>
     <div class="search" id="searchBox">
       <span id="searchIco"></span>
-      <input id="search" placeholder="Search" autocomplete="off" aria-label="Search mail and people">
+      <input id="search" placeholder="Search or ask Copilot" autocomplete="off" aria-label="Search mail and people">
       <button class="ib" id="searchClear" aria-label="Clear search" hidden></button>
       <div id="searchSug"></div>
     </div>
     <div class="top-right">
+      <button class="ib" id="chatBtn" data-tip="Chat in Teams" aria-label="Chat in Teams" data-toast="Teams chat opens in a pane next to your mail."></button>
       <button class="ib" id="mydayBtn" data-tip="My Day" aria-label="My Day"></button>
       <button class="ib" id="bellBtn" data-tip="Notifications" aria-label="Notifications"></button>
       <button class="ib" id="gearBtn" data-tip="Settings" aria-label="Settings"></button>
-      <button class="ib tip-l" id="helpBtn" data-tip="Help" aria-label="Help"></button>
       <button class="me" id="meBtn" aria-label="Account manager for Naman Shukla"></button>
     </div>
   </header>
   <div class="shell">
+    <nav class="appbar" id="appbar" aria-label="Apps"></nav>
     <div class="workspace">
       <div class="ribbon" id="ribbon"></div>
       <div class="content" id="content">
@@ -661,6 +719,7 @@ const PHOTOS = {
 };
 // Brand logos from thesvg.org, embedded inline
 const LOGO_SRC = {
+ "copilot": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-1 15 513 481\"><defs><radialGradient id=\"a\" cx=\"987.21\" cy=\"1216.02\" r=\"2\" fx=\"987.21\" fy=\"1216.02\" gradientTransform=\"matrix(-104.43106 207.46302 416.17402 164.928 -402710.65 -405348.495)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".25\" stop-color=\"#109df2\"/><stop offset=\".72\" stop-color=\"#aad445\"/><stop offset=\".97\" stop-color=\"#ffd400\"/></radialGradient><radialGradient id=\"c\" cx=\"987.17\" cy=\"1215.84\" r=\"2\" fx=\"987.17\" fy=\"1215.84\" gradientTransform=\"matrix(-106.27797 217.45307 263.48606 131.05798 -214974.348 -373904.681)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".07\" stop-color=\"#8c48ff\"/><stop offset=\".5\" stop-color=\"#f2598a\"/><stop offset=\".9\" stop-color=\"#ffb152\"/></radialGradient><linearGradient id=\"b\" x1=\"175.87\" x2=\"173.86\" y1=\"498.29\" y2=\"137.69\" gradientTransform=\"matrix(1 0 0 -1 0 514)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#3dcbff\"/><stop offset=\".25\" stop-color=\"#0588f7\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"d\" x1=\"337.55\" x2=\"337.35\" y1=\"400.48\" y2=\"302.27\" gradientTransform=\"matrix(1 0 0 -1 0 514)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".06\" stop-color=\"#f8adfa\"/><stop offset=\".71\" stop-color=\"#a86edd\" stop-opacity=\"0\"/></linearGradient></defs><path fill=\"url(#a)\" d=\"m347.3 115.17-5.16 20.63h-49.62c-36.77 0-68.82 25.03-77.74 60.7l-44.92 179.7H80.17c-52.13 0-90.38-48.99-77.74-99.57l45.03-180.1C59.35 48.97 102.08 15.6 151.11 15.6h118.45c52.13 0 90.38 48.99 77.74 99.57\"/><path fill=\"url(#b)\" d=\"m347.3 115.17-5.16 20.63h-49.62c-36.77 0-68.82 25.03-77.74 60.7l-44.92 179.7H80.17c-52.13 0-90.38-48.99-77.74-99.57l45.03-180.1C59.35 48.97 102.08 15.6 151.11 15.6h118.45c52.13 0 90.38 48.99 77.74 99.57\"/><path fill=\"url(#c)\" d=\"m164.7 396.83 5.16-20.63h49.62c36.77 0 68.82-25.03 77.74-60.7l44.92-179.7h89.69c52.13 0 90.38 48.99 77.74 99.57l-45.02 180.1c-11.89 47.56-54.63 80.93-103.66 80.93H242.44c-52.13 0-90.38-48.99-77.74-99.57\"/><path fill=\"url(#d)\" d=\"m164.7 396.83 5.16-20.63h49.62c36.77 0 68.82-25.03 77.74-60.7l44.92-179.7h89.69c52.13 0 90.38 48.99 77.74 99.57l-45.02 180.1c-11.89 47.56-54.63 80.93-103.66 80.93H242.44c-52.13 0-90.38-48.99-77.74-99.57\"/></svg>",
  "outlook": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"60 90.4 570.02 539.67\"><defs><linearGradient id=\"a\" x1=\"9.989\" x2=\"30.932\" y1=\"22.365\" y2=\"9.375\" gradientTransform=\"scale(15)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" style=\"stop-color:#20a7fa;stop-opacity:1\"/><stop offset=\".4\" style=\"stop-color:#3bd5ff;stop-opacity:1\"/><stop offset=\"1\" style=\"stop-color:#c4b0ff;stop-opacity:1\"/></linearGradient><linearGradient id=\"b\" x1=\"17.197\" x2=\"28.856\" y1=\"26.794\" y2=\"8.126\" gradientTransform=\"scale(15)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" style=\"stop-color:#165ad9;stop-opacity:1\"/><stop offset=\".501\" style=\"stop-color:#1880e5;stop-opacity:1\"/><stop offset=\"1\" style=\"stop-color:#8587ff;stop-opacity:1\"/></linearGradient><linearGradient id=\"c\" x1=\"25.701\" x2=\"12.756\" y1=\"27.048\" y2=\"16.501\" gradientTransform=\"scale(15)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".237\" style=\"stop-color:#448aff;stop-opacity:0\"/><stop offset=\".792\" style=\"stop-color:#0032b1;stop-opacity:.2\"/></linearGradient><linearGradient id=\"d\" x1=\"24.053\" x2=\"44.51\" y1=\"31.11\" y2=\"18.018\" gradientTransform=\"scale(15)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" style=\"stop-color:#1a43a6;stop-opacity:1\"/><stop offset=\".492\" style=\"stop-color:#2052cb;stop-opacity:1\"/><stop offset=\"1\" style=\"stop-color:#5f20cb;stop-opacity:1\"/></linearGradient><linearGradient id=\"e\" x1=\"29.828\" x2=\"17.397\" y1=\"30.327\" y2=\"19.571\" gradientTransform=\"scale(15)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" style=\"stop-color:#0045b9;stop-opacity:0\"/><stop offset=\".67\" style=\"stop-color:#0d1f69;stop-opacity:.2\"/></linearGradient><linearGradient id=\"g\" x1=\"41.998\" x2=\"23.852\" y1=\"29.943\" y2=\"29.943\" gradientTransform=\"scale(15)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" style=\"stop-color:#4dc4ff;stop-opacity:1\"/><stop offset=\".196\" style=\"stop-color:#0fafff;stop-opacity:1\"/></linearGradient><linearGradient id=\"k\" x1=\"3.458\" x2=\"20.929\" y1=\"37.872\" y2=\"37.86\" gradientTransform=\"scale(15)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".206\" style=\"stop-color:#6ce0ff;stop-opacity:1\"/><stop offset=\".535\" style=\"stop-color:#50d5ff;stop-opacity:0\"/></linearGradient><radialGradient id=\"f\" cx=\"0\" cy=\"0\" r=\"1\" fx=\"0\" fy=\"0\" gradientTransform=\"matrix(0 -405.04051 438.393 0 360.027 102.268)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".568\" style=\"stop-color:#275ff0;stop-opacity:0\"/><stop offset=\".992\" style=\"stop-color:#002177;stop-opacity:1\"/></radialGradient><radialGradient id=\"h\" cx=\"0\" cy=\"0\" r=\"1\" fx=\"0\" fy=\"0\" gradientTransform=\"scale(173.58) rotate(-45 5.168 -1.292)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".259\" style=\"stop-color:#0060d1;stop-opacity:.4\"/><stop offset=\".908\" style=\"stop-color:#0383f1;stop-opacity:0\"/></radialGradient><radialGradient id=\"i\" cx=\"0\" cy=\"0\" r=\"1\" fx=\"0\" fy=\"0\" gradientTransform=\"matrix(357.40702 -468.44593 423.59457 323.18709 159.471 697.08)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".732\" style=\"stop-color:#f4a7f7;stop-opacity:0\"/><stop offset=\"1\" style=\"stop-color:#f4a7f7;stop-opacity:.501961\"/></radialGradient><radialGradient id=\"j\" cx=\"0\" cy=\"0\" r=\"1\" fx=\"0\" fy=\"0\" gradientTransform=\"matrix(-170.86087 259.7254 -674.01813 -443.40415 278.562 412.979)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" style=\"stop-color:#49deff;stop-opacity:1\"/><stop offset=\".724\" style=\"stop-color:#29c3ff;stop-opacity:1\"/></radialGradient><radialGradient id=\"l\" cx=\"0\" cy=\"0\" r=\"1\" fx=\"0\" fy=\"0\" gradientTransform=\"rotate(46.924 -378.504 245.25) scale(315.927)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".039\" style=\"stop-color:#0091ff;stop-opacity:1\"/><stop offset=\".919\" style=\"stop-color:#183dad;stop-opacity:1\"/></radialGradient><radialGradient id=\"m\" cx=\"0\" cy=\"0\" r=\"1\" fx=\"0\" fy=\"0\" gradientTransform=\"matrix(0 168 -193.782 0 180 491.159)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".558\" style=\"stop-color:#0fa5f7;stop-opacity:0\"/><stop offset=\"1\" style=\"stop-color:#74c6ff;stop-opacity:.501961\"/></radialGradient></defs><path d=\"m463.984 140.145-344.347 218.27-29.614-46.72v-40.257a43.26 43.26 0 0 1 19.72-36.293L309.91 105.258c30.496-19.79 69.777-19.793 100.277-.008Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#a)\"/><path d=\"M407.102 103.34a91.293 91.293 0 0 1 3.082 1.914l156.214 101.332-387.336 245.52-59.437-93.77L403.895 177.8c26.925-17.102 28.105-55.57 3.207-74.461Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#b)\"/><path d=\"M407.102 103.34a91.293 91.293 0 0 1 3.082 1.914l156.214 101.332-387.336 245.52-59.437-93.77L403.895 177.8c26.925-17.102 28.105-55.57 3.207-74.461Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#c)\"/><path d=\"M333.602 498.988 179.066 452.11 507.63 243.836c27.672-17.54 27.601-57.938-.133-75.379l-1.48-.93 4.261 2.649 99.996 64.867a43.263 43.263 0 0 1 19.723 36.3v38.962Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#d)\"/><path d=\"M333.602 498.988 179.066 452.11 507.63 243.836c27.672-17.54 27.601-57.938-.133-75.379l-1.48-.93 4.261 2.649 99.996 64.867a43.263 43.263 0 0 1 19.723 36.3v38.962Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#e)\"/><path d=\"M410.188 105.25c-30.5-19.785-69.782-19.781-100.282.008L109.742 235.145a43.26 43.26 0 0 0-19.719 36.292v1.97a44.479 44.479 0 0 0 20.735 36.16l248.887 156.91L609.16 309.805a44.468 44.468 0 0 0 20.824-37.664v38.168l.008-38.965c0-14.66-7.426-28.32-19.722-36.301Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#f)\"/><path d=\"M315.77 630.05h220.449c51.777 0 93.75-41.972 93.75-93.75V272.14c0 15.301-7.864 29.528-20.82 37.665l-327.907 205.89a60.712 60.712 0 0 0-28.422 51.414c.004 34.762 28.184 62.942 62.95 62.942Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#g)\"/><path d=\"M315.77 630.05h220.449c51.777 0 93.75-41.972 93.75-93.75V272.14c0 15.301-7.864 29.528-20.82 37.665l-327.907 205.89a60.712 60.712 0 0 0-28.422 51.414c.004 34.762 28.184 62.942 62.95 62.942Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#h)\"/><path d=\"M315.77 630.05h220.449c51.777 0 93.75-41.972 93.75-93.75V272.14c0 15.301-7.864 29.528-20.82 37.665l-327.907 205.89a60.712 60.712 0 0 0-28.422 51.414c.004 34.762 28.184 62.942 62.95 62.942Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#i)\"/><path d=\"M405.402 630.035H183.738c-51.777 0-93.75-41.972-93.75-93.75v-264.34a44.473 44.473 0 0 0 20.754 37.621l327.582 206.52a61.737 61.737 0 0 1 28.809 52.226c-.004 34.09-27.64 61.723-61.73 61.723Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#j)\"/><path d=\"M405.402 630.035H183.738c-51.777 0-93.75-41.972-93.75-93.75v-264.34a44.473 44.473 0 0 0 20.754 37.621l327.582 206.52a61.737 61.737 0 0 1 28.809 52.226c-.004 34.09-27.64 61.723-61.73 61.723Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#k)\"/><path d=\"M108.75 345h142.5c26.926 0 48.75 21.824 48.75 48.75v142.5c0 26.926-21.824 48.75-48.75 48.75h-142.5C81.824 585 60 563.176 60 536.25v-142.5C60 366.824 81.824 345 108.75 345Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#l)\"/><path d=\"M108.75 345h142.5c26.926 0 48.75 21.824 48.75 48.75v142.5c0 26.926-21.824 48.75-48.75 48.75h-142.5C81.824 585 60 563.176 60 536.25v-142.5C60 366.824 81.824 345 108.75 345Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:url(#m)\"/><path d=\"M179.387 534c-19.848 0-36.137-6.21-48.875-18.625-12.739-12.414-19.11-28.617-19.11-48.605 0-21.11 6.465-38.18 19.395-51.22C143.73 402.517 160.66 396 181.594 396c19.781 0 35.879 6.238 48.297 18.715 12.484 12.476 18.726 28.93 18.726 49.351 0 20.985-6.469 37.899-19.398 50.75C216.352 527.606 199.742 534 179.387 534Zm.574-26.352c10.816 0 19.523-3.695 26.117-11.082 6.594-7.386 9.89-17.664 9.89-30.824 0-13.719-3.202-24.394-9.6-32.031-6.403-7.637-14.95-11.453-25.638-11.453-11.011 0-19.878 3.941-26.597 11.824-6.723 7.824-10.082 18.191-10.082 31.102 0 13.101 3.36 23.468 10.082 31.101 6.719 7.574 15.328 11.363 25.828 11.363Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:#fff;fill-opacity:1\"/><path d=\"M179.332 535.848c-19.77 0-36-6.375-48.691-19.13-12.688-12.753-19.036-29.398-19.036-49.929 0-21.684 6.442-39.219 19.325-52.61 12.882-13.394 29.75-20.09 50.601-20.09 19.703 0 35.742 6.411 48.114 19.227 12.437 12.82 18.652 29.72 18.652 50.7 0 21.55-6.442 38.93-19.32 52.129-12.82 13.136-29.368 19.703-49.645 19.703Zm.57-27.067c10.778 0 19.453-3.797 26.02-11.383 6.57-7.59 9.851-18.144 9.851-31.664 0-14.093-3.187-25.058-9.562-32.902-6.379-7.844-14.89-11.766-25.54-11.766-10.972 0-19.804 4.047-26.5 12.149-6.694 8.031-10.042 18.683-10.042 31.945 0 13.457 3.348 24.106 10.043 31.95 6.695 7.78 15.273 11.671 25.73 11.671Zm0 0\" style=\"stroke:none;fill-rule:nonzero;fill:#fff;fill-opacity:1\"/></svg>",
  "word": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 486 500\"><defs><radialGradient id=\"a\" cx=\"-689.34\" cy=\"753.93\" r=\"13.89\" fx=\"-689.34\" fy=\"753.93\" gradientTransform=\"matrix(47.56 0 0 -20.15 33260.63 15691.18)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".18\" stop-color=\"#1657f4\"/><stop offset=\".57\" stop-color=\"#0036c4\"/></radialGradient><radialGradient id=\"c\" cx=\"-730.97\" cy=\"806.4\" r=\"13.89\" fx=\"-730.97\" fy=\"806.4\" gradientTransform=\"matrix(-20.22495 21.28288 52.40647 49.82267 -56559.12 -24498.36)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".14\" stop-color=\"#d471ff\"/><stop offset=\".83\" stop-color=\"#509df5\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"d\" cx=\"-682.21\" cy=\"801.86\" r=\"13.89\" fx=\"-682.21\" fy=\"801.86\" gradientTransform=\"matrix(0 18.62 101.62 0 -81063.08 13022.32)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".28\" stop-color=\"#4f006f\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#4f006f\"/></radialGradient><radialGradient id=\"f\" cx=\"-749.58\" cy=\"798.74\" r=\"13.89\" fx=\"-749.58\" fy=\"798.74\" gradientTransform=\"matrix(-28.7167 6.70901 16.06567 68.78884 -33867.69 -49911.37)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".06\" stop-color=\"#e4a7fe\"/><stop offset=\".54\" stop-color=\"#e4a7fe\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"g\" cx=\"-675.64\" cy=\"797.48\" r=\"13.89\" fx=\"-675.64\" fy=\"797.48\" gradientTransform=\"matrix(15.99196 15.99755 15.99476 -15.99476 -1949 23805.98)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".08\" stop-color=\"#367af2\"/><stop offset=\".87\" stop-color=\"#001a8f\"/></radialGradient><radialGradient id=\"h\" cx=\"-657.62\" cy=\"854.65\" r=\"13.89\" fx=\"-657.62\" fy=\"854.65\" gradientTransform=\"matrix(0 11.2 12.76 0 -10796.09 7734.8)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".59\" stop-color=\"#2763e5\" stop-opacity=\"0\"/><stop offset=\".97\" stop-color=\"#58aafe\"/></radialGradient><linearGradient id=\"b\" x1=\"69.43\" x2=\"388.45\" y1=\"238.11\" y2=\"238.11\" gradientTransform=\"matrix(1 0 0 -1 0 502)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#66c0ff\"/><stop offset=\".26\" stop-color=\"#0094f0\"/></linearGradient><linearGradient id=\"e\" x1=\"69.48\" x2=\"485.94\" y1=\"380.04\" y2=\"373.16\" gradientTransform=\"matrix(1 0 0 -1 0 502)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#9deaff\"/><stop offset=\".2\" stop-color=\"#3bd5ff\"/></linearGradient></defs><path d=\"m69.43 376.25 194.4-237.36L486 293.13v158.26c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31-37.31-83.31-83.33v-40.42Z\" style=\"fill:url(#a)\"/><path d=\"M69.43 208.87c0-34.52 27.98-62.5 62.49-62.5h283.11L486 111.11v173.61c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31 37.31-83.31 83.33v-207.8Z\" style=\"fill:url(#b)\"/><path d=\"M69.43 208.87c0-34.52 27.98-62.5 62.49-62.5h283.11L486 111.11v173.61c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31 37.31-83.31 83.33v-207.8Z\" style=\"fill:url(#c);fill-opacity:.6\"/><path d=\"M69.43 208.87c0-34.52 27.98-62.5 62.49-62.5h283.11L486 111.11v173.61c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31 37.31-83.31 83.33v-207.8Z\" style=\"fill:url(#d);fill-opacity:.1\"/><path d=\"M69.43 83.33C69.43 37.31 106.73 0 152.74 0H437.4C464.24 0 486 21.76 486 48.61v69.44c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31 37.31-83.31 83.33V83.33Z\" style=\"fill:url(#e)\"/><path d=\"M69.43 83.33C69.43 37.31 106.73 0 152.74 0H437.4C464.24 0 486 21.76 486 48.61v69.44c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31 37.31-83.31 83.33V83.33Z\" style=\"fill:url(#f);fill-opacity:.8\"/><rect width=\"222.17\" height=\"222.22\" y=\"236.11\" rx=\"45.13\" ry=\"45.13\" style=\"fill:url(#g)\"/><rect width=\"222.17\" height=\"222.22\" y=\"236.11\" rx=\"45.13\" ry=\"45.13\" style=\"fill:url(#h);fill-opacity:.65\"/><path d=\"M187.26 283.73 159.92 410.7l-32.69.02-16.14-76.19-16.9 76.19h-33L34.91 283.75h26.95l16.21 83.79 16.11-83.79h33.04l16.87 83.79 15.82-83.79 27.34-.02Z\" style=\"fill:#fff\"/></svg>",
  "excel": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 486 500\"><defs><radialGradient id=\"a\" cx=\"-746.66\" cy=\"781.44\" r=\"13.89\" fx=\"-746.66\" fy=\"781.44\" gradientTransform=\"matrix(-28.32596 -29.80763 -23.11916 21.97986 -2596.39 -38900.31)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".06\" stop-color=\"#379539\"/><stop offset=\".42\" stop-color=\"#297c2d\"/><stop offset=\".7\" stop-color=\"#15561c\"/></radialGradient><radialGradient id=\"b\" cx=\"-773.19\" cy=\"771.25\" r=\"13.89\" fx=\"-773.19\" fy=\"771.25\" gradientTransform=\"matrix(-11.97612 -11.58137 -8.95853 9.26806 -2155.12 -15858.88)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#073b10\"/><stop offset=\".99\" stop-color=\"#084a13\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"f\" cx=\"-824.11\" cy=\"810.99\" r=\"13.89\" fx=\"-824.11\" fy=\"810.99\" gradientTransform=\"matrix(-9.02 0 0 19.09 -7120.4 -15378.69)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".29\" stop-color=\"#4eb43b\"/><stop offset=\"1\" stop-color=\"#72cc61\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"h\" cx=\"-769.14\" cy=\"808.9\" r=\"13.89\" fx=\"-769.14\" fy=\"808.9\" gradientTransform=\"matrix(-16.9077 -13.68182 13.64112 -16.86345 -23523.37 3309.71)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".44\" stop-color=\"#79e96d\"/><stop offset=\"1\" stop-color=\"#d0eb76\"/></radialGradient><radialGradient id=\"i\" cx=\"-675.64\" cy=\"793.28\" r=\"13.89\" fx=\"-675.64\" fy=\"793.28\" gradientTransform=\"matrix(15.99196 15.99755 45.54153 -45.54797 -25315.85 47178.18)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#20a85e\"/><stop offset=\".94\" stop-color=\"#09442a\"/></radialGradient><radialGradient id=\"j\" cx=\"-657.62\" cy=\"853.99\" r=\"13.89\" fx=\"-657.62\" fy=\"853.99\" gradientTransform=\"matrix(0 11.2 12.9 0 -10902.85 7734.8)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".58\" stop-color=\"#33a662\" stop-opacity=\"0\"/><stop offset=\".97\" stop-color=\"#98f0b0\"/></radialGradient><linearGradient id=\"c\" x1=\"69.43\" x2=\"260.84\" y1=\"210.33\" y2=\"210.33\" gradientTransform=\"matrix(1 0 0 -1 0 502)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#52d17c\"/><stop offset=\".33\" stop-color=\"#4aa647\"/></linearGradient><linearGradient id=\"d\" x1=\"194.4\" x2=\"194.4\" y1=\"335.33\" y2=\"161.68\" gradientTransform=\"matrix(1 0 0 -1 0 502)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#29852f\"/><stop offset=\".5\" stop-color=\"#4aa647\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"e\" x1=\"80.49\" x2=\"311.45\" y1=\"297.22\" y2=\"497.54\" gradientTransform=\"matrix(1 0 0 -1 0 502)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#66d052\"/><stop offset=\"1\" stop-color=\"#85e972\"/></linearGradient><linearGradient id=\"g\" x1=\"182.11\" x2=\"69.43\" y1=\"377\" y2=\"377\" gradientTransform=\"matrix(1 0 0 -1 0 502)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".18\" stop-color=\"#c0e075\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#d1eb95\"/></linearGradient></defs><path d=\"M69.43 159.72c0-34.52 27.98-62.5 62.49-62.5h354.09v361.11c0 23.01-18.65 41.67-41.66 41.67H152.74c-46.01 0-83.31-37.31-83.31-83.33V159.72Z\" style=\"fill:url(#a)\"/><path d=\"M69.43 159.72c0-34.52 27.98-62.5 62.49-62.5h354.09v361.11c0 23.01-18.65 41.67-41.66 41.67H152.74c-46.01 0-83.31-37.31-83.31-83.33V159.72Z\" style=\"fill:url(#b);fill-opacity:.7\"/><path d=\"M69.43 229.17c0-34.52 27.98-62.5 62.49-62.5h187.46c-23.01 0-41.66 18.66-41.66 41.67v83.33c0 23.01-18.65 41.67-41.66 41.67h-83.31c-46.01 0-83.31 37.31-83.31 83.33v-187.5Z\" style=\"fill:url(#c)\"/><path d=\"M69.43 229.17c0-34.52 27.98-62.5 62.49-62.5h187.46c-23.01 0-41.66 18.66-41.66 41.67v83.33c0 23.01-18.65 41.67-41.66 41.67h-83.31c-46.01 0-83.31 37.31-83.31 83.33v-187.5Z\" style=\"fill:url(#d);fill-opacity:.3\"/><path d=\"M69.43 83.33C69.43 37.31 106.73 0 152.74 0h166.63v166.67H152.74c-46.01 0-83.31 37.31-83.31 83.33V83.33Z\" style=\"fill:url(#e)\"/><path d=\"M69.43 83.33C69.43 37.31 106.73 0 152.74 0h166.63v166.67H152.74c-46.01 0-83.31 37.31-83.31 83.33V83.33Z\" style=\"fill:url(#f)\"/><path d=\"M69.43 83.33C69.43 37.31 106.73 0 152.74 0h166.63v166.67H152.74c-46.01 0-83.31 37.31-83.31 83.33V83.33Z\" style=\"fill:url(#g)\"/><rect width=\"208.29\" height=\"166.67\" x=\"277.71\" rx=\"41.66\" ry=\"41.66\" style=\"fill:url(#h)\"/><rect width=\"222.17\" height=\"222.22\" y=\"236.11\" rx=\"45.13\" ry=\"45.13\" style=\"fill:url(#i)\"/><rect width=\"222.17\" height=\"222.22\" y=\"236.11\" rx=\"45.13\" ry=\"45.13\" style=\"fill-opacity:.3;fill:url(#j)\"/><path d=\"M169.48 410.71h-34.25l-21.5-40.47c-.77-1.42-1.36-2.54-1.77-3.37-.35-.88-.74-1.89-1.15-3.01h-.35c-.53 1.42-1.03 2.57-1.5 3.45-.47.89-1.03 1.98-1.68 3.28l-22.3 40.11h-32.3l38.76-63.58-36.1-63.4h33.8l19.11 36.13c.77 1.48 1.42 2.78 1.95 3.9.59 1.06 1.18 2.33 1.77 3.81h.35l1.95-4.07c.53-1 1.24-2.33 2.12-3.98l19.82-35.77h32.21l-36.63 62.43 37.7 64.55Z\" style=\"fill:#fff\"/></svg>",
@@ -674,6 +733,27 @@ const LOGOS = new Proxy({}, { get: (_, n) => { const k = "l" + (++logoUid); retu
 const S = (d, extra = "") => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"${extra}>${d}</svg>`;
 const F = d => `<svg viewBox="0 0 20 20" fill="currentColor">${d}</svg>`;
 const IC = {
+  outlookMono: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 6.3l4.4-3a2 2 0 012.3 0l3.4 2.4a1 1 0 01.5.9v7.4a2 2 0 01-2 2H11.6"/><path d="M8 7.4l4.9 3.4 4.6-3.2"/><rect x="2.2" y="8.2" width="8.6" height="8.6" rx="2" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r="2" stroke="var(--header)" stroke-width="1.3"/></svg>`,
+  searchSpark: S('<path d="M9.5 3.6a5.4 5.4 0 104.6 8.3M13.2 13.2L17 17"/><path d="M14.5 2.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" stroke-width="1"/>'),
+  copilotO: '<svg viewBox="-40 -24 592 560" fill="none" stroke="currentColor" stroke-width="34" stroke-linejoin="round"><path d="m347.3 115.17-5.16 20.63h-49.62c-36.77 0-68.82 25.03-77.74 60.7l-44.92 179.7H80.17c-52.13 0-90.38-48.99-77.74-99.57l45.03-180.1C59.35 48.97 102.08 15.6 151.11 15.6h118.45c52.13 0 90.38 48.99 77.74 99.57"/><path d="m164.7 396.83 5.16-20.63h49.62c36.77 0 68.82-25.03 77.74-60.7l44.92-179.7h89.69c52.13 0 90.38 48.99 77.74 99.57l-45.02 180.1c-11.89 47.56-54.63 80.93-103.66 80.93H242.44c-52.13 0-90.38-48.99-77.74-99.57"/></svg>',
+  people: S('<circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16c0-2.6 2.2-4.3 5-4.3s5 1.7 5 4.3"/><circle cx="14" cy="7.8" r="2.2"/><path d="M13 11.9c2.6-.4 4.5 1.1 4.5 3.6"/>'),
+  todo: S('<path d="M3.5 10.5l3.5 3.5 9.5-9.5"/>'),
+  box: S('<rect x="3" y="3.5" width="14" height="13" rx="2"/><path d="M3 8h14M7.5 11.5h5"/>'),
+  org: S('<circle cx="10" cy="4.8" r="2.1"/><circle cx="4.8" cy="14.6" r="2.1"/><circle cx="15.2" cy="14.6" r="2.1"/><path d="M10 6.9v3.3M5.2 12.5v-1.2a1 1 0 011-1h7.6a1 1 0 011 1v1.2"/>'),
+  cloud: S('<path d="M5.8 15.5h8.4a3.3 3.3 0 00.4-6.6A4.8 4.8 0 005.4 8.6a3.5 3.5 0 00.4 6.9z"/>'),
+  apps: S('<rect x="3" y="3" width="5.6" height="5.6" rx="1.4"/><rect x="11.4" y="3" width="5.6" height="5.6" rx="1.4"/><rect x="3" y="11.4" width="5.6" height="5.6" rx="1.4"/><rect x="11.4" y="11.4" width="5.6" height="5.6" rx="1.4"/>'),
+  chat: S('<path d="M3 5.5A2.5 2.5 0 015.5 3h7A2.5 2.5 0 0115 5.5v4a2.5 2.5 0 01-2.5 2.5H8l-3.5 3v-3A2.5 2.5 0 013 9.5z"/><path d="M15 7.5h.5A1.5 1.5 0 0117 9v5v3l-2.5-2H11"/>'),
+  sweep: S('<path d="M16.5 3.5L10.8 9.2M8.6 8l3.4 3.4-1.3 4.4c-.2.6-.9.9-1.4.5L3.7 11.9c-.5-.4-.4-1.2.2-1.4z"/><path d="M6 14.5l1.5-1.5"/>'),
+  bolt: S('<path d="M11.5 2.5L5 11h4.5l-1 6.5L15 9h-4.5z"/>'),
+  shieldF: F('<path d="M10 2c2.1 1.5 4.2 2.1 6.3 2.1.4 0 .7.3.7.7v4.7c0 4-2.7 6.7-6.6 8.4a1 1 0 01-.8 0C5.7 16.2 3 13.5 3 9.5V4.8c0-.4.3-.7.7-.7C5.8 4.1 7.9 3.5 10 2z"/>'),
+  redo: S('<path d="M15 8H7.5a4.5 4.5 0 000 9H11M12 4.5L15.5 8 12 11.5"/>'),
+  paste: S('<path d="M7 4H5.5A1.5 1.5 0 004 5.5v10A1.5 1.5 0 005.5 17H9"/><path d="M13 4h1.5A1.5 1.5 0 0116 5.5V8"/><rect x="7" y="2.5" width="6" height="3" rx="1"/><rect x="10" y="9.5" width="7" height="8" rx="1.3"/>'),
+  painter: S('<rect x="5" y="2.5" width="10" height="6" rx="1.3"/><path d="M15 5.5h1.5v4.2H10v2.3"/><rect x="8.6" y="12" width="2.8" height="5.5" rx="1"/>'),
+  outdent: S('<path d="M8.5 5h8.5M8.5 10H17M3 15h14M6 7L3 9.5 6 12"/>'),
+  alignR: S('<path d="M3 4.5h14M8 8.2h9M3 11.9h14M8 15.6h9"/>'),
+  quote: S('<path d="M4 14.5V10a4 4 0 013.5-4M4 10h3.5v4.5H4M11.5 14.5V10A4 4 0 0115 6M11.5 10H15v4.5h-3.5"/>'),
+  table: S('<rect x="3" y="3.5" width="14" height="13" rx="2"/><path d="M3 8h14M3 12.2h14M8 8v8.5M12.5 8v8.5"/>'),
+  pen: S('<path d="M13.5 3.5l3 3L7 16H4v-3zM11.5 5.5l3 3"/>'),
   menu: S('<path d="M3 5.5h14M3 10h14M3 14.5h14"/>'),
   search: S('<circle cx="8.5" cy="8.5" r="5.2"/><path d="M12.4 12.4L17 17"/>'),
   close: S('<path d="M5 5l10 10M15 5L5 15"/>'),
@@ -682,7 +762,7 @@ const IC = {
   more: F('<circle cx="4.5" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/>'),
   gear: S('<circle cx="10" cy="10" r="2.4"/><path d="M8.6 2.6h2.8l.4 2 1.4.8 1.9-.7 1.4 2.4-1.5 1.3v1.6l1.5 1.3-1.4 2.4-1.9-.7-1.4.8-.4 2H8.6l-.4-2-1.4-.8-1.9.7-1.4-2.4 1.5-1.3V9.2L3.5 7.9l1.4-2.4 1.9.7 1.4-.8z"/>'),
   bell: S('<path d="M5 13V8.8a5 5 0 0110 0V13l1.5 2h-13zM8 17a2.1 2.1 0 004 0"/>'),
-  myday: S('<rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2.5v3M13 2.5v3M7.3 12.4l1.8 1.8 3.6-3.7"/>'),
+  myday: S('<rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2.5v3M13 2.5v3M7.3 12.6l1.8 1.8 3.6-3.6"/>'),
   help: S('<circle cx="10" cy="10" r="7"/><path d="M8 8a2 2 0 013.9.6c0 1.4-1.9 1.6-1.9 2.9M10 14.1v.1"/>'),
   newMail: S('<path d="M17 10v4.5a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2h5"/><path d="M3.4 6.6L10 11l2.4-1.6M15.3 2.9l1.8 1.8M16.2 3.8l-5 5-2.4.6.6-2.4 5-5a1.3 1.3 0 011.8 1.8"/>'),
   trash: S('<path d="M3.5 5.5h13M8 5.5V4a1 1 0 011-1h2a1 1 0 011 1v1.5M5 5.5l.8 10.6a1.5 1.5 0 001.5 1.4h5.4a1.5 1.5 0 001.5-1.4L15 5.5M8.5 8.5v6M11.5 8.5v6"/>'),
@@ -1057,15 +1137,19 @@ const targets = () => state.selected.size ? [...state.selected] : state.open ? [
 
 
 // ---------- Header + app bar ----------
+// The app bar down the left edge: Mail, Calendar, Copilot and the rest of Microsoft 365, then More apps.
+const APPS = [["Mail", "mail"], ["Calendar", "calendar"], ["Copilot", "copilotO"], ["People", "people"], ["To Do", "todo"], ["Notes", "box"], ["Org Explorer", "org"], ["OneDrive", "cloud"]];
 function renderHeader() {
   $("#drawerBtn").innerHTML = IC.menu;
-  $("#logo").innerHTML = LOGOS.outlook + "<span>Outlook</span>";
-  $("#searchIco").outerHTML = IC.search;
+  $("#logo").innerHTML = IC.outlookMono + "<span>Outlook</span>";
+  $("#searchIco").outerHTML = IC.searchSpark;
+  $("#chatBtn").innerHTML = IC.chat;
   $("#searchClear").innerHTML = IC.close;
   $("#mydayBtn").innerHTML = IC.myday;
   $("#bellBtn").innerHTML = IC.bell + '<i class="dot-badge" id="bellDot"></i>';
   $("#gearBtn").innerHTML = IC.gear;
-  $("#helpBtn").innerHTML = IC.help;
+  $("#appbar").innerHTML = APPS.map(([n, ic]) => `<button class="ab ${n === "Mail" ? "on" : ""}" data-tip="${n}" aria-label="${n}" ${n === "Mail" ? 'aria-current="page"' : `data-toast="${n} opens in a new tab."`}>${IC[ic]}</button>`).join("")
+    + `<button class="ab" data-cmd="apps" data-tip="More apps" aria-label="More apps">${IC.apps}</button>`;
   $("#meBtn").innerHTML = `<img src="${contacts[ME].photo}" alt="">`;
   $("#fab").innerHTML = IC.newMail + "New mail";
 }
@@ -1080,33 +1164,37 @@ function homeCommands() {
   const inJunk = !state.query && state.folder === "junk";
   const allFlagged = ts.length && ts.every(t => t.flagged), allPinned = ts.length && ts.every(t => t.pinned), anyUnread = ts.some(t => t.unread);
   return [
+    // lv 1 keeps its label until the ribbon runs short of room; lv 2 is an icon with a tooltip, as in Outlook (2026 order)
     ["delete", IC.trash, "Delete", { lv: 1, dis: none }],
-    ["archive", IC.archive, "Archive", { lv: 1, dis: none || state.folder === "archive" && !state.query }],
-    inJunk ? ["notjunk", IC.inbox, "Not junk", { lv: 1, dis: none }] : ["report", IC.shield, "Report", { lv: 1, drop: true, dis: none }],
-    ["move", IC.moveTo, "Move to", { lv: 1, drop: true, dis: none }],
+    ["archive", IC.archive, "Archive", { lv: 1, dis: none || state.folder === "archive" && !state.query, cls: "c-g" }],
+    inJunk ? ["notjunk", IC.inbox, "Not junk", { lv: 1, dis: none }] : ["report", IC.shield, "Report", { lv: 1, drop: true, dis: none, cls: "c-r" }],
+    ["sweep", IC.sweep, "Sweep", { lv: 1, dis: none, cls: "ov2" }],
+    ["move", IC.moveTo, "Move to", { lv: 1, drop: true, dis: none, cls: "c-b" }],
     "|",
-    ["reply", IC.reply, "Reply", { lv: 2, dis: ids.length !== 1 }],
-    ["replyAll", IC.replyAll, "Reply all", { lv: 2, dis: ids.length !== 1 }],
-    ["forward", IC.forward, "Forward", { lv: 2, dis: ids.length !== 1, cls: "ov" }],
+    ["reply", IC.reply, "Reply", { lv: 2, dis: ids.length !== 1, cls: "c-p" }],
+    ["replyAll", IC.replyAll, "Reply all", { lv: 2, dis: ids.length !== 1, cls: "c-p" }],
+    ["forward", IC.forward, "Forward", { lv: 2, drop: true, dis: ids.length !== 1, cls: "ov c-b" }],
+    "|",
+    ["quick", IC.bolt, "Quick Steps", { lv: 1, drop: true, cls: "ov2 qs c-y" }],
     "|",
     ["toggleRead", anyUnread ? IC.read : IC.mail, "Read / Unread", { lv: 1, dis: none, tip: anyUnread ? "Mark as read" : "Mark as unread" }],
-    ["flag", allFlagged ? IC.flagF.replace("<svg", '<svg class="red"') : IC.flag, allFlagged ? "Unflag" : "Flag", { lv: 2, dis: none }],
-    ["pin", allPinned ? IC.pinF : IC.pin, allPinned ? "Unpin" : "Pin", { lv: 2, dis: none, cls: "ov" }],
-    ["snooze", IC.snooze, "Snooze", { lv: 2, drop: true, dis: none, cls: "ov" }],
-    ["categorize", IC.tag, "Categorize", { lv: 1, drop: true, dis: none, cls: "ov2" }],
-    "|",
-    ["undo", IC.undo, "Undo", { lv: 2, dis: !undoStack.length, cls: "ov2" }],
+    ["categorize", IC.tag, "Categorize", { lv: 2, drop: true, dis: none, cls: "ov2" }],
+    ["flag", allFlagged ? IC.flagF : IC.flag, allFlagged ? "Unflag" : "Flag", { lv: 2, drop: true, dis: none, cls: "c-r" }],
+    ["pin", allPinned ? IC.pinF : IC.pin, allPinned ? "Unpin" : "Pin", { lv: 2, dis: none, cls: "ov c-b" }],
+    ["snooze", IC.clock, "Snooze", { lv: 2, drop: true, dis: none, cls: "ov" }],
+    // In the "..." menu only, as in Outlook (Ctrl+Z still works)
+    ["undo", IC.undo, "Undo", { lv: 2, dis: !undoStack.length, menuOnly: true }],
   ];
 }
 function renderRibbon() {
   const el = $("#ribbon");
   const composing = !!state.compose;
-  if (!composing && state.ribbonTab === "message") state.ribbonTab = "home";
-  const tabs = [["home", "Home"], ["view", "View"], ["help", "Help"]].concat(composing ? [["message", "Message"]] : []);
+  if (!composing && COMPOSE_TABS.some(([id]) => id === state.ribbonTab)) state.ribbonTab = "home";
+  const tabs = [["file", "File"], ["home", "Home"], ["view", "View"], ["help", "Help"]].concat(composing ? COMPOSE_TABS : []);
   let bar = "";
   if (state.ribbonTab === "home") {
-    bar = `<span class="split"><button class="main" data-cmd="newMail">${IC.newMail}<span>New mail</span></button><button class="drop" data-cmd="newMenu" aria-label="More new items">${IC.chevD}</button></span>`
-      + homeCommands().map(c => c === "|" ? '<span class="rsep"></span>' : rb(...c)).join("");
+    bar = `<span class="split"><button class="main" data-cmd="newMail">${IC.mail}<span>New mail</span></button><button class="drop" data-cmd="newMenu" aria-label="More new items">${IC.chevD}</button></span>`
+      + homeCommands().map(c => c === "|" ? '<span class="rsep"></span>' : c[3].menuOnly ? "" : rb(...c)).join("");
   } else if (state.ribbonTab === "view") {
     bar = rb("layout", IC.layoutR, "Layout", { drop: true }) + rb("density", IC.density, "Density", { drop: true })
       + rb("focused", IC.inbox, "Focused Inbox", { on: state.focusedInbox }) + rb("folderPane", IC.sidebar, "Folder pane", { on: !state.navCollapsed })
@@ -1115,22 +1203,47 @@ function renderRibbon() {
   } else if (state.ribbonTab === "help") {
     bar = rb("help", IC.help, "Help") + rb("shortcuts", IC.keyboard, "Keyboard shortcuts") + rb("whatsnew", IC.sparkle, "What's new") + rb("feedback", IC.feedback, "Feedback") + rb("diag", IC.info, "Diagnostics", { cls: "ov" });
   } else {
-    bar = fmtButtons(true);
+    bar = fmtButtons(true, state.ribbonTab);
   }
   el.innerHTML = `<div class="rtabs"><button class="ib" data-cmd="toggleNav" data-tip="${state.navCollapsed ? "Show" : "Hide"} navigation pane" aria-label="Toggle navigation pane" style="margin-left:4px">${IC.menu}</button>
     ${tabs.map(([id, n]) => `<button class="rtab ${state.ribbonTab === id ? "active" : ""}" data-rtab="${id}" data-label="${n}">${n}</button>`).join("")}</div>
-    <div class="rbar" role="toolbar" aria-label="${tabs.find(t => t[0] === state.ribbonTab)[1]} commands"><div class="rbi">${bar}</div>${state.ribbonTab === "home" ? `<button class="rb rb-more" data-cmd="overflow" data-tip="More options" aria-label="More options">${IC.more}</button>` : ""}</div>`;
+    <div class="rrow"><div class="rbar" role="toolbar" aria-label="${tabs.find(t => t[0] === state.ribbonTab)[1]} commands"><div class="rbi">${bar}</div>${state.ribbonTab === "home" ? `<button class="rb rb-more" data-cmd="overflow" data-tip="More options" aria-label="More options">${IC.more}</button>` : ""}<button class="ib sm rb-layout tip-l" data-cmd="ribbonLayout" data-tip="Ribbon layout" aria-label="Ribbon layout">${IC.chevD}</button></div>
+    <button class="copilot-btn tip-l" data-toast="Copilot opens in a pane next to your mail." data-tip="Copilot" aria-label="Copilot">${LOGOS.copilot}</button></div>`;
 }
-function fmtButtons(ribbon) {
-  const LBL = ["link", "attach", "emoji"];
-  const b = (cmd, icon, tip, extra = "") => ribbon ? `<button class="rb" data-fmt="${cmd}" ${LBL.includes(cmd) ? 'data-lv="1"' : ""} data-tip="${tip}" aria-label="${tip}" ${extra}>${icon}${LBL.includes(cmd) ? `<span class="lbl">${tip}</span>` : ""}</button>` : `<button class="ib" data-fmt="${cmd}" data-tip="${tip}" aria-label="${tip}" ${extra}>${icon}</button>`;
+// The ribbon tabs that come up while writing, in Outlook on the web's 2026 order
+const COMPOSE_TABS = [["message", "Message"], ["insert", "Insert"], ["format", "Format text"], ["draw", "Draw"], ["options", "Options"]];
+const receipts = { read: false, delivery: false };
+// Insert > Table: a 3 by 2 grid with Outlook's light borders, and a line after it to keep writing on
+const CELL = '<td style="border:1px solid #d1d1d1;padding:4px 8px">&nbsp;</td>';
+const TABLE = `<table style="border-collapse:collapse;width:100%"><tr>${CELL.repeat(3)}</tr><tr>${CELL.repeat(3)}</tr></table><p><br></p>`;
+// Whether the cursor is in the message body: Outlook greys the Message and Format text tabs out until it is
+const inBody = () => { const el = $("#cBody"); return !!el && el.contains(document.activeElement); };
+function fmtButtons(ribbon, tab = "message") {
+  const off = ribbon && !inBody();
+  const b = (cmd, icon, tip, o = {}) => {
+    const dis = off && !o.always;
+    return `<button class="${ribbon ? "rb" : "ib"} ${o.cls || ""} ${dis ? "dis" : ""} ${o.on ? "on" : ""}" data-fmt="${cmd}" ${ribbon && o.label ? 'data-lv="1"' : ""} data-tip="${tip}" aria-label="${tip}" ${dis ? 'aria-disabled="true"' : ""} ${o.on !== undefined ? `aria-pressed="${!!o.on}"` : ""} ${o.swatch && ribbon ? 'style="position:relative"' : ""}>${icon}${ribbon && o.label ? `<span class="lbl">${tip}</span>` : ""}${o.swatch ? `<i class="fmt-swatch" style="background:${o.swatch}"></i>` : ""}${ribbon && o.drop ? cv : ""}</button>`;
+  };
   const sep = ribbon ? '<span class="rsep"></span>' : '<span class="sep"></span>';
-  const col = (cmd, icon, tip, c) => (ribbon ? `<button class="rb" data-fmt="${cmd}" data-tip="${tip}" aria-label="${tip}" style="position:relative">` : `<button class="ib" data-fmt="${cmd}" data-tip="${tip}" aria-label="${tip}">`) + icon + `<i class="fmt-swatch" style="background:${c}"></i></button>`;
-  return b("bold", IC.bold, "Bold") + b("italic", IC.italic, "Italic") + b("underline", IC.underline, "Underline") + b("strikeThrough", IC.strike, "Strikethrough") + sep
-    + col("foreColor", IC.fontColor, "Font color", "#d13438") + col("hiliteColor", IC.highlight, "Highlight", "#fff100") + sep
-    + b("insertUnorderedList", IC.bullets, "Bullets") + b("insertOrderedList", IC.numbers, "Numbering") + b("indent", IC.indent, "Increase indent") + sep
-    + b("justifyLeft", IC.alignL, "Align left") + b("justifyCenter", IC.alignC, "Center") + sep
-    + b("link", IC.link, "Insert link") + b("attach", IC.attach, "Attach file") + b("emoji", IC.emoji, "Emoji") + b("removeFormat", IC.clear, "Clear formatting");
+  const box = (kind, label, w) => `<button class="rb fbox ${off ? "dis" : ""}" data-fmt="${kind}" style="width:${w}px" aria-label="${kind === "font" ? "Font" : "Font size"}" ${off ? 'aria-disabled="true"' : ""}><span>${label}</span>${cv}</button>`;
+  const f = selectionFont();
+  const fonts = box("font", esc(f.name), 128) + box("size", f.size, 64);
+  const text = b("bold", IC.bold, "Bold") + b("italic", IC.italic, "Italic") + b("underline", IC.underline, "Underline") + b("strikeThrough", IC.strike, "Strikethrough")
+    + b("hiliteColor", IC.highlight, "Highlight", { swatch: "#fff100", drop: true }) + b("foreColor", IC.fontColor, "Font color", { swatch: "#d13438", drop: true }) + b("removeFormat", IC.clear, "Clear formatting");
+  const para = b("insertUnorderedList", IC.bullets, "Bullets", { cls: "c-b" }) + b("insertOrderedList", IC.numbers, "Numbering", { cls: "c-b" })
+    + b("outdent", IC.outdent, "Decrease indent", { cls: "c-b" }) + b("indent", IC.indent, "Increase indent", { cls: "c-b" })
+    + b("alignMenu", IC.alignL, "Align", { drop: true }) + b("quote", IC.quote, "Quote");
+  // The phone's bar under the body: the everyday formatting, then insert
+  if (!ribbon) return text + sep + para + sep + b("link", IC.link, "Insert link") + b("attach", IC.attach, "Attach file") + b("emoji", IC.emoji, "Emoji");
+  const c = state.compose;
+  switch (tab) {
+    case "insert": return b("attach", IC.attach, "Attach file", { label: true, always: true, cls: "c-b" }) + b("link", IC.link, "Link", { label: true, cls: "c-b" }) + b("table", IC.table, "Table", { label: true, cls: "c-b" }) + b("emoji", IC.emoji, "Emoji", { label: true, cls: "c-y" });
+    case "draw": return b("pen", IC.pen, "Draw", { label: true, cls: "c-b" });
+    case "options": return b("bcc", IC.person, "Show Bcc", { label: true, always: true, on: !!(c && c.showBcc) }) + b("importance", IC.important, "Importance", { label: true, drop: true, always: true, cls: "c-r" }) + sep
+      + b("readrc", IC.read, "Request a read receipt", { label: true, always: true, on: receipts.read }) + b("delrc", IC.mail, "Request a delivery receipt", { label: true, always: true, on: receipts.delivery });
+    case "format": return fonts + text + para;
+    default: return b("undoMenu", IC.undo, "Undo", { drop: true }) + b("pasteMenu", IC.paste, "Paste", { drop: true, cls: "c-y" }) + b("painter", IC.painter, "Format Painter", { cls: "c-y" }) + sep + fonts + text + para;
+  }
 }
 
 // ---------- Folder pane ----------
@@ -1218,7 +1331,7 @@ function listHeader(list) {
   const allChecked = list.length && list.every(t => state.selected.has(t.id)), some = state.selected.size && !allChecked;
   const selbar = state.selMode ? `<div class="selbar"><button data-selall aria-label="Select all"><span class="cbx ${allChecked ? "on" : some ? "some" : ""}">${IC.checkB}</span></button><span>${state.selected.size ? `${state.selected.size} selected` : "Select all"}</span><span class="grow"></span><button class="link" data-selmode>Cancel</button></div>` : "";
   const fchip = state.filter !== "all" || state.sort !== "date" || !state.sortDesc ? `<span class="filterchip">${state.filter !== "all" ? "Filter: " + FILTERS.find(f => f[0] === state.filter)[1] : ""}${state.filter !== "all" && (state.sort !== "date" || !state.sortDesc) ? ", " : ""}${state.sort !== "date" || !state.sortDesc ? "Sorted by " + ({ date: "date", from: "from", subject: "subject", size: "size" })[state.sort] + (state.sortDesc ? "" : " (oldest first)") : ""}<button data-clearfilter aria-label="Clear filter and sort">${IC.close}</button></span>` : "";
-  return `<div class="lhead"><button class="ib ${state.selMode ? "on" : ""}" data-selmode data-tip="Select" aria-label="Select" aria-pressed="${state.selMode}">${IC.multiselect}</button>${mid}<span class="grow"></span><button class="ib tip-l" data-filtermenu data-tip="Filter" aria-label="Filter and sort" style="margin-right:4px">${IC.filter}</button></div>${selbar}${fchip}`;
+  return `<div class="lhead${!q && state.folder === "inbox" && state.focusedInbox ? " piv" : ""}">${mid}<span class="grow"></span><button class="ib tip-l ${state.selMode ? "on" : ""}" data-selmode data-tip="Select" aria-label="Select" aria-pressed="${state.selMode}">${IC.multiselect}</button><button class="ib tip-l" data-filtermenu data-tip="Filter" aria-label="Filter and sort" style="margin-right:4px">${IC.filter}</button></div>${selbar}${fchip}`;
 }
 function renderList() {
   const el = $("#list");
@@ -1263,7 +1376,7 @@ function msgCard(t, m, i) {
       <div class="who"><div class="nm">${esc(nameOf(m.from))}<span class="em">&lt;${esc(emailOf(m.from))}&gt;</span></div>
         <div class="rcp">To: ${esc(recips(m.to))}${m.cc && m.cc.length ? `; Cc: ${esc(recips(m.cc))}` : ""}</div></div>
       <div class="side"><div class="acts">
-        <button class="ib sm opt ${liked ? "liked" : ""}" data-like="${key}" data-tip="${liked ? "Remove like" : "Like"}" aria-label="Like" aria-pressed="${liked}">${liked ? IC.likeF : IC.like}</button>
+        <button class="ib sm opt ${liked ? "liked" : ""}" data-like="${key}" data-tip="${liked ? "Remove like" : "React"}" aria-label="Like" aria-pressed="${liked}">${liked ? IC.likeF : IC.emoji}</button>
         <button class="ib sm" data-cmd="reply" data-thread="${t.id}" data-tip="Reply" aria-label="Reply">${IC.reply}</button>
         <button class="ib sm opt" data-cmd="replyAll" data-thread="${t.id}" data-tip="Reply all" aria-label="Reply all">${IC.replyAll}</button>
         <button class="ib sm opt" data-cmd="forward" data-thread="${t.id}" data-tip="Forward" aria-label="Forward">${IC.forward}</button>
@@ -1365,8 +1478,7 @@ function composeHTML(c) {
   const inline = c.kind !== "new";
   return `<div class="compose ${inline ? "inline" : "full"}" id="compose" data-key="${c.key}" role="form" aria-label="${inline ? "Reply" : "New message"}">
     <div class="ctop"><span class="split"><button class="main" data-csend>${IC.send}<span>Send</span></button><button class="drop" data-csendmenu aria-label="More send options">${IC.chevD}</button></span>
-      <button class="btn subtle" data-cdiscard>${IC.trash}Discard</button><button class="ib" data-fmt="attach" data-tip="Attach file" aria-label="Attach file">${IC.attach}</button>
-      <span class="grow"></span>${inline ? `<button class="ib" data-toast="Opened in a new window" data-tip="Open in new window" aria-label="Open in new window">${IC.popout}</button>` : ""}<button class="ib tip-l" data-cclose data-tip="Close" aria-label="Close and save draft">${IC.close}</button></div>
+      <span class="grow"></span><button class="ib sens" data-cmd="sensitivity" data-tip="Sensitivity" aria-label="Sensitivity">${IC.shieldF}${cv}</button><button class="ib" data-cdiscard data-tip="Discard" aria-label="Discard">${IC.trash}</button><button class="ib tip-l" data-toast="Opened in a new window" data-tip="Open in new window" aria-label="Open in new window">${IC.popout}</button><button class="ib close-x tip-l" data-cclose data-tip="Close" aria-label="Close and save draft">${IC.close}</button></div>
     ${fieldHTML(c, "to")}${c.showCc ? fieldHTML(c, "cc") : ""}${c.showBcc ? fieldHTML(c, "bcc") : ""}
     ${inline ? "" : `<div class="cfield"><input class="csubj" id="cSubj" placeholder="Add a subject" value="${esc(c.subject)}" maxlength="255" aria-label="Subject"></div>`}
     <div class="cbody" id="cBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message body" data-ph="${inline ? "Type your reply" : "Write your message"}">${c.html}</div>
@@ -1813,9 +1925,54 @@ function restoreRange() {
   return true;
 }
 const EMOJI = ["😀", "😂", "😊", "😍", "🎉", "👍", "👏", "🙏", "🔥", "✅", "🚀", "💡", "☕", "📅", "📎", "❤️"];
+const FONTS = ["Aptos", "Arial", "Calibri", "Georgia", "Segoe UI", "Times New Roman", "Verdana"];
+const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
+// execCommand("fontSize") takes HTML's 1-7 scale, which is 7.5, 10, 12, 13.5, 18, 24 and 36pt: the nearest step wins.
+const HTML_PT = [7.5, 10, 12, 13.5, 18, 24, 36];
+const htmlSize = pt => HTML_PT.reduce((best, p, i) => Math.abs(p - pt) < Math.abs(HTML_PT[best] - pt) ? i : best, 0) + 1;
+// The font and size the Message tab shows: those set on the text at the cursor, else the defaults (Aptos 12)
+function selectionFont() {
+  const el = $("#cBody"), sel = getSelection();
+  let name = "", size = "";
+  if (el && sel.anchorNode && el.contains(sel.anchorNode))
+    for (let n = sel.anchorNode; n && n !== el; n = n.parentNode) {
+      if (!(n instanceof HTMLElement)) continue;
+      name ||= (n.getAttribute("face") || n.style.fontFamily).split(",")[0].replace(/["']/g, "").trim();
+      const s = +n.getAttribute("size");
+      if (!size && s >= 1 && s <= 7) size = String(Math.round(HTML_PT[s - 1]));
+    }
+  return { name: name || "Aptos", size: size || "12" };
+}
+let ribbonInBody = false;
+const syncRibbonFocus = () => setTimeout(() => {
+  const now = inBody();
+  if (now !== ribbonInBody && state.compose && COMPOSE_TABS.some(([id]) => id === state.ribbonTab)) { ribbonInBody = now; renderRibbon(); }
+  else ribbonInBody = now;
+});
+document.addEventListener("focusin", syncRibbonFocus);
+document.addEventListener("focusout", syncRibbonFocus);
+document.addEventListener("selectionchange", () => {
+  const el = $("#cBody"), sel = getSelection();
+  if (!el || !sel.anchorNode || !el.contains(sel.anchorNode)) return;
+  const f = selectionFont(), a = $('.fbox[data-fmt="font"] span'), b = $('.fbox[data-fmt="size"] span');
+  if (a) a.textContent = f.name;
+  if (b) b.textContent = f.size;
+});
 function fmt(cmd, anchor) {
   if (!state.compose) return;
   if (cmd === "attach") { $("#filePick").value = ""; $("#filePick").click(); return; }
+  if (cmd === "undoMenu") return popover(anchor, mi("fmtexec:undo", IC.undo, "Undo") + mi("fmtexec:redo", IC.redo, "Redo"));
+  if (cmd === "pasteMenu") return popover(anchor, mi("paste:", IC.paste, "Paste") + mi("paste:", IC.paste, "Paste as plain text"));
+  if (cmd === "painter") return toast("Format Painter: select the text to give this format to.");
+  if (cmd === "alignMenu") return popover(anchor, mi("fmtexec:justifyLeft", IC.alignL, "Align left") + mi("fmtexec:justifyCenter", IC.alignC, "Center") + mi("fmtexec:justifyRight", IC.alignR, "Align right"));
+  if (cmd === "pen") return toast("Draw: sketch with a pen or your finger, and the drawing goes into the message as a picture.");
+  if (cmd === "bcc") { syncCompose(); state.compose.showBcc = !state.compose.showBcc; renderReading(true); renderRibbon(); return; }
+  if (cmd === "importance") return popover(anchor, ["High", "Normal", "Low"].map(n => mi(`toast:Importance set to ${n.toLowerCase()}.`, "", n)).join(""));
+  if (cmd === "readrc" || cmd === "delrc") { receipts[cmd === "readrc" ? "read" : "delivery"] ^= 1; renderRibbon(); return; }
+  if (cmd === "table") { restoreRange(); document.execCommand("insertHTML", false, TABLE); state.compose.html = $("#cBody").innerHTML; scheduleSave(); return; }
+  if (cmd === "quote") { restoreRange(); document.execCommand("formatBlock", false, "blockquote"); state.compose.html = $("#cBody").innerHTML; scheduleSave(); return; }
+  if (cmd === "font") return popover(anchor, FONTS.map(f => mi(`fontname:${f}`, "", f)).join(""));
+  if (cmd === "size") return popover(anchor, SIZES.map(n => mi(`fontsize:${htmlSize(n)}`, "", String(n))).join(""));
   if (cmd === "emoji") { popover(anchor, `<div style="display:grid;grid-template-columns:repeat(8,32px);gap:2px;padding:4px">${EMOJI.map(e => `<button class="ib" style="font-size:18px" data-emoji="${e}" aria-label="Insert ${e}">${e}</button>`).join("")}</div>`); return; }
   if (cmd === "link") {
     const r = savedRange;
@@ -1925,6 +2082,11 @@ function menuAction(m, el) {
     case "myday": state.myday = true; state.mydayTab = "calendar"; renderMyDay(); renderRibbon(); return;
     case "signout": return dialog({ title: "Sign out?", body: "<p>This is a mockup, so you'll stay signed in. In Outlook this would end your session on this device.</p>", ok: "OK", cancel: "" });
     case "toast": return toast(arg);
+    case "print": return toast("Opening the print preview...");
+    case "settings": state.fly = "settings"; renderFly(); return;
+    case "fmtexec": restoreRange(); document.execCommand(arg); if (state.compose) { state.compose.html = $("#cBody").innerHTML; scheduleSave(); } return;
+    case "paste": restoreRange(); return navigator.clipboard ? navigator.clipboard.readText().then(t => { restoreRange(); document.execCommand("insertText", false, t); }, () => toast("Press Ctrl+V to paste.")) : toast("Press Ctrl+V to paste.");
+    case "fontname": case "fontsize": restoreRange(); document.execCommand(a === "fontname" ? "fontName" : "fontSize", false, arg); if (state.compose) { state.compose.html = $("#cBody").innerHTML; scheduleSave(); } return;
     case "shortcuts": return shortcutsDialog();
     case "open": { const t = byId(tid); if (t) { state.folder = t.folder; state.query = ""; openThread(tid); } return; }
   }
@@ -2029,6 +2191,11 @@ function command(cmd, el) {
     case "categorize": return openCatMenu(el, ids);
     case "undo": { const e = undoStack.at(-1); if (e) { runUndo(e); toast(`Undid: ${e.label.replace(/\.$/, "")}`); } return; }
     case "overflow": return popover(el, overflowHTML(), { align: "right" });
+    case "sensitivity": return popover(el, '<div class="mcap">Sensitivity</div>' + ["General", "Confidential", "Highly confidential"].map(n => mi(`toast:Sensitivity set to ${n}.`, IC.shield, n)).join(""), { align: "right" });
+    case "sweep": return toast("Sweep: move or delete every message from this sender in one go.");
+    case "quick": if (!ids.length) return toast("Select a message to use a quick step."); return popover(el, '<div class="mcap">Quick steps</div>' + mi(`move:${customFolders[0] ? customFolders[0].id : "archive"}`, IC.moveTo, `Move to: ${customFolders[0] ? esc(customFolders[0].name) : "Archive"}`) + mi(`reply:${ids[0]}`, IC.reply, "Reply and delete") + mi(`archive:${ids[0]}`, IC.check, "Done"));
+    case "ribbonLayout": return popover(el, '<div class="mcap">Ribbon layout</div>' + mi("toast:The simplified ribbon is on.", "", "Simplified ribbon", ck(true)) + mi("toast:The classic ribbon shows every command with a label, in groups.", "", "Classic ribbon"), { align: "right" });
+    case "apps": return popover(el, '<div class="mcap">Apps</div>' + APPS.map(([n, ic]) => mi(n === "Mail" ? "toast:You're in Mail." : `toast:${n} opens in a new tab.`, IC[ic], n)).join(""));
     case "print": return toast("Opening the print preview...");
     case "toggleNav": state.navCollapsed = !state.navCollapsed; renderRibbon(); renderFolders(); return;
     case "layout": return popover(el, '<div class="mcap">Reading pane</div>' + mi("pane:right", IC.layoutR, "Show on the right", ck(state.pane === "right")) + mi("pane:bottom", IC.layoutB, "Show on the bottom", ck(state.pane === "bottom")) + mi("pane:off", IC.layoutOff, "Hide reading pane", ck(state.pane === "off")));
@@ -2087,6 +2254,7 @@ document.addEventListener("click", e => {
   if (d.emoji) { closePop(); restoreRange(); document.execCommand("insertText", false, d.emoji); if (state.compose) { state.compose.html = $("#cBody").innerHTML; scheduleSave(); } return; }
   if (d.cmd) { if (inPop) closePop(); if (t.classList.contains("open")) { closePop(); return; } command(d.cmd, t); return; }
   if (d.fmt) { fmt(d.fmt, t); return; }
+  if (d.rtab === "file") { popover(t, mi("print:", IC.print, "Print") + mi("toast:Saved a copy to your Downloads folder.", IC.download, "Save as") + mi("settings:", IC.gear, "Settings")); return; }
   if (d.rtab) { state.ribbonTab = d.rtab; renderRibbon(); return; }
   if (d.sec) { state.shut.has(d.sec) ? state.shut.delete(d.sec) : state.shut.add(d.sec); renderFolders(); return; }
   if (d.fmenu) {
@@ -2216,7 +2384,6 @@ $("#scrim").onclick = closeDrawer;
 $("#fab").onclick = () => openCompose({ kind: "new" });
 $("#gearBtn").onclick = () => { state.fly = state.fly === "settings" ? null : "settings"; closePop(); renderFly(); };
 $("#mydayBtn").onclick = () => { state.myday = !state.myday; renderMyDay(); renderRibbon(); };
-$("#helpBtn").onclick = () => command("shortcuts");
 $("#bellBtn").onclick = e => {
   if (popAnchor === e.currentTarget) return closePop();
   const b = $("#bellDot"); if (b) b.remove();
@@ -2297,6 +2464,14 @@ narrowMQ.addEventListener("change", () => renderAll());
 
 renderHeader();
 renderAll();
+// URL switches for screenshots, as in the React preview: ?theme=dark, ?open=<words of a subject>, ?compose=1
+(() => {
+  const q = new URLSearchParams(location.search), open = (q.get("open") || "").toLowerCase();
+  if (q.get("theme") === "dark") setTheme("dark");
+  const t = open && threads.find(t => t.subject.toLowerCase().includes(open));
+  if (t) openThread(t.id);
+  if (q.get("compose")) openCompose({ kind: "new" });
+})();
 </script>
 </body>
 </html>

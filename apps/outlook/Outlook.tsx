@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { Avatar, OutlookContext, useUI, type MenuAnchor, type MenuItem, type MenuOptions, type OutlookUI } from "./context";
 import { Folders } from "./Folders";
 import { bodyText } from "./format";
-import { Ribbon, shortcutsDialog, TopBar } from "./Header";
+import { AppBar, Ribbon, shortcutsDialog, TopBar } from "./Header";
 import * as I from "./icons";
 import { MessageList } from "./MessageList";
 import { ReadingPane } from "./ReadingPane";
@@ -165,6 +165,7 @@ export function Outlook({ outlook, renderCustom, className, style }: OutlookProp
         <div className="app">
           <TopBar search={search} />
           <div className="shell">
+            <AppBar />
             <div className="workspace">
               <Ribbon />
               <div className={`content${state.navHidden ? " nav-hidden" : ""}`}>

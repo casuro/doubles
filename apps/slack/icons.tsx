@@ -81,6 +81,11 @@ export const DmsRail = rounded(<><path d="M12.5 7.5a4.5 4.5 0 10-8.3 2.4L3.5 13l
 export const BellRail = rounded(<path d="M10 2.8a5 5 0 015 5v3.3l1.5 2.9h-13L5 11.1V7.8a5 5 0 015-5zM8 16.8a2 2 0 004 0" />);
 export const MoreRail = solid(<><circle cx="4.5" cy="10" r="1.6" /><circle cx="10" cy="10" r="1.6" /><circle cx="15.5" cy="10" r="1.6" /></>);
 export const PlusRail = rounded(<path d="M10 4.5v11M4.5 10h11" />);
+export const SlackbotRail = rounded(<><rect x="3" y="5" width="14" height="11" rx="4" /><path d="M10 5V2.8" /><circle cx="10" cy="2.5" r=".6" fill="currentColor" /><circle cx="7.3" cy="10.3" r="1" fill="currentColor" stroke="none" /><circle cx="12.7" cy="10.3" r="1" fill="currentColor" stroke="none" /></>);
+export const AgentsRail = rounded(<><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="11" y="3" width="6" height="6" rx="1.5" /><rect x="3" y="11" width="6" height="6" rx="1.5" /><path d="M14 11.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z" /></>);
+export const TodosRail = rounded(<><rect x="3.5" y="3.5" width="13" height="13" rx="3" /><path d="M7 10.2l2.1 2.1L13.3 8" /></>);
+export const ChannelsSection = rounded(<><path d="M3 4.5A1.5 1.5 0 014.5 3h11A1.5 1.5 0 0117 4.5v8a1.5 1.5 0 01-1.5 1.5H9l-4 3v-3h-.5A1.5 1.5 0 013 12.5z" /><path d="M8.6 6l-.8 5M11.8 6l-.8 5M6.8 7.6h6.2M6.4 9.4h6.2" /></>);
+export const AppsSection = rounded(<><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="11" y="3" width="6" height="6" rx="1.5" /><rect x="3" y="11" width="6" height="6" rx="1.5" /><rect x="11" y="11" width="6" height="6" rx="1.5" /></>);
 export const Kebab = solid(<><circle cx="10" cy="4.5" r="1.5" /><circle cx="10" cy="10" r="1.5" /><circle cx="10" cy="15.5" r="1.5" /></>);
 export const MessagesTab = solid(<path d="M10 2.5c-4.4 0-7.5 2.9-7.5 6.7 0 1.9.8 3.6 2.2 4.8l-.6 3c-.1.4.3.7.7.5l3.3-1.6c.6.1 1.2.2 1.9.2 4.4 0 7.5-2.9 7.5-6.9S14.4 2.5 10 2.5zM6.5 8.3h7v1.4h-7zm0 2.6h4.5v1.4H6.5z" />);
 export const FolderTab = rounded(<path d="M3 5.5A1.5 1.5 0 014.5 4h3.7l1.8 2h5.5A1.5 1.5 0 0117 7.5v7a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 14.5z" />);

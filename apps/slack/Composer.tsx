@@ -169,6 +169,16 @@ export function ScrollToEnd({ className, watch, reset, label, children }: { clas
     const el = ref.current;
     if (el && pinned.current) el.scrollTop = el.scrollHeight;
   }, [watch]);
+  // A narrower pane (a thread opening beside it) rewraps the messages: stay at the end.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (pinned.current) el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   return (
     <div
       ref={ref}

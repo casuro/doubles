@@ -137,8 +137,10 @@
       font-weight: 900; font-size: 18px; color: #fff; position: relative; flex: none;
     }
     .ws.current { background: #e3cfe8; color: var(--window); }
-    .rail-nav { display: flex; flex-direction: column; margin-top: 18px; }
-    .rail-btn { width: 52px; height: 68px; border-radius: 4px; display: flex; flex-direction: column; align-items: center; padding-top: 6px; gap: 2px; color: #fff; font-size: 11px; line-height: 12px; font-weight: 700; }
+    .rail-nav { display: flex; flex-direction: column; margin-top: 20px; min-height: 0; overflow: hidden; }
+    .rail-btn { width: 52px; height: 68px; border-radius: 4px; display: flex; flex-direction: column; align-items: center; padding-top: 4px; gap: 2px; color: #fff; font-size: 11px; line-height: 12px; font-weight: 700; text-align: center; }
+    .rail-btn span.ico { position: relative; }
+    .rail-badge { position: absolute; top: -3px; right: -5px; min-width: 16px; height: 16px; border-radius: 8px; padding: 0 4px; background: var(--badge); color: var(--badge-text); font-size: 10px; line-height: 16px; font-weight: 700; box-shadow: 0 0 0 2px var(--window); }
     .rail-btn span.ico { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; transition: background .1s; }
     .rail-btn.active span.ico, .rail-btn:hover span.ico { background: var(--rail-tile); }
     .rail-btn:hover span.ico svg { transform: scale(1.06); }
@@ -187,8 +189,15 @@
     .section { margin-top: 22px; }
     .sec-title { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; font-size: 15px; color: var(--side-text); width: 100%; text-align: left; border-radius: 6px; }
     .sec-title:hover { background: var(--side-hover); }
-    .sec-title svg { width: 16px; height: 16px; transition: transform .15s; }
-    .section.collapsed .sec-title svg { transform: rotate(-90deg); }
+    .sec-ico { position: relative; width: 16px; height: 16px; display: grid; place-items: center; flex: none; }
+    .sec-ico svg { width: 16px; height: 16px; }
+    .sec-ico .caret { position: absolute; inset: 0; opacity: 0; transition: transform .15s; }
+    .sec-title:hover .sec-ico > svg:first-child { opacity: 0; }
+    .sec-title:hover .caret, .section.collapsed .caret { opacity: 1; }
+    .section.collapsed .sec-ico > svg:first-child { opacity: 0; }
+    .section.collapsed .caret { transform: rotate(-90deg); }
+    /* Rows in a section sit one step in from its header (Slack, March 2026). */
+    .sec-items .item, .section > .add-row { padding-left: 24px; }
     .section.collapsed .sec-items .item:not(.active):not(.unread) { display: none; }
     .dm-av { width: 20px; height: 20px; border-radius: 4px; position: relative; flex: none; }
     .dm-av img, .dm-av .av { width: 20px; height: 20px; border-radius: 4px; }
@@ -303,7 +312,7 @@
     .chart.grow div { animation: slack-grow .7s cubic-bezier(.2,.8,.2,1) both; }
     .bot-card { margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-width: 480px; }
     .bot-card .row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
-    .bot-card .row span:first-child { color: var(--muted); }
+    .bot-card .row > span:first-child { color: var(--muted); }
     .bot-card .btns { display: flex; gap: 8px; margin-top: 10px; }
     .bot-card .btns button { border: 1px solid var(--line); border-radius: 6px; padding: 3px 12px; font-size: 13px; font-weight: 700; }
     .bot-card .btns button.primary { background: var(--send); color: #fff; border-color: var(--send); }

@@ -151,7 +151,7 @@ interface SlackSeed {
   huddles?: SlackHuddleSeed[];                        // already running
   open?: Where;                                       // first on screen; first channel by default
   theme?: "light" | "dark";
-  later?: number;                                     // count on "Later"
+  later?: number;                                     // badge on the To-dos tab (Slack renamed "Later" in Oct 2026)
 }
 
 interface SlackPerson {
@@ -369,7 +369,11 @@ on 2026-12-13, and built to those numbers:
   no theme button in the real app: the theme comes from `seed.theme` (or
   `slack.ui.setTheme`).
 - Rail 70 wide: workspace 36x36 radius 8, tabs 52x68 (icon 20, label 11/12
-  w700), a round "Create new" 36x36 and your avatar at the bottom.
+  w700), a round "Create new" 36x36 and your avatar at the bottom. The tabs
+  follow Slack's changelog: Slackbot and Agents & tools (August 2026),
+  To-dos, once "Later" (October 2026, shown when `seed.later` is set).
+- Sidebar sections carry an icon that turns into the caret on hover, and
+  their rows sit one step in (Slack's sidebar refresh, March 2026).
 - Content panel inset 4px right and bottom, 1px border, rounded top-left.
 - Sidebar 393 wide (Slack lets people resize it; under 1100px of width the
   kit uses 280). Workspace name 18/22.5 w900 with two 28x28 buttons, the

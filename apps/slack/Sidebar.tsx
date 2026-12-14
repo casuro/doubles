@@ -62,10 +62,16 @@ export function Rail() {
         {workspace.initial ?? workspace.name.charAt(0).toUpperCase()}
       </button>
       <div className="rail-nav">
+        {/* Slack's tabs as of December 2026: Slackbot and Agents & tools since August, To-dos (once "Later") since October. */}
+        <button className="rail-btn"><span className="ico"><I.SlackbotRail /></span>Slackbot</button>
         <button className="rail-btn active"><span className="ico"><I.HomeRail /></span>Home</button>
         <button className="rail-btn"><span className="ico"><I.DmsRail /></span>DMs</button>
         <button className="rail-btn"><span className="ico"><I.BellRail /></span>Activity</button>
         <button className="rail-btn"><span className="ico"><I.FilesRail /></span>Files</button>
+        <button className="rail-btn"><span className="ico"><I.AgentsRail /></span>Agents &amp; tools</button>
+        {slack.seed.later ? (
+          <button className="rail-btn"><span className="ico"><I.TodosRail /><span className="rail-badge">{slack.seed.later}</span></span>To-dos</button>
+        ) : null}
         <button className="rail-btn"><span className="ico"><I.MoreRail /></span>More</button>
       </div>
       <div className="spacer" />
@@ -78,12 +84,13 @@ export function Rail() {
   );
 }
 
-function Section({ title, children, after }: { title: string; children: ReactNode; after?: ReactNode }) {
+function Section({ title, icon, children, after }: { title: string; icon: ReactNode; children: ReactNode; after?: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   return (
     <div className={`section${collapsed ? " collapsed" : ""}`}>
       <button className="sec-title" onClick={() => setCollapsed(!collapsed)}>
-        <I.Caret />
+        {/* The section's icon; the caret takes its place on hover (Slack, March 2026). */}
+        <span className="sec-ico">{icon}<I.Caret className="caret" /></span>
         <span className="lbl">{title}</span>
       </button>
       <div className="sec-items">{children}</div>
@@ -134,15 +141,8 @@ export function Sidebar() {
         <button className="item"><I.Headphones /><span className="lbl">Huddles</span></button>
         <button className="item"><I.Drafts /><span className="lbl">Drafts &amp; sent</span></button>
         <button className="item"><I.Directory /><span className="lbl">Directories</span></button>
-        {seed.later ? (
-          <button className="item">
-            <I.Bookmark />
-            <span className="lbl">Later</span>
-            <span className="badge">{seed.later}</span>
-          </button>
-        ) : null}
 
-        <Section title="Channels" after={<button className="item add-row"><span className="plus"><I.PlusRail /></span><span className="lbl">Add channels</span></button>}>
+        <Section title="Channels" icon={<I.ChannelsSection />} after={<button className="item add-row"><span className="plus"><I.PlusRail /></span><span className="lbl">Add channels</span></button>}>
           {seed.channels.map((c) => {
             const key = keyOf({ channel: c.id });
             const active = current === key;
@@ -165,7 +165,7 @@ export function Sidebar() {
           })}
         </Section>
 
-        <Section title="Direct messages" after={<button className="item add-row"><span className="plus"><I.PlusRail /></span><span className="lbl">Add coworkers</span></button>}>
+        <Section title="Direct messages" icon={<I.DmsRail />} after={<button className="item add-row"><span className="plus"><I.PlusRail /></span><span className="lbl">Add coworkers</span></button>}>
           {dmIds.map((id) => {
             const p = people[id];
             const key = keyOf({ dm: id });
@@ -199,7 +199,7 @@ export function Sidebar() {
         </Section>
 
         {apps.length ? (
-          <Section title="Apps">
+          <Section title="Apps" icon={<I.AppsSection />}>
             {apps.filter((id) => people[id]).map((id) => {
               const p = people[id];
               const key = keyOf({ dm: id });

@@ -5,16 +5,17 @@ import { groupOf, MOD } from "./format";
 import * as I from "./icons";
 import type { SessionState } from "./types";
 
-// The sessions sidebar: the brand and collapse button, New session and
-// search, the sessions grouped by day with their status, the archived
-// ones, and the account button with its menu.
+// The sessions sidebar, in the Claude app's shell: the collapse button,
+// the wordmark and the Chat / Code switch, New and Search, the sessions
+// grouped by day with their status, the archived ones, and the account
+// button with its menu.
 
+/** At the row's end: a spinner while Claude works, a dot when it waits for you. */
 function Status({ s }: { s: SessionState }) {
-  if (s.archived) return <span className="st"><I.Archive /></span>;
+  if (s.archived) return null;
   if (s.status === "running") return <span className="st"><span className="ring-spin" /></span>;
-  if (s.status === "input") return <span className="st" style={{ color: "var(--accent)" }}><I.Hand /></span>;
-  if (s.status === "done") return <span className="st done"><I.Check /></span>;
-  return <span className="st"><span className="dot" /></span>;
+  if (s.status === "input") return <span className="st"><span className="dot" /></span>;
+  return null;
 }
 
 function Row({ s, renaming, setRenaming }: { s: SessionState; renaming: boolean; setRenaming: (id: string | null) => void }) {
@@ -45,6 +46,7 @@ function Row({ s, renaming, setRenaming }: { s: SessionState; renaming: boolean;
   return (
     <div
       className={`sess${app.state.active === s.id ? " active" : ""}`}
+      title={`${s.title}\n${s.repo.split("/").pop()} · ${s.branch}`}
       role="button"
       tabIndex={0}
       aria-label={`${s.title}, ${label}`}
@@ -60,7 +62,6 @@ function Row({ s, renaming, setRenaming }: { s: SessionState; renaming: boolean;
         }
       }}
     >
-      <Status s={s} />
       <span className="txt">
         {renaming ? (
           <input
@@ -79,12 +80,8 @@ function Row({ s, renaming, setRenaming }: { s: SessionState; renaming: boolean;
         ) : (
           <span className="t">{s.title}</span>
         )}
-        <span className="sub">
-          {s.env === "cloud" ? <I.Cloud /> : <I.Laptop />}
-          <span>{s.repo.split("/").pop()}</span>·<span>{s.branch}</span>
-        </span>
       </span>
-      {s.status === "input" && !s.archived && !renaming ? <span className="badge">Needs input</span> : null}
+      {renaming ? null : <Status s={s} />}
       {renaming ? null : (
         <button className={`icon-btn sm kebab${kebabOpen ? " open" : ""}`} data-sessmenu={s.id} aria-label="Session options" onClick={(e) => menu(e.currentTarget)}>
           <I.More />
@@ -99,6 +96,7 @@ export function Sidebar({ search }: { search: RefObject<HTMLInputElement | null>
   const { state, seed } = app;
   const [q, setQ] = useState("");
   const [renaming, setRenaming] = useState<string | null>(null);
+  const [closed, setClosed] = useState<string[]>([]);
   const query = q.trim().toLowerCase();
   const match = (s: SessionState) => !query || `${s.title} ${s.repo} ${s.branch}`.toLowerCase().includes(query);
   const live = state.sessions.filter((s) => !s.archived && match(s)).sort((a, b) => b.at - a.at);
@@ -124,47 +122,50 @@ export function Sidebar({ search }: { search: RefObject<HTMLInputElement | null>
       { above: true, width: 248 }
     );
 
+  const newSession = () => {
+    setDrawer(false);
+    app.open(null);
+  };
+  const toggleGroup = (g: string) => setClosed((c) => (c.includes(g) ? c.filter((x) => x !== g) : [...c, g]));
+
   return (
     <aside className="sidebar" aria-label="Sessions">
       <div className="sb-top">
-        <div className="brand">
-          <I.ClaudeMark />
-          <span>Claude</span>
-          <span className="code-tag">Code</span>
-        </div>
         <button
           className="icon-btn sb-collapse"
-          data-tip={`${collapsed ? "Expand" : "Collapse"} sidebar`}
+          data-tip={`${collapsed ? "Open" : "Close"} sidebar`}
           data-kbd={`${MOD} B`}
           aria-label="Toggle sidebar"
           onClick={() => app.ui.edit((d) => void (d.sidebarCollapsed = !d.sidebarCollapsed))}
         >
-          <I.Panel />
+          <I.SidebarToggle />
         </button>
+        <div className="brand">Claude</div>
+        <div className="mode-seg" role="radiogroup" aria-label="Mode">
+          <button role="radio" aria-checked={false} data-tip="Chat" aria-label="Chat" onClick={() => app.ui.emit({ type: "action", label: "Chat" })}>
+            <I.ChatMode />
+          </button>
+          <button role="radio" aria-checked className="on" data-tip="Code" aria-label="Code">
+            <I.CodeMode />
+          </button>
+        </div>
       </div>
       <div className="sb-actions">
-        <button
-          className="sb-new"
-          data-tip={collapsed ? "New session" : undefined}
-          aria-label="New session"
-          onClick={() => {
-            setDrawer(false);
-            app.open(null);
-          }}
-        >
-          <span className="plus"><I.Plus /></span>
-          <span className="lbl">New session</span>
+        <button className={`nav-i${state.active ? "" : " on"}`} data-tip={collapsed ? "New session" : undefined} aria-label="New session" onClick={newSession}>
+          <I.NewPlus />
+          <span className="lbl">New</span>
           <kbd>{MOD}N</kbd>
         </button>
-        <label className={`sb-search${q ? " has-q" : ""}`}>
+        <label className={`nav-i sb-search${q ? " has-q" : ""}`} data-tip={collapsed ? "Search" : undefined}>
           <I.Search />
           <input
             ref={search}
-            placeholder="Search sessions"
+            placeholder="Search"
             value={q}
             autoComplete="off"
             aria-label="Search sessions"
             onChange={(e) => setQ(e.target.value)}
+            onFocus={() => collapsed && app.ui.edit((d) => void (d.sidebarCollapsed = false))}
             onKeyDown={(e) => {
               if (e.key !== "Escape") return;
               e.stopPropagation();
@@ -185,35 +186,37 @@ export function Sidebar({ search }: { search: RefObject<HTMLInputElement | null>
             <I.X />
           </button>
         </label>
-        <button
-          className="icon-btn rail-only"
-          data-tip="Search sessions"
-          data-kbd={`${MOD} K`}
-          aria-label="Search sessions"
-          onClick={() => {
-            app.ui.edit((d) => void (d.sidebarCollapsed = false));
-            setTimeout(() => search.current?.focus(), 0);
-          }}
-        >
-          <I.Search />
+        <button className="nav-i" data-tip={collapsed ? "Scheduled" : undefined} aria-label="Scheduled" onClick={() => app.ui.emit({ type: "action", label: "Scheduled" })}>
+          <I.Clock />
+          <span className="lbl">Scheduled</span>
+        </button>
+        <button className="nav-i" data-tip={collapsed ? "Plugins" : undefined} aria-label="Plugins" onClick={() => app.ui.emit({ type: "action", label: "Plugins" })}>
+          <I.Plug />
+          <span className="lbl">Plugins</span>
         </button>
       </div>
       <div className="sb-list scroll-thin">
-        {groups.map(([g, list]) => (
-          <div className="sb-group" key={g}>
-            <div className="sb-group-h">{g}</div>
-            {list.map((s) => <Row key={s.id} s={s} renaming={renaming === s.id} setRenaming={setRenaming} />)}
-          </div>
-        ))}
+        {groups.map(([g, list]) => {
+          const shut = closed.includes(g) && !query;
+          return (
+            <div className="sb-group" key={g}>
+              <button className={`sb-group-h${shut ? " closed" : ""}`} aria-expanded={!shut} onClick={() => toggleGroup(g)}>
+                {g}
+                <I.ChevD />
+              </button>
+              {shut ? null : list.map((s) => <Row key={s.id} s={s} renaming={renaming === s.id} setRenaming={setRenaming} />)}
+            </div>
+          );
+        })}
         {archived.length ? (
           <div className="sb-group">
             <button
-              className={`sb-group-h${showArchived ? " open" : ""}`}
+              className={`sb-group-h${showArchived ? "" : " closed"}`}
               aria-expanded={showArchived}
               onClick={() => app.ui.edit((d) => void (d.showArchived = !d.showArchived))}
             >
-              <I.ChevR />
               Archived · {archived.length}
+              <I.ChevD />
             </button>
             {showArchived ? archived.map((s) => <Row key={s.id} s={s} renaming={renaming === s.id} setRenaming={setRenaming} />) : null}
           </div>
@@ -223,6 +226,10 @@ export function Sidebar({ search }: { search: RefObject<HTMLInputElement | null>
       <div className="sb-spacer" />
       <div className="sb-foot">
         <AccountButton onOpen={account} />
+        <span className="grow" />
+        <button className="icon-btn" data-tip="Get apps and extensions" aria-label="Get apps and extensions" onClick={() => app.ui.emit({ type: "action", label: "Get apps" })}>
+          <I.Devices />
+        </button>
       </div>
     </aside>
   );
@@ -234,10 +241,10 @@ function AccountButton({ onOpen }: { onOpen: (btn: HTMLElement) => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   return (
     <button ref={ref} className={`acct${menuAnchor && menuAnchor === ref.current ? " open" : ""}`} aria-label="Account menu" onClick={(e) => onOpen(e.currentTarget)}>
-      <Avatar photo={me.photo} name={me.name} size={30} />
+      <Avatar photo={me.photo} name={me.name} size={20} />
       <span className="who">
-        <span className="nm">{me.name}</span>
-        {me.plan ? <span className="pl">{me.plan}</span> : null}
+        {me.name.trim().split(/\s+/)[0]}
+        {me.plan ? <span className="pl"> · {me.plan.replace(/\s*plan$/i, "")}</span> : null}
       </span>
       <I.ChevD />
     </button>

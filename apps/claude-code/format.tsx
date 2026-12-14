@@ -260,3 +260,14 @@ export function groupOf(at: number): "Today" | "Yesterday" | "Previous 7 days" {
   if (at >= today.getTime() - DAY) return "Yesterday";
   return "Previous 7 days";
 }
+
+/** A small ring: how full something is. */
+export function UsageRing({ pct }: { pct: number }) {
+  const c = 2 * Math.PI * 6.5;
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <circle className="track" cx="8" cy="8" r="6.5" fill="none" strokeWidth="2" />
+      <circle className="fill" cx="8" cy="8" r="6.5" fill="none" strokeWidth="2" strokeLinecap="round" strokeDasharray={`${((c * Math.max(2, pct)) / 100).toFixed(2)} ${c.toFixed(2)}`} />
+    </svg>
+  );
+}

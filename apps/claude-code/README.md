@@ -1,9 +1,18 @@
 # Claude Code (React)
 
-`apps/claude-code.html` as React components: the same look, pixel for
-pixel, with the sample data swapped for props. Like a shadcn component, you
-copy the folder into your project and it is yours: use it as it is, or
-change any file for what your screen needs.
+The Code tab of the Claude app (claude.ai/code and Claude Desktop) as React
+components, matched to the product as it looks in December 2026: the
+neutral "new look" shell (288px sidebar with the Chat / Code switch, 45px
+title bar), the session title bar with its rail and pane buttons, the
+session details rail (Environment, Changes, Context), and the prompt box
+with the permission mode, model and usage ring under it. Like a shadcn
+component, you copy the folder into your project and it is yours: use it as
+it is, or change any file for what your screen needs.
+
+`apps/claude-code.html` is the same screen as one plain page: it uses
+`claude-code.css` as it is (copied into its `<style>`, so keep the two in
+step) and draws the same markup. It takes the same `?theme=`, `?open=` and
+`?pane=` parameters as the preview.
 
 ```bash
 cp -r apps/claude-code src/apps/claude-code
@@ -11,8 +20,10 @@ cp -r apps/claude-code src/apps/claude-code
 
 It needs only React 19. The styles are plain CSS scoped to
 `.kit-claude-code`, so they neither leak into the rest of the page nor pick
-up its styles (Tailwind included). It uses the mockup's system font stacks
-(sans, serif and mono), so nothing loads from the network.
+up its styles (Tailwind included). Claude's own fonts (Anthropic Sans and
+Anthropic Serif) cannot be shipped, so the stacks name them first and fall
+back to the system UI font and a free serif (Newsreader, Source Serif 4, or
+the system serif); nothing loads from the network.
 
 The kit never runs an agent. Claude's side of a session (its text, tool
 calls, permission prompts, plans) comes from outside, through the calls
@@ -96,8 +107,8 @@ of a larger screen.
 | `cc.updateItem(id, patch)` | Changes an entry: `{ text, streaming: false }`, `{ running: false, exit: 0 }`, or a function that edits it in place (tick a todo). |
 | `cc.setStatus(sessionId, status, { verb, tokens })` | Running shows "Clauding... (12s · 3.4k tokens)" and the stop button; `done` and `idle` end the run and send the next queued message. A session in the background toasts when it needs input or finishes. |
 | `cc.askPermission(sessionId, { kind: "bash", command, why })` | Shows the prompt (or `{ kind: "edit", path, hunks }`) and waits. Resolves with `once`, `always`, `deny`, or `cancel` if they stop the run. |
-| `cc.proposePlan(sessionId, markdown)` | Shows the plan and waits. Resolves with `approve` (the session switches to Auto-accept edits), `keep` or `cancel`. |
-| `cc.updateSession(sessionId, { context, title, branch, ... })` | Changes the header: the context ring, the title, the branch. |
+| `cc.proposePlan(sessionId, markdown)` | Shows the plan and waits. Resolves with `approve` (the session switches to Accept edits), `keep` or `cancel`. |
+| `cc.updateSession(sessionId, { context, title, branch, ... })` | Changes the title bar and the session rail: the title, the branch, the Context card and the usage ring. |
 | `cc.terminal(sessionId, { command, output })` | A line in the Terminal pane; with no `command`, more output for the last one. |
 | `cc.attach(name)` | A file in the composer on screen. |
 | `cc.addSession(session)` | A session appears in the sidebar. |
@@ -125,7 +136,7 @@ The signed-in person's actions arrive through `onEvent`:
 | `{ type: "rename" \| "archive" \| "delete", sessionId, ... }` | They rename, archive or delete a session. |
 | `{ type: "preview", sessionId, action, url }` | They reload the Preview pane or open it in the browser. |
 | `{ type: "open", sessionId }` | They open a session (or the new-session screen). |
-| `{ type: "action", label, sessionId? }` | "View PR", "Help & support", "Log out". |
+| `{ type: "action", label, sessionId? }` | "View PR", "Help & support", "Log out", and the shell buttons the kit only shows: "Chat", "Scheduled", "Plugins", "Get apps", "Dictate". |
 
 `cc.state` is everything that changed, as plain JSON: save it, and pass it
 back as `useClaudeCode(seed, { restore })` to pick up where they left off.
@@ -305,7 +316,7 @@ type ClaudeCodeEvent =
   | { type: "archive"; sessionId: string; archived: boolean }
   | { type: "delete"; sessionId: string }
   | { type: "preview"; sessionId: string; action: "reload" | "open"; url: string }
-  | { type: "action"; label: string; sessionId?: string };             // "View PR", "Help & support", "Log out"
+  | { type: "action"; label: string; sessionId?: string };             // "View PR", "Help & support", "Log out", "Chat", "Scheduled", "Plugins", "Get apps", "Dictate"
 ```
 
 When `prompt` arrives, the user's message is already in the transcript
@@ -329,6 +340,7 @@ interface ClaudeCodeState {
   previewDevice: "desktop" | "tablet" | "mobile";
   sidebarCollapsed: boolean;
   showArchived: boolean;
+  rail?: boolean;                // the session details rail; shown unless false
   draft: { repo: string; branch: string; env: Env; model: string; mode: PermissionMode; text: string; attachments: string[] };
   theme: "light" | "dark";
   seq: number;
@@ -470,18 +482,18 @@ The files are small and do one thing each:
 | File | What it is |
 | --- | --- |
 | `ClaudeCode.tsx` | The layout, keyboard shortcuts, menus, dialogs, toasts and tooltips. |
-| `Sidebar.tsx` | The sessions sidebar: new session, search, sessions by day, archive, account menu. |
-| `NewSession.tsx` | The new-session screen. |
-| `Session.tsx` | A session's header (title, repo, model, context ring, pane toggles, PR) and its layout. |
+| `Sidebar.tsx` | The sidebar: the Chat / Code switch, New, Search, Scheduled, Plugins, sessions by day, archive, account menu. |
+| `NewSession.tsx` | The new-session screen: greeting, prompt box, and the environment, folder, branch, mode and model under it. |
+| `Session.tsx` | A session's title bar (title menu, session rail, Terminal, Changes, Browser, View options), the session details rail (Environment, Changes with Create PR, Context) and the layout. |
 | `Transcript.tsx` | Messages and every card: thinking, read, search, edit, bash, todo, task, permission, plan, PR, note. |
-| `Composer.tsx` | The composer with its pickers, the run status line and the queue. |
+| `Composer.tsx` | The prompt box, the mode / model / usage row under it, the run status line and the queue. |
 | `Panes.tsx` | The Diff, Terminal and Preview panes and the drag handle. |
 | `Diff.tsx` | Unified and split diffs, and line comments. |
 | `Dialogs.tsx` | Create pull request, and delete a session. |
 | `use-claude-code.ts` | The state and what changes it. |
 | `format.tsx` | Markdown, syntax highlighting, terminal colors, the diff model. |
-| `icons.tsx` | The mockup's icons and the Claude and GitHub marks. |
-| `claude-code.css` | The look, from the mockup. |
+| `icons.tsx` | The icons (redrawn as svg) and the Claude and GitHub marks. |
+| `claude-code.css` | The look: colors and sizes measured from the real app. |
 
 For a transcript entry the kit has no card for (a form, a chart, a
 screenshot), append `{ type: "custom", kind, data }` and draw it with
@@ -493,6 +505,18 @@ anything else, edit the files.
 ## Preview
 
 `npm install && npm run dev` in the repo root, then open
-`/preview/?app=claude-code` next to `/apps/claude-code.html`: the same
-sessions and scripted runs, drawn by the React version and played through
-the calls above.
+`/preview/?app=claude-code`: the mockup's sessions and scripted runs, drawn
+by the React version and played through the calls above. `&theme=dark`,
+`&open=<session id>` (or `new`) and `&pane=diff|terminal|preview` open it
+in a given state.
+
+## Shortcuts
+
+As in the real Code tab: `⌘N` new session, `⌘K` search, `⌘B` sidebar,
+`⌃\`` terminal (`⌘J` too), `⌘⇧D` changes, `⌘⇧B` browser, `Esc` stops
+Claude or closes the top-most thing, and `1`-`3` answer a prompt.
+
+## Permission modes
+
+The ids stay `ask`, `auto` and `plan`; they are labelled as the app labels
+them today: Manual, Accept edits and Plan.

@@ -195,7 +195,7 @@ function Entry({ item: it, session }: { item: Item; session: SessionState }) {
             <div className="pla">
               <div className="note-line" style={{ padding: 0 }}>
                 {it.answer === "approve" ? (
-                  <><span style={{ color: "var(--ok)", display: "inline-flex" }}><I.CheckC /></span><span>Approved · switched to Auto-accept edits</span></>
+                  <><span style={{ color: "var(--ok)", display: "inline-flex" }}><I.CheckC /></span><span>Approved · switched to Accept edits</span></>
                 ) : it.answer === "cancel" ? (
                   <><I.XC /><span>Cancelled</span></>
                 ) : (
@@ -207,7 +207,7 @@ function Entry({ item: it, session }: { item: Item; session: SessionState }) {
             <div className="pla">
               <button className="btn teal" onClick={() => app.ui.answer(session.id, it.id, "approve")}>Approve plan <kbd>1</kbd></button>
               <button className="btn" onClick={() => app.ui.answer(session.id, it.id, "keep")}>Keep planning <kbd>2</kbd></button>
-              <span className="note">Approving switches to Auto-accept edits</span>
+              <span className="note">Approving switches to Accept edits</span>
             </div>
           )}
         </div>

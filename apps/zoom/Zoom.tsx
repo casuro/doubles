@@ -4,7 +4,7 @@ import { copy, Dialog, linkOf } from "./Dialogs";
 import * as I from "./icons";
 import { Side } from "./Panels";
 import { MyShare, Stage } from "./Stage";
-import { EndButton, Toolbar } from "./Toolbar";
+import { EndButton, Toolbar, WhiteboardMenu } from "./Toolbar";
 import type { ZoomShare } from "./types";
 import type { ZoomMeetingApi } from "./use-zoom";
 import "./zoom.css";
@@ -80,7 +80,7 @@ export function Zoom({ zoom, renderScreen, className, style }: ZoomProps) {
       if (menu) setMenu(null);
       else if (modal) setModal(null);
       else if (s.share?.annotate) zoom.ui.shareOption({ annotate: false });
-      else if (s.panels.participants || s.panels.chat || s.panels.apps) zoom.ui.closePanels();
+      else if (s.panels.participants || s.panels.chat || s.panels.apps || s.panels.host || s.panels.settings) zoom.ui.closePanels();
       else if (s.notice) zoom.ui.dismissNotice();
       return;
     }
@@ -149,7 +149,7 @@ export function Zoom({ zoom, renderScreen, className, style }: ZoomProps) {
         ref={root}
         className={`kit-zoom${className ? ` ${className}` : ""}`}
         style={style}
-        data-theme="dark"
+        data-theme={s.theme ?? "dark"}
         onPointerDownCapture={(e) => {
           if (!menu) return;
           const t = e.target as HTMLElement;
@@ -219,6 +219,7 @@ function TopBar() {
         <dt>Meeting ID</dt><dd>{m.id}</dd>
         <dt>Host</dt><dd>{zoom.nameOf(zoom.state.host)}</dd>
         <dt>Passcode</dt><dd>{m.passcode || "None"}</dd>
+        <dt>Duration</dt><dd className="dur"><Elapsed from={zoom.state.startedAt} /></dd>
         <dt>Invite Link</dt>
         <dd>
           <span className="lnk">{linkOf(zoom)}</span><br />
@@ -244,10 +245,15 @@ function TopBar() {
       </>
     );
   };
+  const annotate = (anchor: HTMLElement) => {
+    if (s.share && s.share.by !== zoom.me) zoom.ui.shareOption({ annotate: !s.share.annotate });
+    else openMenu(anchor, "whiteboards-top", () => <WhiteboardMenu />, { align: "end" });
+  };
   return (
     <div className="c-top">
-      <button className="ctb shield" title="Meeting information" aria-label="Meeting information" onClick={(e) => openMenu(e.currentTarget, "minfo", info, { align: "start" })}>
-        <I.ShieldCheck />
+      <button className="ctb mtitle" aria-label="Meeting information" onClick={(e) => openMenu(e.currentTarget, "minfo", info, { align: "start" })}>
+        <I.TopInfo />
+        <b>{m.title}</b>
       </button>
       {r ? (
         <span className={`rec-ind${r.paused ? " paused" : ""}`}>
@@ -261,15 +267,17 @@ function TopBar() {
         </span>
       ) : null}
       <span className="grow" />
-      <div className="c-title">
-        <b>{m.title}</b>
-        <span className="timer"><Elapsed from={s.startedAt} /></span>
-      </div>
-      <button className="ctb view-btn" aria-label="View" onClick={(e) => openMenu(e.currentTarget, "view", view, { align: "end" })}>
-        <I.Grid /><span className="lbl">View</span>
+      <button className="ctb ic shield" title="This meeting is encrypted" aria-label="Encryption" onClick={(e) => openMenu(e.currentTarget, "minfo", info, { align: "end" })}>
+        <I.TopShield />
       </button>
-      <button className="ctb fs-btn" title={fullscreen ? "Exit full screen" : "Enter full screen"} aria-label="Full screen" onClick={toggleFullscreen}>
-        {fullscreen ? <I.ExitFullscreen /> : <I.Fullscreen />}
+      <button className={`ctb ic${s.share?.annotate ? " on" : ""}`} title="Annotate" aria-label="Annotate" onClick={(e) => annotate(e.currentTarget)}>
+        <I.TopAnnotate />
+      </button>
+      <button className="ctb ic" title="AI Companion" aria-label="AI Companion" onClick={() => zoom.ui.openApp("AI Companion")}>
+        <I.TopAI />
+      </button>
+      <button className="ctb ic view-btn" title="View" aria-label="View" onClick={(e) => openMenu(e.currentTarget, "view", view, { align: "end" })}>
+        <I.TopView />
       </button>
       <EndButton top />
     </div>

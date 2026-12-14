@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ZoomChatInput, ZoomChatMessage, ZoomEvent, ZoomSecurity, ZoomSeed, ZoomShare, ZoomState, ZoomWhiteboard } from "./types";
+import type { ZoomChatInput, ZoomChatMessage, ZoomEvent, ZoomPanel, ZoomSecurity, ZoomSeed, ZoomShare, ZoomState, ZoomTheme, ZoomWhiteboard } from "./types";
 
 // The meeting behind <Zoom>: its state, what the world does to it (someone
 // joins, knocks in the waiting room, talks, reacts, shares, chats) and what
@@ -94,7 +94,7 @@ function initialState(seed: ZoomSeed, fresh = false): ZoomState {
     hideNonVideo: false,
     pinned: null,
     spotlight: null,
-    panels: { participants: false, chat: false, apps: false },
+    panels: { participants: false, chat: false, apps: false, host: false, settings: false },
     chat,
     chatTo: "everyone",
     unread: 0,
@@ -104,6 +104,7 @@ function initialState(seed: ZoomSeed, fresh = false): ZoomState {
     notice: null,
     security: { locked: false, waitingRoom: true, hidePictures: false, share: true, chat: true, rename: true, unmute: true, video: true },
     sounds: true,
+    theme: seed.theme ?? "dark",
     seq,
   };
 }
@@ -500,12 +501,19 @@ export function useZoom(seed: ZoomSeed, options: ZoomOptions = {}) {
 
   const setChatTo = useCallback((to: string) => void update((d) => void (d.chatTo = to)), [update]);
 
+  // Host tools and Settings share the right side with Participants and Chat (two at most, stacked, like Zoom's split panel); Apps takes it alone.
   const togglePanel = useCallback(
-    (panel: "participants" | "chat" | "apps", narrow = false) =>
+    (panel: ZoomPanel, narrow = false) =>
       void update((d) => {
-        const was = d.panels[panel];
-        if (narrow || panel === "apps") d.panels = { participants: false, chat: false, apps: false };
-        else d.panels.apps = false;
+        const was = !!d.panels[panel];
+        if (narrow || panel === "apps") d.panels = { participants: false, chat: false, apps: false, host: false, settings: false };
+        else {
+          d.panels.apps = false;
+          if (!was) {
+            const open = (Object.keys(d.panels) as ZoomPanel[]).filter((k) => d.panels[k]);
+            if (open.length >= 2) d.panels[open[0]] = false;
+          }
+        }
         d.panels[panel] = !was;
         if (panel === "chat" && d.panels.chat) d.unread = 0;
       }),
@@ -516,7 +524,7 @@ export function useZoom(seed: ZoomSeed, options: ZoomOptions = {}) {
     (person: string, narrow = false) =>
       void update((d) => {
         d.chatTo = person;
-        if (narrow) d.panels = { participants: false, chat: true, apps: false };
+        if (narrow) d.panels = { ...{ participants: false, chat: false, apps: false, host: false, settings: false }, chat: true };
         else {
           d.panels.chat = true;
           d.panels.apps = false;
@@ -526,10 +534,10 @@ export function useZoom(seed: ZoomSeed, options: ZoomOptions = {}) {
     [update]
   );
 
-  const closePanels = useCallback((panel?: "participants" | "chat" | "apps") => {
+  const closePanels = useCallback((panel?: ZoomPanel) => {
     update((d) => {
       if (panel) d.panels[panel] = false;
-      else d.panels = { participants: false, chat: false, apps: false };
+      else d.panels = { participants: false, chat: false, apps: false, host: false, settings: false };
     });
   }, [update]);
 
@@ -701,6 +709,9 @@ export function useZoom(seed: ZoomSeed, options: ZoomOptions = {}) {
     toast(on ? "Join and leave sounds on" : "Join and leave sounds off");
   }, [update, toast]);
 
+  /** Zoom's appearance (Settings > Appearance): the toolbar, panels, menus and dialogs follow it. */
+  const setTheme = useCallback((theme: ZoomTheme) => void update((d) => void (d.theme = theme)), [update]);
+
   const openApp = useCallback(
     (name: string) => {
       toast(`Opening ${name}...`);
@@ -728,7 +739,8 @@ export function useZoom(seed: ZoomSeed, options: ZoomOptions = {}) {
   );
 
   const rejoin = useCallback(() => {
-    const next = initialState(seed, true);
+    // Rejoining keeps the person's appearance.
+    const next = { ...initialState(seed, true), theme: ref.current.theme };
     ref.current = next;
     setState(next);
     setSpeakingNow([]);
@@ -744,12 +756,12 @@ export function useZoom(seed: ZoomSeed, options: ZoomOptions = {}) {
       toggleMic, leaveAudio, toggleVideo, startShare, startWhiteboard, stopShare, pauseShare, shareOption, addSticky,
       record, reactMine, toggleHand, setFeedback, sendChat, setChatTo, togglePanel, openChatWith, closePanels,
       admit, admitAll, deny, dismissNotice, participant, muteAll, invite, setView, toggleHideSelf, toggleHideNonVideo,
-      toggleCaptions, security, suspend, toggleSounds, openApp, hangUp, rejoin, chime, emit,
+      toggleCaptions, security, suspend, toggleSounds, setTheme, openApp, hangUp, rejoin, chime, emit,
     }),
     [toggleMic, leaveAudio, toggleVideo, startShare, startWhiteboard, stopShare, pauseShare, shareOption, addSticky,
       record, reactMine, toggleHand, setFeedback, sendChat, setChatTo, togglePanel, openChatWith, closePanels,
       admit, admitAll, deny, dismissNotice, participant, muteAll, invite, setView, toggleHideSelf, toggleHideNonVideo,
-      toggleCaptions, security, suspend, toggleSounds, openApp, hangUp, rejoin, chime, emit]
+      toggleCaptions, security, suspend, toggleSounds, setTheme, openApp, hangUp, rejoin, chime, emit]
   );
 
   return {

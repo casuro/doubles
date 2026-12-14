@@ -26,6 +26,7 @@ function F(d: ReactNode) {
 
 export const Search = S(<><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></>);
 export const ChevDown = S(<path d="M6 9l6 6 6-6" />, 2);
+export const ChevRight = S(<path d="M9 6l6 6-6 6" />, 2);
 export const ChevUp = S(<path d="M6 15l6-6 6 6" />, 2.2);
 export const Close = S(<path d="M6 6l12 12M18 6L6 18" />, 1.9);
 export const Plus = S(<path d="M12 5v14M5 12h14" />, 2);
@@ -90,6 +91,91 @@ export function RecordDot({ on }: { on: boolean }) {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.7" />
       <circle cx="12" cy="12" r="4" fill={on ? "#ff4d4d" : "currentColor"} />
+    </svg>
+  );
+}
+
+
+// ---------- Zoom Workplace 6.7+ toolbar and top bar (24px, 1.5px strokes) ----------
+
+/** The red slash over Audio and Video when off, cut out of the glyph under it. */
+function Slash() {
+  return (
+    <>
+      <path d="M4.2 21.3L19.8 2.7" stroke="var(--tb-bg)" strokeWidth="4.6" strokeLinecap="round" />
+      <path d="M4.2 21.3L19.8 2.7" stroke="var(--off)" strokeWidth="1.9" strokeLinecap="round" />
+    </>
+  );
+}
+function T(d: ReactNode) {
+  return function Icon({ off, ...props }: IconProps & { off?: boolean }) {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" {...props}>
+        {d}
+        {off ? <Slash /> : null}
+      </svg>
+    );
+  };
+}
+export const TbMic = T(<><rect x="8.9" y="2.6" width="6.2" height="11.6" rx="3.1" /><path d="M5.6 10.9a6.4 6.4 0 0 0 12.8 0M12 17.3v3.9M8.6 21.2h6.8" /></>);
+export const TbVideo = T(<><rect x="2.6" y="5.8" width="13.6" height="12.4" rx="2.4" /><path d="M16.2 12l4.5-3.7c.3-.2.7 0 .7.4v6.6c0 .4-.4.6-.7.4z" /></>);
+export const TbHeadphones = T(<><path d="M4 15.5V12a8 8 0 0 1 16 0v3.5" /><rect x="3.4" y="13.6" width="4.4" height="6.8" rx="1.8" /><rect x="16.2" y="13.6" width="4.4" height="6.8" rx="1.8" /></>);
+export const TbPeople = T(<><circle cx="8" cy="6.6" r="2.9" /><circle cx="16.6" cy="9.2" r="2.6" /><path d="M10.2 13.4a4 4 0 0 0-2.2-.6H6.4a3.9 3.9 0 0 0-3.9 3.9v0a3.6 3.6 0 0 0 3.6 3.6h3.4" /><rect x="10.3" y="14.3" width="11.2" height="6.2" rx="3.1" /></>);
+export const TbChat = T(<path d="M5.2 3.6h13.6a2.6 2.6 0 0 1 2.6 2.6v8.2a2.6 2.6 0 0 1-2.6 2.6h-8.2l-4.3 3.6v-3.6H5.2a2.6 2.6 0 0 1-2.6-2.6V6.2a2.6 2.6 0 0 1 2.6-2.6z" />);
+export const TbHeart = T(<path d="M12 20.2S3.3 15.3 3.3 9.3a4.6 4.6 0 0 1 8.7-2.1 4.6 4.6 0 0 1 8.7 2.1c0 6-8.7 10.9-8.7 10.9z" />);
+export const TbShare = T(<><rect x="2.8" y="4.2" width="18.4" height="15.6" rx="2.6" /><path d="M12 15.6V8.4M8.9 11.4L12 8.3l3.1 3.1" /></>);
+export function TbHostTools(props: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" {...props}>
+      <path d="M12 2.6l7.6 2.8v5.9c0 4.7-3.2 8.5-7.6 10.1-4.4-1.6-7.6-5.4-7.6-10.1V5.4z" />
+      <path d="M12 5.1L6.7 7.1V12H12zM12 12h5.3c-.3 3.4-2.4 6.1-5.3 7.4z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+export const TbMore = T(<><circle cx="12" cy="12" r="9.4" /><circle cx="8" cy="12" r=".55" fill="currentColor" strokeWidth="1.6" /><circle cx="12" cy="12" r=".55" fill="currentColor" strokeWidth="1.6" /><circle cx="16" cy="12" r=".55" fill="currentColor" strokeWidth="1.6" /></>);
+/** End: the red hexagon with a white cross. */
+export function TbEnd(props: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M6.8 3.4h10.4l5 8.6-5 8.6H6.8L1.8 12z" stroke="var(--off)" strokeWidth="1.6" />
+      <path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6" stroke="currentColor" strokeWidth="2.8" />
+    </svg>
+  );
+}
+/** Leave: walking out of the (red) door. */
+export function TbLeave(props: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} {...props}>
+      <path d="M14.6 3.2l5.6-1v19.6l-5.6-1z" stroke="var(--off)" fill="var(--off)" />
+      <circle cx="8.6" cy="4.6" r="1.9" stroke="currentColor" />
+      <path d="M7.6 8.4l-2.9 1.8-.9 3.4M7.6 8.4l1.5 4.6 2.8 1.6.8 5.4M9.1 13l-2.6 3.4-3.4 4M9.4 10.5l2.4 1.6 1.6-.8" stroke="currentColor" />
+    </svg>
+  );
+}
+export const Gear = S(<><circle cx="12" cy="12" r="2.9" /><path d="M10.3 3.3h3.4l.5 2.4 1.7 1 2.3-.8 1.7 2.9-1.8 1.6v2l1.8 1.6-1.7 2.9-2.3-.8-1.7 1-.5 2.4h-3.4l-.5-2.4-1.7-1-2.3.8-1.7-2.9 1.8-1.6v-2L3.8 8.8l1.7-2.9 2.3.8 1.7-1z" /></>, 1.5);
+/** The small caret beside Audio, Video and the panel buttons. */
+export const TbCaret = S(<path d="M7.5 14l4.5-4.5 4.5 4.5" />, 1.8);
+/** Top bar: meeting info, the green encryption shield, annotate, AI Companion, View. */
+export const TopInfo = S(<><circle cx="12" cy="12" r="8.6" /><path d="M12 11v5.4" strokeWidth="1.7" /><circle cx="12" cy="7.9" r=".4" fill="currentColor" strokeWidth="1.2" /></>, 1.5);
+export function TopShield(props: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" {...props}>
+      <path d="M12 2.4l8 2.9v6.1c0 5-3.4 8.9-8 10.5-4.6-1.6-8-5.5-8-10.5V5.3z" fill="var(--secure)" />
+      <path d="M8.4 12.1l2.6 2.6 4.8-5" fill="none" stroke="#131619" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+export const TopAnnotate = S(<><path d="M5.3 15.6L15.6 5.3a1.9 1.9 0 0 1 2.7 0l.4.4a1.9 1.9 0 0 1 0 2.7L8.4 18.7l-3.6.9z" /><path d="M14 7l3 3M4.2 21.2c1.6-.9 3-1.2 4.3-.7 1.6.6 2.7 1 4.4.2 1.2-.5 2.3-.6 3.6.1" /></>, 1.5);
+export const TopAI = S(<><path d="M10.4 5.2c.6 3.7 2.6 5.7 6.3 6.3-3.7.6-5.7 2.6-6.3 6.3-.6-3.7-2.6-5.7-6.3-6.3 3.7-.6 5.7-2.6 6.3-6.3z" /><path d="M17.6 2.4c.3 1.6 1 2.3 2.6 2.6-1.6.3-2.3 1-2.6 2.6-.3-1.6-1-2.3-2.6-2.6 1.6-.3 2.3-1 2.6-2.6z" fill="currentColor" strokeWidth="1" /></>, 1.5);
+export const TopView = F(<><rect x="3" y="3.6" width="5.2" height="4.4" rx="1.1" /><rect x="9.4" y="3.6" width="5.2" height="4.4" rx="1.1" /><rect x="15.8" y="3.6" width="5.2" height="4.4" rx="1.1" /><rect x="3" y="9.2" width="18" height="11.2" rx="1.6" /></>);
+/** The muted mic on a name tag (filled, red). */
+export function TagMicOff(props: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" {...props}>
+      <rect x="8.6" y="2.4" width="6.8" height="12.6" rx="3.4" fill="currentColor" />
+      <path d="M5.6 11a6.4 6.4 0 0 0 12.8 0M12 17.4v3.8M8.6 21.2h6.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M4.4 21L19.6 3" stroke="rgba(0,0,0,.55)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M4.4 21L19.6 3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }

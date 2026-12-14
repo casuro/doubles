@@ -178,8 +178,8 @@ function MessageCard({ c, m, last, expanded, expand }: { c: OutlookConversation;
         </div>
         <div className="side">
           <div className="acts">
-            <button className={`ib sm opt${liked ? " liked" : ""}`} data-tip={liked ? "Remove like" : "Like"} aria-label="Like" aria-pressed={liked} onClick={() => setLiked(!liked)}>
-              {liked ? <I.LikeF /> : <I.Like />}
+            <button className={`ib sm opt${liked ? " liked" : ""}`} data-tip={liked ? "Remove like" : "React"} aria-label="Like" aria-pressed={liked} onClick={() => setLiked(!liked)}>
+              {liked ? <I.LikeF /> : <I.Emoji />}
             </button>
             <button className="ib sm" data-tip="Reply" aria-label="Reply" onClick={() => outlook.ui.respond("reply", c.id)}><I.Reply /></button>
             <button className="ib sm opt" data-tip="Reply all" aria-label="Reply all" onClick={() => outlook.ui.respond("replyAll", c.id)}><I.ReplyAll /></button>

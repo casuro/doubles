@@ -220,11 +220,15 @@ export function Compose() {
             ...[["Tomorrow morning", future(1, 8)], ["Monday morning", monday()]].map(([label, t]) => ({ label: label as string, icon: <I.Clock />, hint: `${fmtDay(t as number)} ${fmtTime(t as number)}`, run: () => send(t as number) })),
           ])}><I.ChevD /></button>
         </span>
-        <button className="btn subtle" onClick={() => outlook.ui.discardCompose()}><I.Trash />Discard</button>
-        <AttachButton className="ib" />
         <span className="grow" />
-        {inline ? <button className="ib" data-tip="Open in new window" aria-label="Open in new window" onClick={() => outlook.toast("Opened in a new window")}><I.Popout /></button> : null}
-        <button className="ib tip-l" data-tip="Close" aria-label="Close and save draft" onClick={() => { commitTyped(); outlook.ui.closeCompose(); }}><I.Close /></button>
+        <button className="ib sens" data-tip="Sensitivity" aria-label="Sensitivity" onClick={(e) => menu(e.currentTarget, [
+          { caption: "Sensitivity" },
+          ...["General", "Confidential", "Highly confidential"].map((n) => ({ label: n, icon: <I.Shield />, run: () => outlook.toast(`Sensitivity set to ${n}.`) })),
+        ], { align: "right" })}><I.ShieldF /><I.ChevD className="cv" /></button>
+        <button className="ib" data-tip="Discard" aria-label="Discard" onClick={() => outlook.ui.discardCompose()}><I.Trash /></button>
+        <button className="ib tip-l" data-tip="Open in new window" aria-label="Open in new window" onClick={() => { commitTyped(); outlook.toast("Opened in a new window"); }}><I.Popout /></button>
+        <button className="ib close-x tip-l" data-tip="Close" aria-label="Close and save draft" onClick={() => { commitTyped(); outlook.ui.closeCompose(); }}><I.Close /></button>
+
       </div>
       <RecipientField c={c} field="to" typed={typed.to} setTyped={setTyped("to")} />
       {c.showCc ? <RecipientField c={c} field="cc" typed={typed.cc} setTyped={setTyped("cc")} /> : null}
@@ -380,9 +384,41 @@ export function FormatButtons({ ribbon = false }: { ribbon?: boolean }) {
     </button>
   );
   const sep = (k: string) => <span key={k} className={ribbon ? "rsep" : "sep"} />;
+  const FONTS = ["Aptos", "Arial", "Calibri", "Georgia", "Segoe UI", "Times New Roman", "Verdana"];
+  const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
+  // execCommand("fontSize") takes HTML's 1-7 scale: 10, 13, 16, 18, 24, 32, 48px.
+  const htmlSize = (px: number) => [10, 13, 16, 18, 24, 32].findIndex((s) => px <= s) + 1 || 7;
+
+  const fontBox = (key: string, label: string, width: number, items: string[], run: (v: string) => void) => (
+    <button
+      key={key}
+      className="rb fbox"
+      style={{ width }}
+      aria-label={key === "font" ? "Font" : "Font size"}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => {
+        const el = editor.current;
+        if (el) keepRange(el);
+        menu(e.currentTarget, items.map((v) => ({ label: v, run: () => run(v) })));
+      }}
+    >
+      <span>{label}</span>
+      <I.ChevD className="cv" />
+    </button>
+  );
   return (
     <>
+      {ribbon ? (
+        <>
+          {b("undo", <I.Undo />, "Undo", () => exec("undo"))}
+          {sep("s0")}
+          {fontBox("font", "Aptos", 126, FONTS, (v) => exec("fontName", v))}
+          {fontBox("size", "12", 62, SIZES.map(String), (v) => exec("fontSize", String(htmlSize(Number(v)))))}
+          {sep("s0b")}
+        </>
+      ) : null}
       {b("bold", <I.Bold />, "Bold", () => exec("bold"))}
+
       {b("italic", <I.Italic />, "Italic", () => exec("italic"))}
       {b("underline", <I.Underline />, "Underline", () => exec("underline"))}
       {b("strike", <I.Strike />, "Strikethrough", () => exec("strikeThrough"))}

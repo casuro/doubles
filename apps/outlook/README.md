@@ -1,9 +1,15 @@
 # Outlook (React)
 
-`apps/outlook.html` as React components: the same look, pixel for pixel,
-with the sample data swapped for props. Like a shadcn component, you copy
-the folder into your project and it is yours: use it as it is, or change any
-file for what your screen needs.
+Outlook on the web as it looks in December 2026, as React components: the
+blue header with "Search or ask Copilot", the app bar down the left edge, the
+simplified ribbon (File, Home, View, Help) with the Copilot button, the folder
+pane, the message list and the reading pane, light and dark. Like a shadcn
+component, you copy the folder into your project and it is yours: use it as it
+is, or change any file for what your screen needs.
+
+This React version leads: it was matched to Microsoft's own 2026 screenshots
+and the Fluent 2 tokens on 2026-12-13, and `apps/outlook.html` (the older
+mockup it started from) has not been brought along.
 
 ```bash
 cp -r apps/outlook src/apps/outlook
@@ -369,7 +375,7 @@ The files are small and do one thing each:
 | File | What it is |
 | --- | --- |
 | `Outlook.tsx` | The layout, keyboard shortcuts, menus, the settings flyout, the toast, the new-mail card, dialogs. |
-| `Header.tsx` | The header with search, the ribbon, and the Move to, Snooze and Categorize menus. |
+| `Header.tsx` | The header with search, the app bar, the ribbon with its Copilot button, and the Move to, Snooze and Categorize menus. |
 | `Folders.tsx` | The folder pane: Favorites, folders, Create new folder, Groups. |
 | `MessageList.tsx` | Focused and Other, the filter, select mode, date groups, a conversation's row and its hover actions, the right-click menu. |
 | `ReadingPane.tsx` | The open conversation: messages, attachments, the meeting invite; the multi-select actions; the empty pane. |
@@ -387,6 +393,8 @@ files.
 ## Preview
 
 `npm install && npm run dev` in the repo root, then open
-`/preview/?app=outlook` next to `/apps/outlook.html`: the same mailbox and
-demo (a colleague writes back a few seconds after you send them something),
-drawn by the React version.
+`/preview/?app=outlook`: the demo mailbox (a colleague writes back a few
+seconds after you send them something). For screenshots, `&theme=dark` starts
+in dark mode, `&open=hana-1on1` opens a conversation and `&compose=1` opens a
+new message.
+

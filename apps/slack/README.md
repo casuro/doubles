@@ -5,8 +5,9 @@ shadcn component, you copy the folder into your project and it is yours:
 use it as it is, or change any file for what your screen needs.
 
 This React version leads: since 2026-12-13 it follows the real app as
-measured that day (see "How close it is" below), and `apps/slack.html`, the
-mockup it started from, still has the older look.
+measured that day (see "How close it is" below). `apps/slack.html` matches
+it: its stylesheet is this folder's `slack.css` without the `@scope`
+wrapper, so change `slack.css` first and copy it across.
 
 ```bash
 cp -r apps/slack src/apps/slack
@@ -392,4 +393,5 @@ on 2026-12-13, and built to those numbers:
 
 Not measured in the real app yet: light mode, the thread pane, a DM, a
 huddle, hover states and the message hover bar. Those keep the mockup's
-look in the frame above.
+look in the frame above. `apps/slack.html?theme=dark` shows the mockup in
+dark.

@@ -1,10 +1,30 @@
-import { useEffect, useState, type CSSProperties } from "react";
-import { AppIcon, MacOS, useMacOS, type DockItem, type MacWindowInput } from "../desktops/macos";
-import { SlackLogo } from "../apps/slack/icons";
-import { GmailLogo } from "../apps/gmail/icons";
-import { AppLogo as LinearApp, appTile as linearTile } from "../apps/linear/icons";
-import { NotionLogo } from "../apps/notion/icons";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { AppIcon, AppTile, MacOS, useMacOS, type DockItem, type MacWindowInput } from "../desktops/macos";
+import { AppLogo as SlackApp, appTile as slackTile } from "../apps/slack/icons";
+import { AppLogo as GmailApp, appTile as gmailTile } from "../apps/gmail/icons";
+import { AppLogo as CalendarApp, appTile as calendarTile } from "../apps/calendar/icons";
 import { AppLogo as ZoomApp, appTile as zoomTile } from "../apps/zoom/icons";
+import { AppLogo as LinearApp, appTile as linearTile } from "../apps/linear/icons";
+import { AppLogo as NotionApp, appTile as notionTile } from "../apps/notion/icons";
+import { AppLogo as GitHubApp, appTile as githubTile } from "../apps/github/icons";
+import { AppLogo as ChatGPTApp, appTile as chatgptTile } from "../apps/chatgpt/icons";
+import { Zoom, useZoom } from "../apps/zoom";
+import { Slack, useSlack } from "../apps/slack";
+import { Gmail, useGmail } from "../apps/gmail";
+import { GoogleCalendar, useGoogleCalendar } from "../apps/calendar";
+import { Linear, useLinear } from "../apps/linear";
+import { Notion, useNotion } from "../apps/notion";
+import { GitHub, useGitHub } from "../apps/github";
+import { ChatGPT, useChatGPT } from "../apps/chatgpt";
+// Each kit's sample data, from its own preview.
+import { SLACK_DEMO } from "./slack";
+import { GMAIL_DEMO } from "./gmail";
+import { CALENDAR_DEMO } from "./calendar";
+import { LINEAR_DEMO } from "./linear";
+import { NOTION_DEMO } from "./notion";
+import { GITHUB_DEMO } from "./github";
+import { CHATGPT_DEMO } from "./chatgpt";
+import { ZOOM_DEMO, renderDemoScreen } from "./zoom";
 import "./macos.css";
 
 // desktops/macos.html's desktop, driving the React version: the same Dock
@@ -13,7 +33,7 @@ import "./macos.css";
 
 const muted = "var(--text-3)";
 const fill: CSSProperties = { position: "absolute", inset: 0, display: "flex" };
-const side: CSSProperties = { width: 170, flex: "none", padding: "12px 10px", background: "var(--title)", borderRight: ".5px solid var(--sep)" };
+const side: CSSProperties = { width: 170, flex: "none", padding: "12px 10px", background: "var(--side)", borderRight: ".5px solid var(--sep)" };
 
 function Finder({ trash }: { trash?: boolean }) {
   const [sel, setSel] = useState<string | null>(null);
@@ -56,13 +76,13 @@ function Safari() {
 }
 
 const NOTES = ["Q4 planning\n\n- Ship the desktop mockups\n- Hire two engineers\n- Customer interviews every week", "Interview loop\n\nSystem design, then a pairing session.", "Groceries\n\nCoffee beans, oat milk, bananas"];
-function Notes() {
+function Notes({ active }: { active: boolean }) {
   const [cur, setCur] = useState(0);
   return (
     <div style={fill}>
       <aside style={side}>
         {NOTES.map((n, i) => (
-          <button key={i} onClick={() => setCur(i)} style={{ display: "block", width: "100%", padding: "7px 10px", borderRadius: 8, background: i === cur ? "#ffd52e" : undefined, color: i === cur ? "#1d1d1f" : undefined }}>
+          <button key={i} onClick={() => setCur(i)} style={{ display: "block", width: "100%", padding: "7px 10px", borderRadius: 8, background: i === cur ? (active ? "#ffd52e" : "rgba(127,127,127,.2)") : undefined, color: i === cur && active ? "#1d1d1f" : undefined }}>
             <b>{n.split("\n")[0]}</b>
           </button>
         ))}
@@ -90,8 +110,21 @@ function Terminal() {
   );
 }
 
+// The Apps tile's window: every app in the Dock, as a grid of app icons.
+function Apps({ items }: { items: DockItem[] }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px, 1fr))", gap: "22px 8px", padding: "28px 24px", alignContent: "start" }}>
+      {items.map((d) => (
+        <button key={d.id} onClick={d.onOpen} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, fontSize: 12 }}>
+          <span style={{ display: "block", width: 64 }}><AppTile tile={d.tile}>{d.icon}</AppTile></span>{d.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Settings({ dark, toggle }: { dark: boolean; toggle: () => void }) {
-  const rows: [string, string][] = [["Wi-Fi", "Casuro"], ["Bluetooth", "On"], ["Account", "Naman Shukla"], ["macOS", "Tahoe 26.0"]];
+  const rows: [string, string][] = [["Wi-Fi", "Casuro"], ["Bluetooth", "On"], ["Account", "Naman Shukla"], ["macOS", "Golden Gate 27.2"]];
   const row: CSSProperties = { display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 40, borderTop: ".5px solid var(--sep)" };
   return (
     <div style={{ padding: 20 }}>
@@ -107,34 +140,76 @@ function Settings({ dark, toggle }: { dark: boolean; toggle: () => void }) {
 
 const WINDOWS: Record<string, MacWindowInput> = {
   finder: { id: "finder", title: "Documents", app: "Finder", dockId: "finder", width: 740, height: 440 },
+  apps: { id: "apps", title: "Apps", dockId: "apps", width: 640, height: 400 },
   safari: { id: "safari", title: "casuro.com", app: "Safari", dockId: "safari", width: 860, height: 520 },
   notes: { id: "notes", title: "Notes", dockId: "notes", width: 700, height: 440 },
   terminal: { id: "terminal", title: "naman - -zsh - 80x24", app: "Terminal", dockId: "terminal", width: 600, height: 360 },
   settings: { id: "settings", title: "System Settings", dockId: "settings", width: 560, height: 340 },
 };
 
-// Logos from app kits, as an episode passes them: the logo, and a tile only when it needs one.
-const APPS: Omit<DockItem, "onOpen">[] = [
-  { id: "slack", name: "Slack", icon: <SlackLogo /> },
-  { id: "gmail", name: "Gmail", icon: <GmailLogo /> },
-  { id: "linear", name: "Linear", icon: <LinearApp />, tile: linearTile },  // a kit's AppLogo with its appTile
-  { id: "notion", name: "Notion", icon: <NotionLogo /> },
-  { id: "zoom", name: "Zoom", icon: <ZoomApp />, tile: zoomTile },        // "full": already a whole app icon
-  { id: "acme", name: "Acme CRM", icon: "A", tile: "linear-gradient(160deg, #ff9a4d, #f0532c)" },  // a brand color, a letter for a logo
-  { id: "metrics", name: "Metrics", icon: "📊" },                         // an emoji, on the white tile
-  { id: "ops", name: "Ops", icon: "Ops" },                                // a short word, shrunk to fit
-  { id: "launch", name: "Launch", icon: <span>🚀</span>, tile: "#ffd60a" },  // an emoji in a plain element, a light color
+type Theme = "light" | "dark";
+
+// The app kits in windows, each with its sample data, following the desktop's
+// Light or Dark appearance as the real apps do by default (a theme change remounts the kit).
+function SlackWindow({ theme }: { theme: Theme }) {
+  const k = useSlack({ ...SLACK_DEMO, theme });
+  return <Slack slack={k} />;
+}
+function GmailWindow({ theme }: { theme: Theme }) {
+  return <Gmail gmail={useGmail({ ...GMAIL_DEMO, theme })} />;
+}
+function CalendarWindow({ theme }: { theme: Theme }) {
+  const k = useGoogleCalendar({ ...CALENDAR_DEMO, theme });
+  return <GoogleCalendar calendar={k} />;
+}
+function LinearWindow({ theme }: { theme: Theme }) {
+  const k = useLinear({ ...LINEAR_DEMO, theme });
+  return <Linear linear={k} />;
+}
+function NotionWindow({ theme }: { theme: Theme }) {
+  const k = useNotion({ ...NOTION_DEMO, theme });
+  return <Notion notion={k} />;
+}
+function GitHubWindow({ theme }: { theme: Theme }) {
+  const k = useGitHub({ ...GITHUB_DEMO, theme });
+  return <GitHub github={k} />;
+}
+function ChatGPTWindow({ theme }: { theme: Theme }) {
+  const k = useChatGPT({ ...CHATGPT_DEMO, theme });
+  return <ChatGPT chatgpt={k} />;
+}
+// Zoom's meeting window is dark in both appearances, as in the real app.
+function ZoomWindow() {
+  const zoom = useZoom(ZOOM_DEMO);
+  return <Zoom zoom={zoom} renderScreen={renderDemoScreen} />;
+}
+
+// App kits in the Dock, as an episode passes them: each kit's AppLogo with its appTile,
+// and the kit itself in the window its tile opens.
+const APPS: (Omit<DockItem, "onOpen"> & { view: (theme: Theme) => ReactNode; width: number; height: number })[] = [
+  { id: "slack", name: "Slack", icon: <SlackApp />, tile: slackTile, view: (t) => <SlackWindow key={t} theme={t} />, width: 1180, height: 720 },
+  { id: "gmail", name: "Gmail", icon: <GmailApp />, tile: gmailTile, view: (t) => <GmailWindow key={t} theme={t} />, width: 1160, height: 720 },
+  { id: "calendar", name: "Google Calendar", icon: <CalendarApp />, tile: calendarTile, view: (t) => <CalendarWindow key={t} theme={t} />, width: 1160, height: 720 },
+  { id: "zoom", name: "Zoom Workplace", icon: <ZoomApp />, tile: zoomTile, view: () => <ZoomWindow />, width: 1080, height: 680 },
+  { id: "linear", name: "Linear", icon: <LinearApp />, tile: linearTile, view: (t) => <LinearWindow key={t} theme={t} />, width: 1160, height: 720 },
+  { id: "notion", name: "Notion", icon: <NotionApp />, tile: notionTile, view: (t) => <NotionWindow key={t} theme={t} />, width: 1120, height: 720 },
+  { id: "github", name: "GitHub", icon: <GitHubApp />, tile: githubTile, view: (t) => <GitHubWindow key={t} theme={t} />, width: 1160, height: 720 },
+  { id: "chatgpt", name: "ChatGPT", icon: <ChatGPTApp />, tile: chatgptTile, view: (t) => <ChatGPTWindow key={t} theme={t} />, width: 1080, height: 700 },
 ];
-for (const a of APPS) WINDOWS[a.id] = { id: a.id, title: a.name, dockId: a.id, width: 640, height: 400 };
+const VIEWS: Record<string, (theme: Theme) => ReactNode> = {};
+for (const a of APPS) {
+  WINDOWS[a.id] = { id: a.id, title: a.name, dockId: a.id, width: a.width, height: a.height, x: 150, y: 46 };
+  VIEWS[a.id] = a.view;
+}
 
 export function MacOSPreview() {
   const mac = useMacOS({ windows: [WINDOWS.finder, WINDOWS.notes], onEvent: (e) => console.debug("macos", e) });
   const dock: DockItem[] = [
-    ...(["finder", "safari", "notes", "terminal", "settings"] as const).map((id) => ({
+    ...(["finder", "apps", "safari", "notes", "terminal", "settings"] as const).map((id) => ({
       id, name: id === "settings" ? "System Settings" : WINDOWS[id].app ?? WINDOWS[id].title, icon: <AppIcon name={id} />, onOpen: () => mac.open(WINDOWS[id]),
     })),
     // Opening an app also brings a notification from it, with its icon.
-    ...APPS.map((a) => ({ ...a, onOpen: () => { mac.open(WINDOWS[a.id]); mac.toast(a.name, `${a.name} is open`, { app: a.id }); } })),
+    ...APPS.map(({ view: _view, width: _w, height: _h, ...a }) => ({ ...a, onOpen: () => mac.open(WINDOWS[a.id]) })),
   ];
   // A notification from an app shows that app's icon.
   useEffect(() => {
@@ -145,10 +220,14 @@ export function MacOSPreview() {
   return (
     <div style={{ height: "100vh" }}>
       <MacOS mac={mac} dock={dock} onTrash={() => mac.open({ id: "trash", title: "Trash", app: "Finder", dockId: "finder", width: 600, height: 380 })}
-        renderWindow={(w) => (
+        renderWindow={(w) => VIEWS[w.id] ? (
+          // An app kit fills its parent: give it the whole window body.
+          <div style={{ position: "absolute", inset: 0 }}>{VIEWS[w.id](mac.state.theme)}</div>
+        ) : (
           <div className="mac-sample">
-            {w.id === "finder" ? <Finder /> : w.id === "trash" ? <Finder trash /> : w.id === "safari" ? <Safari /> : w.id === "notes" ? <Notes />
-              : w.id === "terminal" ? <Terminal /> : w.id !== "settings" ? <p style={{ padding: 24, color: muted }}>{w.title}</p> : <Settings dark={dark} toggle={() => mac.setTheme(dark ? "light" : "dark")} />}
+            {w.id === "finder" ? <Finder /> : w.id === "trash" ? <Finder trash /> : w.id === "safari" ? <Safari /> : w.id === "notes" ? <Notes active={mac.state.focused === "notes"} />
+              : w.id === "terminal" ? <Terminal /> : w.id === "apps" ? <Apps items={dock.filter((d) => d.id !== "apps")} />
+              : <Settings dark={dark} toggle={() => mac.setTheme(dark ? "light" : "dark")} />}
           </div>
         )} />
     </div>

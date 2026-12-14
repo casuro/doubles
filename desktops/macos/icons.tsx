@@ -18,10 +18,9 @@ export const Wifi = () => (
 );
 
 export const Battery = () => (
-  <svg className="batt" viewBox="0 0 27 13" fill="none" aria-hidden="true">
-    <rect x=".6" y=".6" width="22.8" height="11.8" rx="3.4" stroke="currentColor" strokeOpacity=".45" strokeWidth="1.1" />
-    <rect x="2.2" y="2.2" width="16.9" height="8.6" rx="2" fill="currentColor" />
-    <path d="M24.8 4.4v4.2c.9-.3 1.5-1.1 1.5-2.1s-.6-1.8-1.5-2.1z" fill="currentColor" fillOpacity=".45" />
+  <svg className="batt" viewBox="0 0 24 11" fill="currentColor" aria-hidden="true">
+    <rect x="0" y="0" width="21.5" height="11" rx="3.6" />
+    <path d="M22.6 3.6c.8.3 1.4 1 1.4 1.9s-.6 1.6-1.4 1.9z" fillOpacity=".5" />
   </svg>
 );
 
@@ -62,6 +61,17 @@ const DRAWINGS = {
       <path d="M29 71L54.2 54.2 45.8 45.8Z" fill="#fff" />
     </svg>
   ),
+  apps: (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="20" y="20" width="60" height="11" rx="5.5" fill="#d7d7dc" />
+      <rect x="20" y="40" width="16" height="16" rx="4.5" fill="#ff5e57" />
+      <rect x="42" y="40" width="16" height="16" rx="4.5" fill="#34c759" />
+      <rect x="64" y="40" width="16" height="16" rx="4.5" fill="#ff9f0a" />
+      <rect x="20" y="62" width="16" height="16" rx="4.5" fill="#0a84ff" />
+      <rect x="42" y="62" width="16" height="16" rx="4.5" fill="#bf5af2" />
+      <rect x="64" y="62" width="16" height="16" rx="4.5" fill="#8e8e93" />
+    </svg>
+  ),
   notes: (
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <rect width="100" height="28" fill="#fdd22e" />
@@ -100,6 +110,7 @@ const DRAWINGS = {
 export const TILES: Record<keyof typeof DRAWINGS, string> = {
   finder: "#1f8ef1",
   safari: "linear-gradient(#fff, #e8e8ed)",
+  apps: "#fff",
   notes: "#fff",
   terminal: "linear-gradient(#4a4a4e, #1c1c1e)",
   settings: "linear-gradient(#e5e5ea, #a1a1a6)",

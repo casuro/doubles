@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject, type SVGProps } from "react";
-import { FormatButtons } from "./Compose";
+import { FormatButtons, type ComposeTab } from "./Compose";
 import { Avatar, useUI, type MenuItem } from "./context";
 import { fmtDay, fmtTime, Highlight, listTime } from "./format";
 import * as I from "./icons";
@@ -201,7 +201,8 @@ export function shortcutsDialog(outlook: OutlookMailbox) {
 
 // ---------- Ribbon ----------
 
-type Tab = "file" | "home" | "view" | "help" | "message";
+type Tab = "file" | "home" | "view" | "help" | ComposeTab;
+const COMPOSE_TABS: [ComposeTab, string][] = [["message", "Message"], ["insert", "Insert"], ["format", "Format text"], ["draw", "Draw"], ["options", "Options"]];
 
 function Rb({ icon, label, onClick, lv, drop, disabled, on, cls = "", tip }: { icon: ReactNode; label: string; onClick: (el: HTMLElement) => void; lv?: 1 | 2; drop?: boolean; disabled?: boolean; on?: boolean; cls?: string; tip?: string }) {
   const { menuAnchor } = useUI();
@@ -279,8 +280,8 @@ export function Ribbon() {
   const home = useHomeCommands();
   // Writing brings up the Message tab; it goes away with the composer.
   const key = state.compose?.key;
-  useEffect(() => setTab(key ? "message" : (t) => (t === "message" ? "home" : t)), [key]);
-  const tabs: [Tab, string][] = [["file", "File"], ["home", "Home"], ["view", "View"], ["help", "Help"], ...(composing ? [["message", "Message"] as [Tab, string]] : [])];
+  useEffect(() => setTab(key ? "message" : (t) => (COMPOSE_TABS.some(([id]) => id === t) ? "home" : t)), [key]);
+  const tabs: [Tab, string][] = [["file", "File"], ["home", "Home"], ["view", "View"], ["help", "Help"], ...(composing ? COMPOSE_TABS : [])];
   const dark = state.theme === "dark";
   const check = (on: boolean) => (on ? { checked: true } : {});
   const openFile = (el: HTMLElement) => menu(el, [
@@ -338,7 +339,7 @@ export function Ribbon() {
         })} />
       </>
     );
-  } else bar = <FormatButtons ribbon />;
+  } else if (tab !== "file") bar = <FormatButtons ribbon tab={tab} />;
 
   return (
     <div className="ribbon">

@@ -7,9 +7,10 @@ pane, the message list and the reading pane, light and dark. Like a shadcn
 component, you copy the folder into your project and it is yours: use it as it
 is, or change any file for what your screen needs.
 
-This React version leads: it was matched to Microsoft's own 2026 screenshots
-and the Fluent 2 tokens on 2026-12-13, and `apps/outlook.html` (the older
-mockup it started from) has not been brought along.
+It was matched to Microsoft's own 2026 screenshots and the Fluent 2 tokens on
+2026-12-13. `apps/outlook.html`, the single-file mockup it started from, was
+brought in line the same day and draws the same pixels; when the two disagree,
+this React version leads.
 
 ```bash
 cp -r apps/outlook src/apps/outlook
@@ -396,5 +397,7 @@ files.
 `/preview/?app=outlook`: the demo mailbox (a colleague writes back a few
 seconds after you send them something). For screenshots, `&theme=dark` starts
 in dark mode, `&open=hana-1on1` opens a conversation and `&compose=1` opens a
-new message.
+new message. `/apps/outlook.html` takes the same switches, with `?open=` given
+words from the subject (`?open=move%20our%201:1`).
+
 

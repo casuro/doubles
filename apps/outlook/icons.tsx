@@ -82,6 +82,14 @@ export const Highlight = stroke(<><path d="M6 12.5l6.8-6.8a1.8 1.8 0 012.5 2.5L8
 export const AlignL = stroke(<><path d="M3 4.5h14M3 8.2h9M3 11.9h14M3 15.6h9"/></>);
 export const AlignC = stroke(<><path d="M3 4.5h14M5.5 8.2h9M3 11.9h14M5.5 15.6h9"/></>);
 export const Indent = stroke(<><path d="M8.5 5h8.5M8.5 10H17M3 15h14M3 7l3 2.5L3 12"/></>);
+export const Redo = stroke(<><path d="M15 8H7.5a4.5 4.5 0 000 9H11M12 4.5L15.5 8 12 11.5"/></>);
+export const Paste = stroke(<><path d="M7 4H5.5A1.5 1.5 0 004 5.5v10A1.5 1.5 0 005.5 17H9"/><path d="M13 4h1.5A1.5 1.5 0 0116 5.5V8"/><rect x="7" y="2.5" width="6" height="3" rx="1"/><rect x="10" y="9.5" width="7" height="8" rx="1.3"/></>);
+export const Painter = stroke(<><rect x="5" y="2.5" width="10" height="6" rx="1.3"/><path d="M15 5.5h1.5v4.2H10v2.3"/><rect x="8.6" y="12" width="2.8" height="5.5" rx="1"/></>);
+export const Outdent = stroke(<><path d="M8.5 5h8.5M8.5 10H17M3 15h14M6 7L3 9.5 6 12"/></>);
+export const AlignR = stroke(<><path d="M3 4.5h14M8 8.2h9M3 11.9h14M8 15.6h9"/></>);
+export const Quote = stroke(<><path d="M4 14.5V10a4 4 0 013.5-4M4 10h3.5v4.5H4M11.5 14.5V10A4 4 0 0115 6M11.5 10H15v4.5h-3.5"/></>);
+export const Table = stroke(<><rect x="3" y="3.5" width="14" height="13" rx="2"/><path d="M3 8h14M3 12.2h14M8 8v8.5M12.5 8v8.5"/></>);
+export const Pen = stroke(<><path d="M13.5 3.5l3 3L7 16H4v-3zM11.5 5.5l3 3"/></>);
 export const Clear = stroke(<><path d="M5.5 4h10M10.5 4l-3 12M4 16h6M13 11l4 4M17 11l-4 4"/></>);
 export const Check = stroke(<><path d="M4.5 10.5l3.5 3.5 7.5-8"/></>);
 export const CheckB = stroke(<><path d="M4.5 10.5l3.5 3.5 7.5-8"/>', ' strokeWidth="2"</>);

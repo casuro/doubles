@@ -207,7 +207,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
       <button className={`lp-sec${collapsed ? " collapsed" : ""}`} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
-        <I.Chev />
+        <I.ChevDown />
         {title}
       </button>
       <div hidden={collapsed}>{children}</div>
@@ -299,7 +299,7 @@ function ChatList() {
               return (
                 <div key={t.id} className={`team${shut ? " collapsed" : ""}`}>
                   <button className="row team-row" aria-expanded={!shut} onClick={() => setClosed(shut ? closed.filter((x) => x !== t.id) : [...closed, t.id])}>
-                    <span className="chev"><I.Chev /></span>
+                    <span className="chev"><I.ChevDown /></span>
                     <span className="team-av" style={{ background: t.color }}>{t.initials}</span>
                     <span className="name">{t.name}</span>
                   </button>

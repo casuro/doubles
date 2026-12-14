@@ -22,6 +22,13 @@ export interface WindowSpec {
   x?: number;
   y?: number;
   maximized?: boolean;
+  /**
+   * "standard" (default): a 32px title bar with the icon, title and caption buttons.
+   * "content": the content draws its own title area, as File Explorer and Settings do;
+   * the caption buttons float at its top right and any element marked `data-kw-drag`
+   * moves the window.
+   */
+  titleBar?: "standard" | "content";
 }
 
 /** An open window, as the desktop holds it. */
@@ -42,6 +49,8 @@ export interface Launcher {
   id: string;
   name: string;
   icon: ReactNode;
+  /** Its group in Start's All section (category view), e.g. "Productivity". Groups of fewer than three apps go to "Other". */
+  category?: string;
   /** The window it opens. Leave it out to only get a `launch` event and open something yourself. */
   window?: () => Omit<WindowSpec, "id" | "title" | "icon"> & Partial<Pick<WindowSpec, "id" | "title" | "icon">>;
 }
@@ -55,6 +64,15 @@ export interface Toast {
   icon?: ReactNode;
   /** Milliseconds on screen. Default 5000; 0 keeps it until dismissed. */
   duration?: number;
+}
+
+/** A row in Start's Recent section: a file or app the person used lately. */
+export interface RecentItem {
+  id: string;
+  name: string;
+  /** The line under the name, e.g. "2h ago" or "Recently added". */
+  detail?: string;
+  icon?: ReactNode;
 }
 
 export interface User {

@@ -1,12 +1,20 @@
 # Windows 11 desktop (React)
 
-`desktops/windows.html` as React components: Bloom wallpaper, a centered
-taskbar, Start with search, and windows that drag, resize, snap to maximize,
+Windows 11 as it looks in version 26H2 (December 2026), as React components:
+a wallpaper of our own, the centered taskbar (weather, Start, search box,
+Task View, pins, tray, clock, notifications), the single-page Start (search,
+Pinned, Recent, All in category view, account and power), and windows that drag, resize, snap to maximize,
 minimize to the taskbar and hold **any React content**, so an app or another
 kit can run inside a window. Copy the folder into your project and change
 what you need. It needs only React 19; the styles are plain CSS scoped to
 `.kit-windows`, and the scope stops at each window's content, so what runs in
 a window keeps its own styles.
+
+The React version leads: `desktops/windows.html` is the older mockup and has
+not been brought up to the 26H2 look. Colours are WinUI's own tokens
+(microsoft-ui-xaml), sizes Microsoft's design docs and its 1x Start and
+taskbar images; `windows.css` names them. Segoe UI Variable is Microsoft's and
+is not shipped: the stack falls back to Selawik, then the system font.
 
 ## Use
 
@@ -43,7 +51,9 @@ wide, Start becomes the home screen and windows open full screen.
   click only sends a `launch` event and you open something yourself.
 - `pinned`: app ids on the taskbar (default: all). Windows that belong to no
   pinned app get their own taskbar button.
-- `user`: `{ name, photo?, initials? }` in Start.
+- `user`: `{ name, photo?, initials? }` in Start and in Settings.
+- `recent`: Start's Recent section, `{ id, name, detail?, icon? }[]`
+  (default: a few invented documents; `[]` hides it).
 - `renderWindow(win)`: draws windows opened without `content`.
 
 ## Driving it
@@ -68,7 +78,9 @@ closes it, Alt+F4 or Ctrl+W closes the focused window.
 
 - `Windows.tsx`: the desktop, taskbar, Start, window frames, wallpaper.
 - `use-windows.ts`: the state and every action above.
-- `apps.tsx`: File Explorer, Edge, Notepad, Terminal and Settings placeholders.
+- `apps.tsx`: File Explorer (tabs, address bar, command bar, navigation pane,
+  Home), Edge, Notepad, Terminal and Settings (navigation pane, Personalization
+  with the light/dark mode) placeholders.
 - `icons.tsx`, `types.ts`, `windows.css`.
 
 Preview: `npm run dev`, then `/preview/?app=windows`.
@@ -120,8 +132,15 @@ interface WindowSpec {
   x?: number;                  // default cascaded from the center
   y?: number;
   maximized?: boolean;
+  titleBar?: "standard" | "content";   // "content": the content draws its own title area (see below)
 }
 ```
+
+With `titleBar: "content"` the window has no title bar row: the content fills
+the frame, the caption buttons float at its top right, and any element marked
+`data-kw-drag` moves the window (buttons and fields inside it stay clickable).
+Put `data-kw-caption="40"` or `"48"` on that element for taller caption
+buttons. File Explorer (40) and Settings (48) use it.
 
 Windows in `options.windows` stack in array order (the last is in front and
 active). They are placed before `<Windows>` has measured its box, against a
@@ -207,6 +226,7 @@ interface WindowsProps {
   apps?: Launcher[];                                     // Start, in order
   pinned?: string[];                                     // launcher ids on the taskbar; default all
   user?: { name: string; photo?: string; initials?: string };  // default { name: "User" }
+  recent?: { id: string; name: string; detail?: string; icon?: ReactNode }[];  // Start's Recent; [] hides it
   renderWindow?: (win: DesktopWindow) => ReactNode;      // draws windows opened without `content`
   className?: string;
   style?: CSSProperties;
@@ -216,6 +236,7 @@ interface Launcher {
   id: string;
   name: string;
   icon: ReactNode;             // taskbar (24px) and Start (32px); a bare <svg> is sized for you
+  category?: string;           // Start's All, category view; fewer than 3 apps in a category go to "Other"
   window?: () => Omit<WindowSpec, "id" | "title" | "icon"> & Partial<Pick<WindowSpec, "id" | "title" | "icon">>;
     // what a click opens (id, title, icon default to the launcher's); leave out to get only "launch"
 }

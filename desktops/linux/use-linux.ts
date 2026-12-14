@@ -65,7 +65,7 @@ export function useLinux(options: LinuxOptions = {}): LinuxDesktop {
 
   const open = useCallback((input: LinuxWindowInput) => {
     if (find(input.id)) {
-      patch(input.id, { title: input.title, icon: input.icon, content: input.content, headerStart: input.headerStart, headerEnd: input.headerEnd });
+      patch(input.id, { title: input.title, icon: input.icon, content: input.content, headerStart: input.headerStart, headerEnd: input.headerEnd, sidebar: input.sidebar });
       return focus(input.id);
     }
     update((s) => {

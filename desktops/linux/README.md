@@ -1,15 +1,28 @@
 # Ubuntu desktop (React)
 
-`desktops/linux.html` as React components: Ubuntu's GNOME shell (top bar,
-Quick Settings, Ubuntu Dock, app grid) with windows that hold any React
-content, so you can put an app kit, an iframe or a form on a desktop. Copy the
-folder into your project and change what you need.
+Ubuntu 26.04 LTS (GNOME 50, Yaru) as React components: the top bar, Quick
+Settings, the Ubuntu Dock, the app grid and libadwaita windows that hold any
+React content, so you can put an app kit, an iframe or a form on a desktop.
+Copy the folder into your project and change what you need.
+
+It was rebuilt to Yaru 26.04's own Sass and to measurements of Ubuntu's 26.04
+screenshots (2026-12-13). `desktops/linux.html` is the same desktop as one
+self-contained page with no build step; it reads its fonts from this folder.
+
+Text is set in Ubuntu Sans 11 and Ubuntu Sans Mono 11, Ubuntu's defaults from
+24.04 through 26.04. Both ship in `fonts/` as variable woff2 files under the
+Ubuntu Font Licence (`fonts/LICENCE.txt`), and `linux.css` loads them with
+`@font-face`, so the desktop looks the same on machines without them. Window
+content can use `font-family: "Ubuntu Sans Mono"` too. Keep `fonts/` whole when
+you copy the kit: the licence must travel with the fonts.
 
 It needs only React 19. The styles are plain CSS scoped to `.kit-linux` and
 stop at each window's content, so they neither leak into the page nor into
 what you put in a window. Window content inherits the `--lx-*` colors
 (`--lx-bg`, `--lx-fg`, `--lx-dim`, `--lx-line`, `--lx-side`, `--lx-sel`,
-`--lx-accent`), which follow Dark Style.
+`--lx-btn`, `--lx-sym` for symbolic icons, `--lx-accent`), which follow Dark
+Style. Shell popovers (Quick Settings, notifications) follow Dark Style too;
+the top bar and the dock stay dark, as in Ubuntu.
 
 ## Use
 
@@ -44,8 +57,10 @@ it shows the app grid as a home screen and opens apps full screen.
 
 `useLinux(options)` holds the state and returns stable functions:
 
-- `open({ id, title, content, icon?, headerStart?, headerEnd?, width?, height?, x?, y?, maximized? })`:
-  one window per id; opening an open id brings it to the front.
+- `open({ id, title, content, icon?, headerStart?, headerEnd?, sidebar?, width?, height?, x?, y?, maximized? })`:
+  one window per id; opening an open id brings it to the front. `sidebar`
+  makes it a split window like Files and Settings: `{ content, title?, start?, end?, width? }`
+  (width 180 by default), a sidebar with its own header bar.
 - `close(id)`, `focus(id)`, `minimize(id)`, `toggleMaximize(id)`, `move(id, x, y)`, `resize(id, w, h)`
 - `toast(title, body?)`: a GNOME notification banner.
 - `setDark(dark)`: Dark Style, also in Quick Settings.
@@ -62,7 +77,13 @@ stored with `open()` is fixed; to draw it from current state, pass
 Keyboard (on by default, `keyboard={false}` to turn off): Super toggles the app
 grid, Escape closes it, Ctrl+W closes the focused window.
 
-See it at `/preview/?app=linux`.
+As in Ubuntu, the dock ends with the Trash (after a separator) and the
+desktop has a Home folder icon; `places={false}` hides both. A click on the
+Trash (or a double click on Home) opens your app with id `trash` (or
+`files`) when there is one, and otherwise sends `launch` with that id.
+
+See it at `/preview/?app=linux`; add `&theme=dark` for Dark Style and
+`&state=files`, `apps`, `quick` or `settings` to open one of them.
 
 ## API reference
 
@@ -75,14 +96,18 @@ Everything below is taken from `index.ts`, `types.ts`, `use-linux.ts` and
 import {
   Linux, useLinux, LinuxIcons,
   type LinuxProps, type LinuxDesktop, type LinuxOptions,
-  type LinuxWindowInput, type LinuxWindow, type LinuxApp, type LinuxToast, type LinuxState, type LinuxEvent,
+  type LinuxWindowInput, type LinuxWindow, type LinuxSidebar, type LinuxApp, type LinuxToast, type LinuxState, type LinuxEvent,
 } from "./desktops/linux";
 ```
 
 `LinuxIcons` is the whole `icons.tsx` namespace: app icons such as
-`LinuxIcons.FilesIcon`, `LinuxIcons.FolderIcon`, `LinuxIcons.ShowApps`, and
-16px symbolic glyphs (`LinuxIcons.Search`, `LinuxIcons.Gear`,
-`LinuxIcons.Menu`, `LinuxIcons.Back`...) for header bars.
+`LinuxIcons.FilesIcon`, `LinuxIcons.TrashIcon`, `LinuxIcons.FolderIcon`
+(Yaru 26.04 folders; `glyph="documents"` and the rest of `FolderGlyph` draw
+the place on it), `LinuxIcons.ShowApps`, and 16px symbolic glyphs
+(`LinuxIcons.Search`, `LinuxIcons.Gear`, `LinuxIcons.Menu`, `LinuxIcons.Back`,
+`LinuxIcons.Kebab`, `LinuxIcons.List`...) for header bars. Symbolic glyphs in
+a window's content need a size (`width={16} height={16}`): the kit's styles
+stop at the content box.
 
 ### The hook
 
@@ -102,6 +127,7 @@ interface LinuxWindowInput {
   icon?: ReactNode;
   headerStart?: ReactNode;     // header bar extras, left of the title
   headerEnd?: ReactNode;       // right of the title, before the window buttons
+  sidebar?: LinuxSidebar;      // a split window: { content, title?, start?, end?, width? (180) }
   width?: number;              // default 720
   height?: number;             // default 480
   x?: number;                  // default cascaded from 80
@@ -188,6 +214,7 @@ interface LinuxProps {
   apps?: LinuxApp[];                                 // the dock (dock !== false) and the app grid (all)
   renderWindow?: (window: LinuxWindow) => ReactNode; // draws every window's content when given
   keyboard?: boolean;                                // Super, Escape, Ctrl+W; default true (listens on the window)
+  places?: boolean;                                  // the dock's Trash and the desktop's Home icon; default true
   className?: string;
   style?: CSSProperties;
 }

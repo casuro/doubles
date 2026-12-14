@@ -763,3 +763,16 @@
 @keyframes cc-pop { from { transform: translateY(8px) scale(.98); opacity: 0; } }
 @keyframes cc-toastIn { from { opacity: 0; transform: translateY(-10px); } }
 @keyframes cc-sheetIn { from { transform: translateX(24px); opacity: 0; } }
+
+    /* ---------- Chat and Code tabs, matched to claude.ai (2026-12-13) ---------- */
+    .nav-i .beta { margin-left: 8px; padding: 0 7px; height: 18px; display: inline-flex; align-items: center; border-radius: 9px; background: var(--hover); color: var(--text-3); font-size: 12px; line-height: 18px; font-weight: 400; }
+    .sess .st.pr { color: #9b87f5; }
+    .sess .st svg { width: 16px; height: 16px; }
+    .sb-foot .usage { width: 28px; height: 28px; display: grid; place-items: center; }
+    .sb-foot .usage svg { width: 16px; height: 16px; }
+    .top-title { padding: 0 8px; font-size: 14px; line-height: 20px; color: var(--text-3); }
+    .ns-box { position: relative; }
+    .ns-box .mascot { position: absolute; right: 24px; top: -24px; width: 36px; height: 24px; pointer-events: none; }
+    .c-icon.voice { width: auto; padding: 0 4px; gap: 4px; display: inline-flex; align-items: center; }
+    .c-icon.voice .chev { width: 10px; height: 10px; color: var(--text-3); }
+    .c-btn.model .effort { color: var(--text-3); font-weight: 400; }

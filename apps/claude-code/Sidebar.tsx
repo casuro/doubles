@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Avatar, useUI } from "./context";
 import { ConfirmDelete } from "./Dialogs";
-import { groupOf, MOD } from "./format";
+import { groupOf, MOD, UsageRing } from "./format";
 import * as I from "./icons";
 import type { SessionState } from "./types";
 
@@ -15,7 +15,13 @@ function Status({ s }: { s: SessionState }) {
   if (s.archived) return null;
   if (s.status === "running") return <span className="st"><span className="ring-spin" /></span>;
   if (s.status === "input") return <span className="st"><span className="dot" /></span>;
-  return null;
+  if (s.kind === "chat") return null;
+  return (
+    <>
+      {s.items.some((i) => i.type === "pr") ? <span className="st pr"><I.Merge /></span> : null}
+      <span className="st">{s.env === "cloud" ? <I.Cloud /> : <I.Monitor />}</span>
+    </>
+  );
 }
 
 function Row({ s, renaming, setRenaming }: { s: SessionState; renaming: boolean; setRenaming: (id: string | null) => void }) {
@@ -99,11 +105,21 @@ export function Sidebar({ search }: { search: RefObject<HTMLInputElement | null>
   const [closed, setClosed] = useState<string[]>([]);
   const query = q.trim().toLowerCase();
   const match = (s: SessionState) => !query || `${s.title} ${s.repo} ${s.branch}`.toLowerCase().includes(query);
-  const live = state.sessions.filter((s) => !s.archived && match(s)).sort((a, b) => b.at - a.at);
-  const archived = state.sessions.filter((s) => s.archived && match(s));
-  const groups = (["Today", "Yesterday", "Previous 7 days"] as const)
-    .map((g) => [g, live.filter((s) => groupOf(s.at) === g)] as const)
-    .filter(([, list]) => list.length);
+  const tab = state.tab ?? "code";
+  const chat = tab === "chat";
+  const inTab = (s: SessionState) => (s.kind ?? "code") === tab;
+  const live = state.sessions.filter((s) => inTab(s) && !s.archived && match(s)).sort((a, b) => b.at - a.at);
+  const archived = state.sessions.filter((s) => inTab(s) && s.archived && match(s));
+  // Conversations are grouped by day; the Code tab lists its sessions under Recents.
+  const groups: (readonly [string, SessionState[]])[] = chat
+    ? (["Today", "Yesterday", "Previous 7 days"] as const).map((g) => [g, live.filter((s) => groupOf(s.at) === g)] as const).filter(([, list]) => list.length)
+    : live.length ? [["Recents", live] as const] : [];
+  const nav = (label: string, icon: ReactNode, badge?: string) => (
+    <button className="nav-i" data-tip={collapsed ? label : undefined} aria-label={label} onClick={() => app.ui.emit({ type: "action", label })}>
+      {icon}
+      <span className="lbl">{label}{badge ? <span className="beta">{badge}</span> : null}</span>
+    </button>
+  );
   const showArchived = state.showArchived || !!query;
   const collapsed = state.sidebarCollapsed;
   const dark = state.theme === "dark";
@@ -129,7 +145,7 @@ export function Sidebar({ search }: { search: RefObject<HTMLInputElement | null>
   const toggleGroup = (g: string) => setClosed((c) => (c.includes(g) ? c.filter((x) => x !== g) : [...c, g]));
 
   return (
-    <aside className="sidebar" aria-label="Sessions">
+    <aside className="sidebar" aria-label={chat ? "Chats" : "Sessions"}>
       <div className="sb-top">
         <button
           className="icon-btn sb-collapse"
@@ -140,12 +156,12 @@ export function Sidebar({ search }: { search: RefObject<HTMLInputElement | null>
         >
           <I.SidebarToggle />
         </button>
-        <div className="brand">Claude</div>
+        <div className="brand">{chat ? "Claude" : "Code"}</div>
         <div className="mode-seg" role="radiogroup" aria-label="Mode">
-          <button role="radio" aria-checked={false} data-tip="Chat" aria-label="Chat" onClick={() => app.ui.emit({ type: "action", label: "Chat" })}>
+          <button role="radio" aria-checked={chat} className={chat ? "on" : ""} data-tip="Chat" aria-label="Chat" onClick={() => app.ui.setTab("chat")}>
             <I.ChatMode />
           </button>
-          <button role="radio" aria-checked className="on" data-tip="Code" aria-label="Code">
+          <button role="radio" aria-checked={!chat} className={chat ? "" : "on"} data-tip="Code" aria-label="Code" onClick={() => app.ui.setTab("code")}>
             <I.CodeMode />
           </button>
         </div>
@@ -186,14 +202,11 @@ export function Sidebar({ search }: { search: RefObject<HTMLInputElement | null>
             <I.X />
           </button>
         </label>
-        <button className="nav-i" data-tip={collapsed ? "Scheduled" : undefined} aria-label="Scheduled" onClick={() => app.ui.emit({ type: "action", label: "Scheduled" })}>
-          <I.Clock />
-          <span className="lbl">Scheduled</span>
-        </button>
-        <button className="nav-i" data-tip={collapsed ? "Plugins" : undefined} aria-label="Plugins" onClick={() => app.ui.emit({ type: "action", label: "Plugins" })}>
-          <I.Plug />
-          <span className="lbl">Plugins</span>
-        </button>
+        {nav("Projects", <I.Projects />, chat ? undefined : "Beta")}
+        {nav("Your library", <I.Library />)}
+        {chat ? nav("Design", <I.Palette />) : nav("Scheduled", <I.Clock />)}
+        {nav("Plugins", <I.Plug />)}
+        {nav("More", <I.Dots />)}
       </div>
       <div className="sb-list scroll-thin">
         {groups.map(([g, list]) => {
@@ -227,9 +240,13 @@ export function Sidebar({ search }: { search: RefObject<HTMLInputElement | null>
       <div className="sb-foot">
         <AccountButton onOpen={account} />
         <span className="grow" />
-        <button className="icon-btn" data-tip="Get apps and extensions" aria-label="Get apps and extensions" onClick={() => app.ui.emit({ type: "action", label: "Get apps" })}>
-          <I.Devices />
-        </button>
+        {chat ? (
+          <button className="icon-btn" data-tip="Get apps and extensions" aria-label="Get apps and extensions" onClick={() => app.ui.emit({ type: "action", label: "Get apps" })}>
+            <I.Devices />
+          </button>
+        ) : (
+          <span className="usage" data-tip="Plan usage" role="img" aria-label="Plan usage"><UsageRing pct={62} /></span>
+        )}
       </div>
     </aside>
   );

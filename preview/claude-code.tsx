@@ -617,6 +617,16 @@ export const CLAUDE_CODE_DEMO: ClaudeCodeSeed = {
   open: "s1",
   sessions: [
     {
+      id: "c1", kind: "chat", title: "Launch email for the pricing page", repo: "", branch: "", at: NOW - 25 * MIN,
+      items: [
+        { type: "user", text: "Draft a short launch email for the new pricing page. Friendly, no hype, three sentences." },
+        { type: "text", text: "Here is a draft:\n\n**Subject: Simpler pricing, starting today**\n\nWe have rebuilt our pricing page so you can see what each plan includes at a glance. Nothing changes on your current plan unless you choose to switch. Take a look and reply to this email if anything is unclear.\n\nWant a version with a clearer call to action?" },
+      ],
+    },
+    { id: "c2", kind: "chat", title: "Interview questions for a staff engineer", repo: "", branch: "", at: NOW - 5 * HOUR, items: [{ type: "user", text: "Give me five interview questions for a staff engineer." }, { type: "text", text: "1. Tell me about a system you would design differently today.\n2. How do you decide what not to build?\n3. Describe a disagreement you lost and what happened next.\n4. How do you raise the bar for a team without slowing it down?\n5. Walk me through a migration you led end to end." }] },
+    { id: "c3", kind: "chat", title: "Summarise the Q3 board notes", repo: "", branch: "", at: NOW - 26 * HOUR, items: [{ type: "user", text: "Summarise the Q3 board notes in five bullets." }, { type: "text", text: "Paste the notes here and I will pull out the five points that matter most." }] },
+    { id: "c4", kind: "chat", title: "Names for the onboarding checklist", repo: "", branch: "", at: NOW - 3 * 24 * HOUR, items: [{ type: "user", text: "Suggest names for our onboarding checklist feature." }, { type: "text", text: "A few directions: **First steps**, **Getting set up**, **Your first week**, **Launch list**." }] },
+    {
       id: "s3", title: "Add huddle UI to Slack mockup", repo: "casuro/mockups", branch: "naman/slack-huddle", env: "cloud", mode: "auto", status: "running", at: NOW - 2 * MIN, context: 9,
       items: [{ type: "user", text: "Add a huddle UI to the Slack mockup: a headphones button in the channel header that opens a floating huddle window with participant avatars, mute and leave." }],
     },
@@ -1234,6 +1244,7 @@ const PARAMS = new URLSearchParams(location.search);
 const PREVIEW_SEED: ClaudeCodeSeed = {
   ...CLAUDE_CODE_DEMO,
   open: PARAMS.has("open") ? (PARAMS.get("open") === "new" ? null : PARAMS.get("open")) : CLAUDE_CODE_DEMO.open,
+  tab: PARAMS.get("tab") === "chat" ? "chat" : PARAMS.get("tab") === "code" ? "code" : undefined,
   theme: PARAMS.get("theme") === "dark" ? "dark" : PARAMS.get("theme") === "light" ? "light" : CLAUDE_CODE_DEMO.theme,
 };
 const PANE = PARAMS.get("pane");
@@ -1248,8 +1259,18 @@ export function ClaudeCodePreview() {
       const cc = ref.current!;
       const a = agent.current!;
       switch (event.type) {
-        case "prompt":
+        case "prompt": {
+          // A conversation in the Chat tab: a short written reply, no tools.
+          if (cc.snapshot().sessions.find((x) => x.id === event.sessionId)?.kind === "chat") {
+            const sid = event.sessionId;
+            cc.setStatus(sid, "running", { verb: "Writing" });
+            return void setTimeout(() => {
+              cc.append(sid, { type: "text", text: "Happy to help with that. Here is a first pass - tell me what to adjust and I will tighten it up." });
+              cc.setStatus(sid, "idle");
+            }, 900);
+          }
           return void setTimeout(() => void a.prompt(event.sessionId, event.text), 0);
+        }
         case "permission":
         case "plan":
           // Prompts the script awaits resolve by themselves; the seeded ones carry on here.

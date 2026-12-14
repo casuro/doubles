@@ -98,9 +98,19 @@ function Header({ s }: { s: SessionState }) {
         )}
       </div>
       <span className="grow" />
+      {s.kind === "chat" ? (
+        <div className="pane-toggles">
+          <button className="icon-btn" data-tip="Share" aria-label="Share" onClick={() => app.ui.emit({ type: "action", label: "Share", sessionId: s.id })}>
+            <I.Share />
+          </button>
+        </div>
+      ) : (
       <div className="pane-toggles">
+        <button className="icon-btn opt" data-tip="Share" aria-label="Share" onClick={() => app.ui.emit({ type: "action", label: "Share", sessionId: s.id })}>
+          <I.Share />
+        </button>
         <button className={`icon-btn opt${rail && !anyPane ? " on" : ""}`} data-tip={rail && !anyPane ? "Hide session rail" : "Show session rail"} aria-label="Toggle session rail" aria-pressed={rail && !anyPane} onClick={toggleRail}>
-          <I.Rail />
+          <I.ListRail />
         </button>
         <span className="vsep opt" />
         <button className={`icon-btn${panes.terminal ? " on" : ""}`} data-tip="Terminal" data-kbd="⌃ `" aria-label="Toggle terminal pane" aria-pressed={panes.terminal} onClick={() => toggle("terminal")}>
@@ -123,6 +133,7 @@ function Header({ s }: { s: SessionState }) {
           <I.More />
         </button>
       </div>
+      )}
     </header>
   );
 }
@@ -237,7 +248,7 @@ export function Session({ s }: { s: SessionState }) {
   const { panes } = app.state;
   const anyPane = panes.diff || panes.terminal || panes.preview;
   return (
-    <div className="session">
+    <div className={`session${s.kind === "chat" ? " chat" : ""}`}>
       <Header s={s} />
       <div className="sbody">
         <div className="work">
@@ -248,7 +259,7 @@ export function Session({ s }: { s: SessionState }) {
             <Composer
               textarea={composer}
               value={s.draft}
-              placeholder={running ? "Queue a follow-up message..." : s.status === "input" ? "Answer the prompt above, or reply to Claude..." : "Type / for commands"}
+              placeholder={running ? "Queue a follow-up message..." : s.status === "input" ? "Answer the prompt above, or reply to Claude..." : s.kind === "chat" ? "Reply to Claude" : "Type / for commands"}
               model={s.model}
               mode={s.mode}
               attachments={s.attachments}
@@ -257,7 +268,7 @@ export function Session({ s }: { s: SessionState }) {
             />
           </div>
         </div>
-        {anyPane ? <Panes s={s} /> : app.state.rail !== false ? <Rail s={s} /> : null}
+        {s.kind === "chat" ? null : anyPane ? <Panes s={s} /> : app.state.rail !== false ? <Rail s={s} /> : null}
       </div>
     </div>
   );

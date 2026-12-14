@@ -13,7 +13,6 @@ export function NewSession() {
   const n = app.state.draft;
   const first = app.seed.me.name.trim().split(/\s+/)[0];
   const repo = app.seed.repos[n.repo];
-  const path = repo?.path ?? `~/${n.repo.split("/").pop()}`;
   const isOpen = (kind: string) => !!menuAnchor && menuAnchor.dataset.picker === kind;
 
   // Ready to type, on a device with a pointer (a phone keyboard would cover the screen).
@@ -46,38 +45,55 @@ export function NewSession() {
     );
   const hour = new Date().getHours();
   const greeting = hour < 5 || hour >= 18 ? "Good evening" : hour < 12 ? "Good morning" : "Good afternoon";
+  const chat = app.state.tab === "chat";
 
   return (
     <div className="ns scroll-thin">
       <div className="top-bar">
         <button className="icon-btn menu-btn" aria-label="Open sessions" onClick={() => setDrawer(true)}><I.Menu /></button>
+        {chat ? null : <span className="top-title">New session</span>}
         <span className="grow" />
+        {chat ? (
+          <button className="icon-btn" data-tip="Incognito chat" aria-label="Incognito chat" onClick={() => app.ui.emit({ type: "action", label: "Incognito chat" })}><I.Ghost /></button>
+        ) : null}
       </div>
       <div className="ns-inner">
         <div className="ns-hero">
-          <I.ClaudeMark />
-          <h1>{greeting}, {first}</h1>
+          {chat ? <I.ClaudeMark /> : null}
+          <h1>{chat ? `${greeting}, ${first}` : `What’s up next, ${first}?`}</h1>
         </div>
+        <div className="ns-box">
+        {chat ? null : <I.Mascot className="mascot" />}
         <Composer
           big
           textarea={composer}
           value={n.text}
-          placeholder={`Describe a task, paste an error, or ask about ${n.repo.split("/").pop()}`}
+          placeholder={chat ? "How can I help you today?" : "Describe a task or ask a question"}
           model={n.model}
           mode={n.mode}
           attachments={n.attachments}
           onSend={app.ui.start}
         />
+        </div>
         <div>
+          {chat ? (
+            <div className="ns-under">
+              <button className="pill" aria-label="Project" onClick={() => app.ui.emit({ type: "action", label: "Project" })}>
+                <span className="v">Project</span>
+                <I.ChevD className="chev" />
+              </button>
+              <Pickers model={n.model} mode={n.mode} above={false} chat />
+            </div>
+          ) : (
           <div className="ns-under">
+            <button className={`pill${isOpen("repo") ? " open" : ""}`} data-picker="repo" aria-label="Repository" onClick={(e) => pickRepo(e.currentTarget)}>
+              <I.Repo />
+              <span className="v">{n.repo.split("/").pop()}</span>
+              <I.ChevD className="chev" />
+            </button>
             <button className={`pill${isOpen("env") ? " open" : ""}`} data-picker="env" aria-label={`Environment: ${n.env === "cloud" ? "Cloud" : "This Mac"}`} onClick={(e) => pickEnv(e.currentTarget)}>
               {n.env === "cloud" ? <I.Cloud /> : <I.Monitor />}
               <span className="v">{n.env === "cloud" ? "Cloud" : "This Mac"}</span>
-              <I.ChevD className="chev" />
-            </button>
-            <button className={`pill${isOpen("repo") ? " open" : ""}`} data-picker="repo" aria-label="Repository" onClick={(e) => pickRepo(e.currentTarget)}>
-              <I.FolderOpen />
-              <span className="v">{n.repo.split("/").pop()}</span>
               <I.ChevD className="chev" />
             </button>
             <button className={`pill${isOpen("branch") ? " open" : ""}`} data-picker="branch" aria-label="Branch" onClick={(e) => pickBranch(e.currentTarget)}>
@@ -87,7 +103,8 @@ export function NewSession() {
             </button>
             <Pickers model={n.model} mode={n.mode} above={false} />
           </div>
-          {app.seed.examples?.length ? (
+          )}
+          {!chat && app.seed.examples?.length ? (
             <div className="ns-chips">
               {app.seed.examples.map((ex) => (
                 <button
@@ -109,13 +126,6 @@ export function NewSession() {
               ))}
             </div>
           ) : null}
-          <div className="ns-foot">
-            {n.env === "local" ? (
-              <><I.Monitor /><span>Runs on this Mac in <code>{path}</code></span></>
-            ) : (
-              <><I.Cloud /><span>Runs in an isolated cloud environment and pushes to a new branch</span></>
-            )}
-          </div>
         </div>
       </div>
     </div>

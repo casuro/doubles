@@ -116,6 +116,7 @@ function applyEdits(s: SessionState) {
 function makeSession(seed: SessionSeed, id: string, models: Model[], nextId: () => string): SessionState {
   const s: SessionState = {
     id,
+    kind: seed.kind ?? "code",
     title: seed.title,
     repo: seed.repo,
     branch: seed.branch,
@@ -147,9 +148,11 @@ function initialState(seed: ClaudeCodeSeed, models: Model[]): ClaudeCodeState {
   const sessions = seed.sessions.map((s, n) => makeSession(s, s.id ?? `s${n + 1}`, models, nextId));
   const repos = Object.keys(seed.repos);
   const repo = seed.defaults?.repo ?? repos[0] ?? "";
+  const active = seed.open === undefined ? (sessions[0]?.id ?? null) : seed.open;
   return {
     version: 1,
-    active: seed.open === undefined ? (sessions[0]?.id ?? null) : seed.open,
+    active,
+    tab: seed.tab ?? sessions.find((s) => s.id === active)?.kind ?? "code",
     sessions,
     panes: { diff: false, terminal: false, preview: false },
     paneWidth: 580,
@@ -251,7 +254,12 @@ export function useClaudeCode(seed: ClaudeCodeSeed, options: ClaudeCodeOptions =
 
   const open = useCallback(
     (sessionId: string | null) => {
-      update((s) => void (s.active = sessionId));
+      update((s) => {
+        s.active = sessionId;
+        // Opening a conversation or a session shows the tab it lives in.
+        const kind = sessionId ? s.sessions.find((x) => x.id === sessionId)?.kind : undefined;
+        if (sessionId) s.tab = kind ?? "code";
+      });
       emit({ type: "open", sessionId });
     },
     [update, emit]
@@ -514,6 +522,22 @@ export function useClaudeCode(seed: ClaudeCodeSeed, options: ClaudeCodeOptions =
     const n = ref.current.draft;
     const text = n.text.trim();
     if (!text) return;
+    if (ref.current.tab === "chat") {
+      // A conversation: no repository, branch or environment.
+      let chatId = "";
+      update((d) => {
+        chatId = `s${++d.seq}`;
+        const s = makeSession({ kind: "chat", title: titleFrom(text), repo: "", branch: "", env: "cloud", model: n.model, mode: n.mode }, chatId, models, () => `i${++d.seq}`);
+        s.items.push({ type: "user", text, attachments: n.attachments.slice(), id: `i${++d.seq}` });
+        d.sessions.unshift(s);
+        d.active = chatId;
+        d.draft.text = "";
+        d.draft.attachments = [];
+      });
+      emit({ type: "newSession", sessionId: chatId, repo: "", branch: "", env: "cloud", model: n.model, mode: n.mode, kind: "chat" });
+      emit({ type: "prompt", sessionId: chatId, text, attachments: n.attachments.slice() });
+      return;
+    }
     const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").split("-").filter(Boolean).slice(0, 4).join("-");
     const who = n.env === "cloud" ? "claude" : seed.me.name.trim().split(/\s+/)[0].toLowerCase();
     const branch = n.branch === (seed.repos[n.repo]?.branches?.[0] ?? "main") ? `${who}/${slug}` : n.branch;
@@ -530,6 +554,20 @@ export function useClaudeCode(seed: ClaudeCodeSeed, options: ClaudeCodeOptions =
     emit({ type: "newSession", sessionId: id, repo: n.repo, branch, env: n.env, model: n.model, mode: n.mode });
     emit({ type: "prompt", sessionId: id, text, attachments: n.attachments.slice() });
   }, [update, emit, models, seed.me.name, seed.repos]);
+
+  /** Chat or Code, from the sidebar header. Leaves a session of the other kind for that tab's new screen. */
+  const setTab = useCallback(
+    (tab: "chat" | "code") => {
+      if ((ref.current.tab ?? "code") === tab) return;
+      update((d) => {
+        d.tab = tab;
+        const cur = d.sessions.find((x) => x.id === d.active);
+        if (cur && (cur.kind ?? "code") !== tab) d.active = null;
+      });
+      emit({ type: "tab", tab });
+    },
+    [update, emit]
+  );
 
   const setModel = useCallback(
     (model: string) => {
@@ -703,6 +741,7 @@ export function useClaudeCode(seed: ClaudeCodeSeed, options: ClaudeCodeOptions =
       stop,
       send,
       start,
+      setTab,
       setDraft,
       setModel,
       setMode,
@@ -720,7 +759,7 @@ export function useClaudeCode(seed: ClaudeCodeSeed, options: ClaudeCodeOptions =
       edit,
       emit,
     }),
-    [answer, stop, send, start, setDraft, setModel, setMode, setChoice, togglePane, closePanes, rename, archive, remove, runInTerminal, revert, comment, createPr, edit, emit]
+    [answer, stop, send, start, setTab, setDraft, setModel, setMode, setChoice, togglePane, closePanes, rename, archive, remove, runInTerminal, revert, comment, createPr, edit, emit]
   );
 
   return {

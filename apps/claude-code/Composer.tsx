@@ -27,7 +27,7 @@ interface ComposerProps {
 }
 
 /** The permission mode picker, the model picker and the usage ring: the row under the prompt box. */
-export function Pickers({ model, mode, above }: { model: string; mode: PermissionMode; above: boolean }) {
+export function Pickers({ model, mode, above, chat = false }: { model: string; mode: PermissionMode; above: boolean; chat?: boolean }) {
   const { app, openMenu, menuAnchor } = useUI();
   const m = MODES.find((x) => x.id === mode) ?? MODES[0];
   const modelName = (app.models.find((x) => x.id === model) ?? app.models[0]).name;
@@ -51,19 +51,22 @@ export function Pickers({ model, mode, above }: { model: string; mode: Permissio
   const used = session?.context ?? 0;
   return (
     <>
-      <button className={`c-btn mode-${mode}${isOpen("mode") ? " open" : ""}`} data-picker="mode" data-tip="Permission mode" data-kbd={`${MOD} ⇧ M`} aria-label={`Permission mode: ${m.name}`} onClick={(e) => pickMode(e.currentTarget)}>
+      {chat ? null : <button className={`c-btn mode-${mode}${isOpen("mode") ? " open" : ""}`} data-picker="mode" data-tip="Permission mode" data-kbd={`${MOD} ⇧ M`} aria-label={`Permission mode: ${m.name}`} onClick={(e) => pickMode(e.currentTarget)}>
         <ModeIcon mode={mode} />
         <span className="lbl">{m.short}</span>
         <I.ChevD className="chev" />
-      </button>
+      </button>}
       <span className="grow" />
       <button className={`c-btn model${isOpen("model") ? " open" : ""}`} data-picker="model" data-tip="Model" data-kbd={`${MOD} ⇧ I`} aria-label={`Model: ${modelName}`} onClick={(e) => pickModel(e.currentTarget)}>
         <span>{modelName}</span>
+        <span className="effort">Medium</span>
         <I.ChevD className="chev" />
       </button>
-      <span className="usage" data-tip={session ? `${used}% context used` : "Plan usage"} role="img" aria-label={session ? `${used}% context used` : "Plan usage"}>
-        <UsageRing pct={session ? used : 12} />
-      </span>
+      {session && !chat ? (
+        <span className="usage" data-tip={`${used}% context used`} role="img" aria-label={`${used}% context used`}>
+          <UsageRing pct={used} />
+        </span>
+      ) : null}
     </>
   );
 }
@@ -122,8 +125,13 @@ export function Composer({ big = false, textarea, value, placeholder, model, mod
     <button className="send stop" aria-label="Stop" data-tip="Stop" data-kbd="Esc" onClick={() => app.state.active && app.ui.stop(app.state.active)}>
       <I.Stop />
     </button>
+  ) : !ready ? (
+    <button className="c-icon voice" data-tip="Use voice mode" aria-label="Use voice mode" onClick={() => app.ui.emit({ type: "action", label: "Voice mode", sessionId: app.state.active ?? undefined })}>
+      <I.Wave />
+      <I.ChevD className="chev" />
+    </button>
   ) : big ? (
-    <button className="send" aria-label="Start session" data-tip="Start session" data-kbd="↵" disabled={!ready} onClick={onSend}>
+    <button className="send" aria-label="Start session" data-tip="Start session" data-kbd="↵" onClick={onSend}>
       <I.Up />
     </button>
   ) : (
@@ -186,7 +194,7 @@ export function Composer({ big = false, textarea, value, placeholder, model, mod
         </div>
       </div>
       <div className="c-row">
-        <Pickers model={model} mode={mode} above />
+        <Pickers model={model} mode={mode} above chat={app.current?.kind === "chat"} />
       </div>
     </>
   );

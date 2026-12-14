@@ -6,7 +6,7 @@ import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-function stroke(inner: string, strokeWidth = 1.8) {
+function stroke(inner: string, strokeWidth = 1.6) {
   return function Icon(props: IconProps) {
     return (
       <svg
@@ -31,7 +31,7 @@ function filled(inner: string) {
 }
 
 export const Plus = stroke("<path d=\"M12 5v14M5 12h14\"/>");
-export const Search = stroke("<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>");
+export const Search = stroke("<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m19.5 19.5-3.9-3.9\"/>", 1.5);
 export const X = stroke("<path d=\"M18 6 6 18M6 6l12 12\"/>");
 export const ChevR = stroke("<path d=\"m9 6 6 6-6 6\"/>");
 export const ChevD = stroke("<path d=\"m6 9 6 6 6-6\"/>");
@@ -103,13 +103,13 @@ export const Send2 = stroke("<path d=\"m4 12 16-8-6 16-2.5-6.5L4 12Z\"/>");
 
 // ---------- The Code tab's shell (Dec 2026), redrawn as svg ----------
 /** The sidebar header's Chat mode button: a speech bubble with a small lens. */
-export const ChatMode = stroke("<path d=\"M20 11.5a8 8 0 1 0-3.3 6.5L20 19l-.9-3.3A8 8 0 0 0 20 11.5Z\" transform=\"translate(-1 0)\"/><circle cx=\"14.5\" cy=\"14.5\" r=\"2.6\"/><path d=\"m16.4 16.4 2.1 2.1\"/>", 1.6);
+export const ChatMode = stroke("<path d=\"M10.2 18.3 5.5 19.5l1.1-4.1A7.2 7.2 0 1 1 19.4 11\"/><circle cx=\"16.3\" cy=\"15.9\" r=\"3.4\"/>", 1.5);
 /** The sidebar header's Code mode button: </>. */
-export const CodeMode = stroke("<path d=\"m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15\"/>", 1.6);
-export const SidebarToggle = stroke("<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\"/><path d=\"M7 9v6\"/>", 1.6);
-export const NewPlus = stroke("<path d=\"M12 5v14M5 12h14\"/>", 1.6);
-export const Clock = stroke("<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>", 1.6);
-export const Plug = stroke("<path d=\"M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5\"/>", 1.6);
+export const CodeMode = stroke("<path d=\"m7.5 8-4 4 4 4M16.5 8l4 4-4 4M13.6 5.5l-3.2 13\"/>", 1.5);
+export const SidebarToggle = stroke("<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"14\" rx=\"3\"/><path d=\"M7.5 9.5v5\"/>", 1.5);
+export const NewPlus = stroke("<path d=\"M12 4.5v15M4.5 12h15\"/>", 1.5);
+export const Clock = stroke("<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.2 1.9\"/>", 1.5);
+export const Plug = stroke("<path d=\"M10.2 7.8l6 6-2.3 2.3a4.24 4.24 0 0 1-6-6l2.3-2.3ZM13 10.6l3.2-3.2M15.4 13l3.2-3.2M8.3 15.7 4.5 19.5\"/>", 1.5);
 export const Devices = stroke("<rect x=\"2.5\" y=\"4.5\" width=\"15\" height=\"11\" rx=\"1.5\"/><path d=\"M7 19.5h5M9.5 15.5v4\"/><rect x=\"15\" y=\"10\" width=\"6.5\" height=\"10\" rx=\"1.5\"/>", 1.6);
 /** Show or hide the session details rail: a card with lines. */
 export const Rail = stroke("<rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"2.5\"/><path d=\"M7.5 9h2M12 9h4.5M7.5 12h2M12 12h4.5M7.5 15h2M12 15h4.5\"/>", 1.6);
@@ -121,6 +121,35 @@ export const FolderOpen = stroke("<path d=\"M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2h7.4a2
 export const Ghost = stroke("<path d=\"M5 20V11a7 7 0 0 1 14 0v9l-2.3-1.6L14.3 20 12 18.4 9.7 20l-2.4-1.6L5 20Z\"/><path d=\"M9.5 11.5v1M14.5 11.5v1\"/>", 1.6);
 export const Context = stroke("<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 3.5A8.5 8.5 0 0 1 20.5 12H12V3.5Z\"/>", 1.6);
 export const Worktree = stroke("<circle cx=\"6\" cy=\"5.5\" r=\"2\"/><circle cx=\"6\" cy=\"18.5\" r=\"2\"/><circle cx=\"18\" cy=\"12\" r=\"2\"/><path d=\"M6 7.5v9M6 12h10\"/>", 1.6);
+
+/** Projects: a tray with two sheets stacked above it. */
+export const Projects = stroke("<path d=\"M8.5 4h7M6.5 7.2h11\"/><rect x=\"4.5\" y=\"10.4\" width=\"15\" height=\"9.6\" rx=\"3\"/>", 1.5);
+/** Your library: two books upright and one leaning. */
+export const Library = stroke("<rect x=\"3.5\" y=\"5.5\" width=\"4.2\" height=\"13.5\" rx=\"1.2\"/><rect x=\"7.7\" y=\"5.5\" width=\"4.2\" height=\"13.5\" rx=\"1.2\"/><rect x=\"14\" y=\"5.6\" width=\"4.2\" height=\"13.5\" rx=\"1.2\" transform=\"rotate(-12 16.1 12.3)\"/>", 1.5);
+/** More: three dots. */
+export const Dots = filled("<circle cx=\"5.5\" cy=\"12\" r=\"1.35\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.35\" fill=\"currentColor\"/><circle cx=\"18.5\" cy=\"12\" r=\"1.35\" fill=\"currentColor\"/>");
+/** Voice mode: a waveform. */
+export const Wave = stroke("<path d=\"M4.5 11.2v1.6M8.25 8.5v7M12 4.5v15M15.75 8.5v7M19.5 11.2v1.6\"/>", 1.5);
+/** Share: an arrow out of a tray. */
+export const Share = stroke("<path d=\"M12 14.5V4M8 7.8 12 4l4 3.8M5 13.5v4a2.5 2.5 0 0 0 2.5 2.5h9a2.5 2.5 0 0 0 2.5-2.5v-4\"/>", 1.5);
+/** The session details toggle: a list. */
+export const ListRail = stroke("<path d=\"M9.5 7h10M9.5 12h10M9.5 17h10M5 7h.01M5 12h.01M5 17h.01\"/>", 1.6);
+/** The side panel toggle: a window with its right column marked. */
+export const PanelRight = stroke("<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"14\" rx=\"3\"/><path d=\"M15 5v14\"/>", 1.5);
+/** A file Claude made: a note with a folded corner. */
+export const Note = stroke("<path d=\"M7 4.5h10A2.5 2.5 0 0 1 19.500 7v6.500l-6 6H7A2.5 2.5 0 0 1 4.500 17V7A2.5 2.5 0 0 1 7 4.500Z\"/><path d=\"M19.500 13.500h-3.500a2.500 2.500 0 0 0-2.500 2.500v3.500\"/>", 1.5);
+/** A session with a pull request: a branch joining a line. */
+export const Merge = stroke("<circle cx=\"6.500\" cy=\"6\" r=\"2.200\"/><circle cx=\"17.500\" cy=\"15\" r=\"2.200\"/><path d=\"M6.500 8.200V19M6.500 9.500c0 3.500 2.500 5.500 8.800 5.500\"/>", 1.6);
+/** Claude Code's mascot, in pixels, as it sits on the prompt box. */
+export function Mascot(props: IconProps) {
+  return (
+    <svg viewBox="0 0 18 12" aria-hidden="true" shapeRendering="crispEdges" fill="#D97757" {...props}>
+      <path d="M3 0h12v2h3v3h-3v3H3V5H0V2h3V0Z" />
+      <path d="M3 8h2v4H3zM6.500 8h2v4h-2zM9.500 8h2v4h-2zM13 8h2v4h-2z" />
+      <path d="M5 2h2v2H5zM11 2h2v2h-2z" fill="#191919" />
+    </svg>
+  );
+}
 
 // ---------- Logos (thesvg.org, as embedded in the mockup) ----------
 

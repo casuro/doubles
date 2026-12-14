@@ -14,6 +14,8 @@ export type SessionStatus = "idle" | "running" | "input" | "done";
 export type PermissionMode = "ask" | "auto" | "plan";
 /** Where a session runs: on this machine, or in a cloud environment. */
 export type Env = "local" | "cloud";
+/** A session in the Code tab, or a conversation in the Chat tab. */
+export type SessionKind = "code" | "chat";
 /** Syntax highlighting for code, diffs and file reads. */
 export type Lang = "ts" | "sql" | "css" | "sh" | "text";
 export type Pane = "diff" | "terminal" | "preview";
@@ -128,6 +130,8 @@ export interface TerminalEntry {
 
 export interface SessionSeed {
   id?: string;
+  /** "chat" makes it a conversation in the Chat tab: no repository, panes or session rail. Default "code". */
+  kind?: SessionKind;
   title: string;
   /** A key of `repos`: "acme/api". */
   repo: string;
@@ -166,6 +170,8 @@ export interface ClaudeCodeSeed {
   defaults?: { repo?: string; model?: string; mode?: PermissionMode; env?: Env; /** Picked in the pull request dialog. The first two people by default. */ reviewers?: string[] };
   /** The first line of the Terminal pane. "Last login: <3 hours ago> on ttys004" by default. */
   terminalBanner?: string;
+  /** The tab the app opens on. Default: the open session's, else "code". */
+  tab?: SessionKind;
   theme?: "light" | "dark";
 }
 
@@ -179,6 +185,8 @@ export interface FileChange {
 
 export interface SessionState {
   id: string;
+  /** Missing in a state saved before the Chat tab existed: read it as "code". */
+  kind?: SessionKind;
   title: string;
   repo: string;
   branch: string;
@@ -221,6 +229,8 @@ export interface ClaudeCodeState {
   showArchived: boolean;
   /** The session details rail (Environment, Changes, Context cards) beside the transcript. Shown unless false. */
   rail?: boolean;
+  /** Chat or Code, as picked in the sidebar header. Missing means "code". */
+  tab?: SessionKind;
   /** The new-session screen's choices and draft. */
   draft: { repo: string; branch: string; env: Env; model: string; mode: PermissionMode; text: string; attachments: string[] };
   theme: "light" | "dark";
@@ -232,7 +242,8 @@ export type ClaudeCodeEvent =
   /** They send a message to Claude (also a queued one, when Claude gets to it). */
   | { type: "prompt"; sessionId: string; text: string; attachments: string[]; queued?: boolean }
   /** They start a session from the new-session screen; its first `prompt` follows. */
-  | { type: "newSession"; sessionId: string; repo: string; branch: string; env: Env; model: string; mode: PermissionMode }
+  | { type: "newSession"; sessionId: string; repo: string; branch: string; env: Env; model: string; mode: PermissionMode; /** "chat" for a conversation started in the Chat tab. */ kind?: SessionKind }
+  | { type: "tab"; tab: SessionKind }
   | { type: "permission"; sessionId: string; id: string; answer: PermissionAnswer }
   | { type: "plan"; sessionId: string; id: string; answer: PlanAnswer }
   /** They press Stop (or Esc) while Claude runs. */

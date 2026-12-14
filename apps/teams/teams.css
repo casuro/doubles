@@ -38,6 +38,9 @@
       --stroke: #e0e0e0;         /* colorNeutralStroke2 */
       --stroke-1: #d1d1d1;       /* colorNeutralStroke1 */
       --stroke-3: #f0f0f0;       /* colorNeutralStroke3 */
+      --mtg-stage: #fafafa;      /* the meeting stage (Microsoft's Dec 2026 meeting picture) */
+      --mtg-panel: #ffffff;      /* the meeting's side panel */
+      --mtg-line: #f0f0f0;       /* between the two */
       --divider: #e0e0e0;        /* colorNeutralStrokeSubtle: under the title bar */
       --cal-line: #e0e0e0;       /* the calendar's grid */
       --brand: #5b5fc7;          /* colorBrandBackground */
@@ -73,6 +76,7 @@
       --bubble: #1f1f1f; --mine: #2f2f4a;
       --text: #ffffff; --text-2: #d6d6d6; --text-3: #adadad; --text-4: #999999;
       --stroke: #525252; --stroke-1: #666666; --stroke-3: #3d3d3d; --divider: #0a0a0a; --cal-line: #3d3d3d;
+      --mtg-stage: #292929; --mtg-panel: #242424; --mtg-line: #242424; /* measured from Microsoft's Dec 2026 dark meeting picture */
       --brand: #4f52b2; --brand-hover: #5b5fc7; --brand-pressed: #383966;
       --brand-bg: #2f2f4a; --brand-bg-2: #383966; --brand-fg: #7f85f5; --brand-link: #7f85f5;
       --red: #c50f1f; --red-fg: #dc626d;
@@ -459,7 +463,7 @@
     .empty { display: grid; place-items: center; align-content: center; gap: 8px; height: 100%; color: var(--text-3); text-align: center; padding: 24px; }
 
     /* ---------- Meeting: its own window, in the app's theme ---------- */
-    .mtg { position: absolute; inset: 0; z-index: 40; background: var(--surface-2); color: var(--text); display: grid; grid-template-rows: 28px 52px 1fr; animation: teams-fade .18s; }
+    .mtg { position: absolute; inset: 0; z-index: 40; background: var(--mtg-stage); color: var(--text); display: grid; grid-template-rows: 28px 52px 1fr; animation: teams-fade .18s; }
     .mtg-title { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; background: var(--surface-2); font-size: 12px; color: var(--text-2); }
     .mtg-title .logo svg { width: 16px; height: 16px; display: block; }
     .mtg-title .win { width: 36px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--text-2); }
@@ -523,8 +527,8 @@
     .react-pop .raise { width: auto; padding: 0 10px; font-size: 13px; display: flex; gap: 6px; align-items: center; color: var(--text); }
     .react-pop .raise span { font-size: 20px; }
 
-    .mtg-panel { background: var(--canvas); border-left: 1px solid var(--stroke); display: flex; flex-direction: column; min-height: 0; }
-    .mp-head { height: 52px; display: flex; align-items: center; padding: 0 8px 0 16px; font-weight: 600; font-size: 16px; }
+    .mtg-panel { background: var(--mtg-panel); border-left: 1px solid var(--mtg-line); display: flex; flex-direction: column; min-height: 0; }
+    .mp-head { height: 56px; display: flex; align-items: center; padding: 0 8px 0 16px; font-weight: 700; font-size: 18px; }
     .mp-head .grow { flex: 1; }
     .mp-head .x { width: 32px; height: 32px; border-radius: 4px; display: grid; place-items: center; color: var(--text-2); }
     .mp-head .x:hover { background: var(--hover); }
@@ -542,8 +546,16 @@
     .mc-msg .t { background: var(--bubble); border-radius: 6px; padding: 6px 12px; margin-top: 2px; display: inline-block; max-width: 100%; }
     .mc-msg.mine { text-align: right; }
     .mc-msg.mine .t { background: var(--mine); text-align: left; }
-    .mp-comp { padding: 10px 12px 14px; }
-    .mp-comp input { width: 100%; height: 36px; border-radius: 4px; border: 0; box-shadow: inset 0 0 0 1px var(--stroke), inset 0 -2px 0 var(--brand-fg); background: var(--canvas); color: var(--text); padding: 0 10px; outline: 0; }
+    .mp-comp { padding: 8px 12px 14px; }
+    .mp-box { border: 1px solid var(--stroke); border-radius: 4px; background: var(--canvas); padding: 6px 4px 4px 12px; }
+    .mp-box:focus-within { border-color: var(--stroke-1); }
+    .mp-box input { width: 100%; height: 28px; border: 0; outline: 0; background: transparent; color: var(--text); padding: 0; }
+    .mp-box input::placeholder { color: var(--text-3); }
+    .mp-tools { display: flex; align-items: center; justify-content: flex-end; gap: 2px; color: var(--text-2); }
+    .mp-tools button { width: 28px; height: 28px; border-radius: 4px; display: grid; place-items: center; }
+    .mp-tools button:hover { background: var(--hover); color: var(--brand-fg); }
+    .mp-tools .send { color: var(--text-3); }
+    .mp-tools .ct-sep { width: 1px; height: 16px; background: var(--stroke); margin: 0 4px; }
 
     /* Pre-join */
     .prejoin { position: absolute; inset: 0; z-index: 41; background: var(--surface-2); color: var(--text); display: grid; place-items: center; overflow: auto; padding: 24px; animation: teams-fade .18s; }

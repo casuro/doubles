@@ -215,7 +215,6 @@ export function MeetingWindow() {
           <MeetingButton label="Audio" off={muted} menu onClick={() => teams.ui.meetingControl("mic")}>{muted ? <I.MicOff /> : <I.Mic />}</MeetingButton>
           <MeetingButton label="Video" off={!cam} menu onClick={() => teams.ui.meetingControl("cam")}>{cam ? <I.Video /> : <I.VideoOff />}</MeetingButton>
           <MeetingButton label={presenting ? "Stop" : "Share"} on={presenting} onClick={() => teams.ui.meetingControl("share")}><I.Share /></MeetingButton>
-          <span className="sep" />
           <span data-react-button style={{ display: "contents" }}>
             <MeetingButton
               label="React"
@@ -227,9 +226,10 @@ export function MeetingWindow() {
                 setReactPop({ left: r.left - box.left + r.width / 2, top: r.bottom - box.top + 6 });
               }}
             >
-              <I.Smile />
+              <I.EmojiHand />
             </MeetingButton>
           </span>
+          <span className="sep" />
           <MeetingButton label="Chat" on={panel === "chat"} onClick={() => toggle("chat")}><I.Chat /></MeetingButton>
           <MeetingButton label="People" on={panel === "people"} count={h.people.length} onClick={() => toggle("people")}><I.People /></MeetingButton>
           <MeetingButton label="Copilot" opt onClick={() => teams.ui.emit({ type: "action", kind: "app", label: "Copilot" })}><I.Copilot /></MeetingButton>
@@ -263,6 +263,14 @@ export function MeetingWindow() {
 function ChatPanel({ h }: { h: TeamsMeetingState }) {
   const { teams, setPanel } = useUI();
   const scroll = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const send = () => {
+    const el = input.current;
+    const text = el?.value.trim();
+    if (!el || !text) return;
+    teams.ui.meetingChat(text);
+    el.value = "";
+  };
   useLayoutEffect(() => {
     if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [h.chat.length]);
@@ -282,18 +290,26 @@ function ChatPanel({ h }: { h: TeamsMeetingState }) {
         )}
       </div>
       <div className="mp-comp">
-        <input
-          placeholder="Type a message"
-          aria-label="Type a meeting message"
-          autoComplete="off"
-          autoFocus
-          onKeyDown={(e) => {
-            const text = e.currentTarget.value.trim();
-            if (e.key !== "Enter" || !text) return;
-            teams.ui.meetingChat(text);
-            e.currentTarget.value = "";
-          }}
-        />
+        <div className="mp-box">
+          <input
+            ref={input}
+            placeholder="Type a message"
+            aria-label="Type a meeting message"
+            autoComplete="off"
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Enter") send();
+            }}
+          />
+          <div className="mp-tools">
+            <button title="Format" aria-label="Format"><I.Format /></button>
+            <button title="Emoji" aria-label="Emoji"><I.Emoji /></button>
+            <button title="Copilot" aria-label="Copilot" onClick={() => teams.ui.emit({ type: "action", kind: "app", label: "Copilot" })}><I.Copilot /></button>
+            <button title="Actions and apps" aria-label="Actions and apps"><I.Plus /></button>
+            <span className="ct-sep" />
+            <button className="send" title="Send" aria-label="Send" onClick={send}><I.Send /></button>
+          </div>
+        </div>
       </div>
     </aside>
   );

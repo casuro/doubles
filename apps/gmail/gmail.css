@@ -234,6 +234,7 @@
     .list::-webkit-scrollbar, .scroll::-webkit-scrollbar { width: 16px; }
     .list::-webkit-scrollbar-thumb, .scroll::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 8px; border: 4px solid transparent; background-clip: padding-box; }
     .list::-webkit-scrollbar-track, .scroll::-webkit-scrollbar-track { background: transparent; }
+    :scope[data-theme="dark"] :is(.list, .scroll)::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,.4); }
     .row {
       /* Measured: 40 tall (80 with attachments), padding 10px 0, the star at row + 46, the divider an inset shadow. */
       display: grid; grid-template-columns: 20px 20px 20px 190px 1fr auto; gap: 0 10px; align-items: center; height: 40px; padding: 10px 16px;

@@ -4,10 +4,10 @@ Gmail as React components, with the sample data as props. Like a shadcn
 component, you copy the folder into your project and it is yours: use it as
 it is, or change any file for what your screen needs.
 
-The React version leads: it was matched to Gmail on the web as it looks in
-December 2026 (measured sizes, Google Sans, Material Symbols icons, the
-Gemini button, Gmail's Dark theme), and `apps/gmail.html`, the mockup it
-started from, has not been brought along.
+It is matched to Gmail on the web as it looks in December 2026 (measured
+sizes, Google Sans, Material Symbols icons, the Gemini button, Gmail's Dark
+theme), and `apps/gmail.html` matches it: the same sizes and colors, element
+for element.
 
 ```bash
 cp -r apps/gmail src/apps/gmail

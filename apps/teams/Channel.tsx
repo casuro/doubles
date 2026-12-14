@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { FileCard, HoverBar, Reactions, useFresh } from "./Chat";
+import { CallMenu, FileCard, HoverBar, Reactions, useFresh } from "./Chat";
 import { BackButton, Composer, MeetButton, ScrollToEnd, Tabs } from "./Composer";
 import { Avatar, Elapsed, useUI } from "./context";
 import { clockTime, dayLabel, dayStart, plural, Text } from "./format";
@@ -50,29 +50,24 @@ export function ChannelView({ id }: { id: string }) {
       <div className="c-head">
         <BackButton />
         <div className="c-title">
-          <span className="team-av" style={{ background: team.color, width: 32, height: 32 }}>{team.initials}</span>
-          <span style={{ minWidth: 0 }}>
-            <b style={{ display: "block" }}>{channel.name}</b>
+          <span className="team-av" style={{ background: team.color }}>{team.initials}</span>
+          <span className="ttl2">
+            <b>{channel.name}</b>
             <small>{team.name}</small>
           </span>
         </div>
         <Tabs names={["Posts", "Files"]} />
         <span className="grow" />
         <MeetButton id={id} />
-        {teams.state.meetings[id] ? null : (
-          <span className="split">
-            <button className="hbtn" onClick={() => teams.ui.startMeeting({ team: team.id, channel: channel.id })}>
-              <I.Video />
-              <span className="lbl">Meet</span>
-            </button>
-            <button className="hbtn" aria-label="Schedule a meeting" onClick={() => teams.toast("Schedule a meeting")}><I.Chev /></button>
-          </span>
-        )}
-        <button className="people-btn" aria-label={`${team.members.length} members`} onClick={() => teams.toast(`${team.members.length} members`)}>
+        {teams.state.meetings[id] ? null : <CallMenu where={{ team: team.id, channel: channel.id }} />}
+        <button className="hbtn icon" title={`${team.members.length} members`} aria-label={`${team.members.length} members`} onClick={() => teams.toast(`${team.members.length} members`)}>
           <I.People />
-          {team.members.length}
+          <span className="n">{team.members.length}</span>
         </button>
-        <button className="hbtn icon" aria-label="Channel info" onClick={() => teams.toast("Channel info")}><I.Info /></button>
+        <span className="hsep" />
+        <button className="hbtn icon" title="Open Copilot" aria-label="Open Copilot" onClick={() => teams.ui.emit({ type: "action", kind: "app", label: "Copilot" })}><I.Copilot /></button>
+        <button className="hbtn icon" aria-label="Channel info" title="Channel info" onClick={() => teams.toast("Channel info")}><I.Info /></button>
+        <button className="hbtn icon" title="More channel options" aria-label="More channel options" onClick={() => teams.toast("Notifications, pin, manage channel")}><I.More /></button>
       </div>
       <ScrollToEnd watch={`${conv.messages.length}:${replies}:${last?.id}:${last?.call?.kind}:${teams.typing?.key ?? ""}`} label={`Posts in ${channel.name}`}>
         <div className="conv">{out}</div>

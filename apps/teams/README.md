@@ -1,7 +1,8 @@
 # Microsoft Teams (React)
 
-`apps/teams.html` as React components: the same look, pixel for pixel, with
-the sample data swapped for props. Like a shadcn component, you copy the
+Microsoft Teams as React components, drawn as Teams looks in December 2026
+(see "The look" below), with the sample data as props. It began as
+`apps/teams.html`; now it leads, and `apps/teams.html` follows it. Like a shadcn component, you copy the
 folder into your project and it is yours: use it as it is, or change any
 file for what your screen needs.
 
@@ -11,8 +12,34 @@ cp -r apps/teams src/apps/teams
 
 It needs only React 19. The styles are plain CSS scoped to `.kit-teams`, so
 they neither leak into the rest of the page nor pick up its styles (Tailwind
-included). The type is the system's Segoe UI stack, as in the mockup, so
-there is no font to embed and nothing loads from the network.
+included). The type is Teams' own font stack (Fluent's `fontFamilyBase`:
+San Francisco on a Mac, Segoe UI on Windows), so there is no font to embed
+and nothing loads from the network.
+
+## The look (December 2026)
+
+The kit draws Teams as it looks after its 2026 changes. `apps/teams.html`
+draws the same: its `<style>` is `teams.css` copied verbatim and its
+renderers emit the components' markup, so a change here is copied there
+(the icons in its script are generated from `icons.tsx`). Both open in a
+theme and state from the URL: `?theme=dark&state=teams|activity|calendar|calls|call`.
+
+- The app bar shows icons only (names on hover), 44px apart: Activity,
+  Chat, Calendar, Calls, OneDrive, Copilot, "View more apps", Apps. The
+  title bar's first button (or ⌘\) hides it.
+- Chats and channels share one list under Chat: filters, Quick views,
+  Favorites (pinned chats), Chats, and Teams and channels. `show("teams")`
+  and `open({ team, channel })` still work; the app bar marks Chat for both.
+- A conversation is white, others' messages grey, yours brand-tinted. The
+  composer is one line with its tools on the right, and puts the tools
+  under the text when the box is narrower than 560px.
+- The calendar is the Outlook-based one: the work week across the whole
+  width, no list pane.
+- A meeting follows the app's theme: Audio, Video and Share in the middle,
+  then React, Chat, People, Copilot and More, and Leave on the right.
+- Colours, shadows, radii and type are Fluent 2's `teamsLightTheme` and
+  `teamsDarkTheme`; icons are Fluent System Icons (MIT), the set Teams uses.
+  The theme switch is in Settings and more (the title bar's "...").
 
 ## Use
 
@@ -382,16 +409,17 @@ The files are small and do one thing each:
 
 | File | What it is |
 | --- | --- |
-| `Teams.tsx` | The layout, the emoji picker, the toast, keyboard shortcuts (⌘E search, ⌘⇧M mute, Esc). |
-| `Frame.tsx` | The title bar with search, the app bar, and each view's list pane. |
+| `Teams.tsx` | The layout, the emoji picker, the toast, keyboard shortcuts (⌘E search, ⌘⇧M mute, ⌘\\ app bar, Esc). |
+| `Frame.tsx` | The title bar with search and Settings and more, the app bar, and each view's list pane (chats and channels in one). |
 | `Chat.tsx` | A chat: its header and call buttons, bubbles, call lines, reactions, files. |
 | `Channel.tsx` | A channel: posts, replies, the Reply box, the meeting card. |
 | `Composer.tsx` | The composer, the feed that follows new messages, the Join button. |
 | `Meeting.tsx` | The pre-join screen, the meeting window with its panels, the compact window. |
-| `Views.tsx` | Activity, the week calendar, call history, OneDrive, Apps. |
+| `Views.tsx` | Activity, the work-week calendar, call history, OneDrive, Apps. |
 | `use-teams.ts` | The state and what changes it. |
 | `format.tsx` | Message text and times. |
-| `teams.css` | The look, from the mockup. |
+| `teams.css` | The look: Fluent 2 Teams tokens by role, light and dark. |
+| `icons.tsx` | Fluent System Icons at 20px, the Copilot glyph, the Teams logo. |
 
 For a message the kit has no part for (a form, an approval, a card), give
 it `custom: { type, data }` and draw it with
@@ -403,5 +431,6 @@ files.
 ## Preview
 
 `npm install && npm run dev` in the repo root, then open
-`/preview/?app=teams` next to `/apps/teams.html`: the same organization and
-demo, drawn by the React version.
+`/preview/?app=teams`: the mockup's organization and demo, drawn by the
+React version. Add `&theme=dark`, and `&state=teams`, `activity`,
+`calendar`, `calls` or `call` to open it there.

@@ -14,16 +14,16 @@ export function ActivityView() {
     <div className="empty">
       <I.Activity style={{ width: 48, height: 48, color: "var(--brand-fg)" }} />
       <b style={{ fontSize: 16, color: "var(--text)" }}>Catch up on your activity</b>
-      <span>Pick a notification to jump to the conversation.</span>
     </div>
   );
 }
 
-const START = 8;
-const END = 19;
-const H = 48;
+const START = 7;
+const END = 20;
+const H = 58;
 const hours = (d: Date) => d.getHours() + d.getMinutes() / 60;
 
+/** Teams' calendar (the Outlook-based one, the only one since early 2026): the work week, no list pane. */
 export function CalendarView() {
   const { teams, openPrejoin } = useUI();
   const scroll = useRef<HTMLDivElement>(null);
@@ -37,57 +37,67 @@ export function CalendarView() {
     return d;
   });
   const todayIdx = (today.getDay() + 6) % 7;
-  const md = (d: Date) => d.toLocaleDateString([], { month: "long", day: "numeric" });
+  const month = (d: Date) => d.toLocaleDateString([], { month: "long" });
   const title =
     days[0].getMonth() === days[4].getMonth()
-      ? `${md(days[0])} - ${days[4].getDate()}, ${days[4].getFullYear()}`
-      : `${md(days[0])} - ${md(days[4])}, ${days[4].getFullYear()}`;
+      ? `${month(days[0])} ${days[0].getDate()}-${days[4].getDate()}, ${days[4].getFullYear()}`
+      : `${month(days[0])} ${days[0].getDate()} - ${month(days[4])} ${days[4].getDate()}, ${days[4].getFullYear()}`;
   const nowTop = (hours(today) - START) * H;
   const events = (teams.seed.events ?? []).map((e) => {
     const start = new Date(toTime(e.start));
     const end = new Date(toTime(e.end));
     const day = Math.floor((new Date(start).setHours(0, 0, 0, 0) - monday.getTime()) / 86400000 + 0.5);
     const meeting = e.meeting ? teams.state.meetings[typeof e.meeting === "string" ? e.meeting : keyOf(e.meeting)] : undefined;
-    return { ...e, day, s: hours(start), e: hours(end), live: meeting?.id };
+    return { ...e, day, s: hours(start), e: hours(end), start, live: meeting?.id };
   });
+  const time = (d: Date) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
-  // Opens on the current hour.
+  // Opens an hour before now.
   useLayoutEffect(() => {
-    if (scroll.current) scroll.current.scrollTop = Math.max(0, (new Date().getHours() - 9) * H);
+    if (scroll.current) scroll.current.scrollTop = Math.max(0, (new Date().getHours() - 1 - START) * H);
   }, []);
 
   return (
     <>
       <div className="cal-head">
-        <button className="btn-secondary" style={{ height: 30 }} onClick={() => teams.toast("Jumped to today")}>Today</button>
+        <button className="cal-today" onClick={() => teams.toast("Jumped to today")}><I.CalendarToday />Today</button>
         <button className="tb-btn" aria-label="Previous week"><I.ChevLeft /></button>
         <button className="tb-btn" aria-label="Next week"><I.ChevRight /></button>
-        <h2>{title}</h2>
-        <span style={{ flex: 1 }} />
-        <button className="hbtn" onClick={() => teams.ui.startMeeting(null, { video: true })}><I.Video /><span className="lbl">Meet now</span></button>
-        <button className="btn-primary" onClick={() => teams.toast("New meeting")}><I.Plus /><span className="lbl">New meeting</span></button>
+        <button className="cal-range" onClick={() => teams.toast("Pick a date")}>{title}<I.ChevDown /></button>
+        <span className="grow" />
+        <button className="cal-tool" onClick={() => teams.toast("Day · Work week · Week · Month")}><I.Calendar />Work week<I.ChevDown /></button>
+        <button className="cal-tool" onClick={() => teams.toast("Filter")}><I.Filter />Filter</button>
+        <button className="tb-btn" aria-label="More options" onClick={() => teams.toast("Print, settings")}><I.More /></button>
+        <span className="hsep" />
+        <button className="cal-tool" onClick={() => teams.ui.startMeeting(null, { video: true })}><I.Video />Meet now<I.ChevDown /></button>
+        <span className="new-mtg">
+          <button className="btn-primary" onClick={() => teams.toast("New meeting")}><I.CalendarToday /><span className="lbl">New meeting</span></button>
+          <button className="btn-primary chev" aria-label="New event or meeting options" onClick={() => teams.toast("New event · New meeting · Webinar")}><I.ChevDown /></button>
+        </span>
       </div>
-      <div className="scroll" ref={scroll}>
+      <div className="cal-days">
+        <span className="cal-gutter" />
+        {days.map((d, i) => (
+          <div key={i} className={`cal-dayhead${i === todayIdx ? " today" : ""}${i < todayIdx ? " past" : ""}`}>
+            <span>{d.toLocaleDateString([], { weekday: "short" })}</span>
+            <b>{d.getDate()}</b>
+          </div>
+        ))}
+      </div>
+      <div className="scroll cal-scroll" ref={scroll}>
         <div className="cal">
-          <div className="cal-corner" />
-          {days.map((d, i) => (
-            <div key={i} className={`cal-dayhead${i === todayIdx ? " today" : " wk"}`}>
-              <b>{d.getDate()}</b>
-              <span>{d.toLocaleDateString([], { weekday: "long" })}</span>
-            </div>
-          ))}
           <div className="cal-hours">
             {Array.from({ length: END - START }, (_, i) => (
-              <div key={i} className="cal-hour">{i ? new Date(2000, 0, 1, START + i).toLocaleTimeString([], { hour: "numeric" }) : ""}</div>
+              <div key={i} className={`cal-hour${START + i === today.getHours() ? " now" : ""}`}>{new Date(2000, 0, 1, START + i).toLocaleTimeString([], { hour: "numeric" })}</div>
             ))}
           </div>
           {days.map((_, i) => (
-            <div key={i} className={`cal-col${i === todayIdx ? " today" : " wk"}`} style={{ height: (END - START) * H }}>
+            <div key={i} className={`cal-col${i === todayIdx ? " today" : ""}`} style={{ height: (END - START) * H }}>
               {events.filter((e) => e.day === i).map((e) => (
                 <button
                   key={`${e.title}${e.s}`}
-                  className={`ev${e.color && e.color !== "brand" ? ` ${e.color}` : ""}`}
-                  style={{ top: (e.s - START) * H, height: Math.max(18, (e.e - e.s) * H - 2) }}
+                  className={`ev${e.color && e.color !== "brand" ? ` ${e.color}` : ""}${e.e - e.s <= 0.5 ? " short" : ""}`}
+                  style={{ top: (e.s - START) * H + 1, height: Math.max(20, (e.e - e.s) * H - 2) }}
                   onClick={() => {
                     if (e.live) openPrejoin(e.live);
                     else {
@@ -98,12 +108,16 @@ export function CalendarView() {
                 >
                   {e.live ? <span className="jn">{teams.state.inCall === e.live ? "Joined" : "Join"}</span> : null}
                   <b>{e.title}</b>
-                  {e.e - e.s >= 0.75 && e.where ? <span style={{ color: "var(--text-2)" }}>{e.where}</span> : null}
+                  {e.e - e.s <= 0.5 ? <span> {time(e.start)}</span> : null}
+                  {e.e - e.s > 0.5 ? <span className="sub">{time(e.start)}{e.where ? `, ${e.where}` : ""}</span> : null}
                 </button>
               ))}
               {i === todayIdx && nowTop > 0 && nowTop < (END - START) * H ? <div className="nowline" style={{ top: nowTop }} /> : null}
             </div>
           ))}
+          {todayIdx > 0 && todayIdx < 5 && nowTop > 0 && nowTop < (END - START) * H ? (
+            <div className="nowline past" style={{ top: nowTop, width: `calc((100% - 48px) * ${todayIdx} / 5)` }} />
+          ) : null}
         </div>
       </div>
     </>

@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from "react";
 import * as I from "./icons";
-import type { DesktopWindow, Launcher, User } from "./types";
+import type { DesktopWindow, Launcher, RecentItem, User } from "./types";
 import type { WindowsDesktop } from "./use-windows";
 import "./windows.css";
 
-// A Windows 11 desktop that fills its box: Bloom wallpaper, a centered
-// taskbar, Start with search, and windows that drag, resize, snap, minimize
-// to the taskbar and hold any React content. Under 760px wide, Start is the
-// home screen and windows open full screen.
+// A Windows 11 (26H2) desktop that fills its box: our own ribbon wallpaper,
+// the centered taskbar, the single-page Start (Pinned, Recent, All), and
+// windows that drag, resize, snap, minimize to the taskbar and hold any React
+// content. Under 760px wide, Start is the home screen and windows open full
+// screen.
 
 export interface WindowsProps {
   desktop: WindowsDesktop;
@@ -16,6 +17,8 @@ export interface WindowsProps {
   /** App ids pinned to the taskbar. Default: every app. */
   pinned?: string[];
   user?: User;
+  /** Start's Recent section. Default: a few invented documents; [] hides the section. */
+  recent?: RecentItem[];
   /** Draws a window that was opened without `content`. */
   renderWindow?: (win: DesktopWindow) => ReactNode;
   className?: string;
@@ -30,17 +33,36 @@ export function useDesktop() {
   return d;
 }
 
+const UserContext = createContext<User>({ name: "User" });
+/** The signed-in person given to <Windows>, for window content such as Settings. */
+export function useDesktopUser() {
+  return useContext(UserContext);
+}
+
 const TASKBAR = 48;
 
-export function Windows({ desktop, apps = [], pinned, user = { name: "User" }, renderWindow, className, style }: WindowsProps) {
+const DEFAULT_RECENT: RecentItem[] = [
+  { id: "roadmap", name: "Q4 roadmap draft", detail: "2h ago", icon: <I.FileIcon kind="doc" /> },
+  { id: "budget", name: "Hiring budget 2027", detail: "Yesterday at 4:12 PM", icon: <I.FileIcon kind="sheet" /> },
+  { id: "deck", name: "Episode builder demo", detail: "Dec 11", icon: <I.FileIcon kind="slides" /> },
+  { id: "notes", name: "Interview notes", detail: "Dec 10", icon: <I.FileIcon kind="text" /> },
+  { id: "contract", name: "Vendor agreement signed", detail: "Dec 9", icon: <I.FileIcon kind="pdf" /> },
+  { id: "shot", name: "Screenshot 2026-12-08", detail: "Dec 8", icon: <I.FileIcon kind="image" /> },
+];
+
+export function Windows({ desktop, apps = [], pinned, user = { name: "User" }, recent = DEFAULT_RECENT, renderWindow, className, style }: WindowsProps) {
   const root = useRef<HTMLDivElement>(null);
   const [gesture, setGesture] = useState<string | null>(null);
   const [asleep, setAsleep] = useState(false);
+  const [size, setSize] = useState({ width: 1280, height: 800 });
   const { windows, activeId, startOpen } = desktop;
 
   useLayoutEffect(() => {
     const el = root.current!;
-    const measure = () => desktop.setBounds(el.clientWidth, el.clientHeight - TASKBAR);
+    const measure = () => {
+      desktop.setBounds(el.clientWidth, el.clientHeight - TASKBAR);
+      setSize({ width: el.clientWidth, height: el.clientHeight });
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -94,8 +116,12 @@ export function Windows({ desktop, apps = [], pinned, user = { name: "User" }, r
     metaAlone.current = false;
   };
 
+  // Start's "Automatic" size: 8 columns of pins on large screens, 6 on smaller ones
+  const columns = size.width >= 1600 && size.height >= 1000 ? 8 : 6;
+
   return (
     <DesktopContext.Provider value={desktop}>
+      <UserContext.Provider value={user}>
       <div
         ref={root}
         className={["kit-windows", gesture && "kw-gesture", className].filter(Boolean).join(" ")}
@@ -108,7 +134,7 @@ export function Windows({ desktop, apps = [], pinned, user = { name: "User" }, r
           if (startOpen && !(e.target as Element).closest(".kw-start, .kw-start-btn")) desktop.setStartOpen(false);
         }}
       >
-        <Bloom />
+        <Wallpaper />
         <main className="kw-desktop">
           {windows.map((w) => (
             <Frame key={w.id} win={w} active={w.id === activeId} desktop={desktop} root={root} onGesture={setGesture}>
@@ -117,14 +143,19 @@ export function Windows({ desktop, apps = [], pinned, user = { name: "User" }, r
           ))}
         </main>
         <nav className="kw-taskbar" aria-label="Taskbar">
+          <span className="kw-tray-btn kw-weather" aria-label="Weather: 72°F, Sunny">
+            <I.Sun />
+            <span><b>72°F</b><small>Sunny</small></span>
+          </span>
           <div className="kw-tb-center">
             <button className={"kw-tb kw-start-btn" + (startOpen ? " open" : "")} aria-label="Start" onClick={() => desktop.setStartOpen(!startOpen)}>
               <I.StartLogo />
             </button>
-            <button className="kw-tb kw-tb-search kw-start-btn" onClick={() => desktop.setStartOpen(true)}>
+            <button className="kw-tb-search kw-start-btn" onClick={() => desktop.setStartOpen(true)}>
               <I.Search />
               <span>Search</span>
             </button>
+            <span className="kw-tb kw-taskview" aria-label="Task View" role="img"><I.TaskView /></span>
             {bar.map((a) => (
               <TaskButton key={a.id} app={a.id} label={a.name} icon={a.icon} windows={windows} activeId={activeId} onClick={() => taskbarClick(a.id, a)} />
             ))}
@@ -133,18 +164,23 @@ export function Windows({ desktop, apps = [], pinned, user = { name: "User" }, r
             ))}
           </div>
           <div className="kw-tray">
-            <span className="kw-tray-btn" aria-label="Network, volume and battery">
+            <span className="kw-tray-btn kw-tray-chev" aria-label="Show hidden icons" role="img"><I.ChevronUp /></span>
+            <span className="kw-tray-btn kw-tray-status" aria-label="Network, volume and battery" role="img">
               <I.Wifi />
               <I.Volume />
               <I.Battery />
             </span>
             <Clock />
+            <span className="kw-tray-btn kw-bell" aria-label="Notifications" role="img"><I.Bell /></span>
           </div>
         </nav>
         <Start
           open={startOpen}
           apps={apps}
           user={user}
+          recent={recent}
+          columns={columns}
+          maxHeight={size.height - TASKBAR - 24}
           onLaunch={launch}
           onSearch={(query) => desktop.emit({ type: "search", query })}
           onPower={() => {
@@ -164,6 +200,7 @@ export function Windows({ desktop, apps = [], pinned, user = { name: "User" }, r
         </div>
         {asleep && <button className="kw-sleep" onClick={() => setAsleep(false)}>Click anywhere to wake</button>}
       </div>
+      </UserContext.Provider>
     </DesktopContext.Provider>
   );
 }
@@ -193,46 +230,129 @@ function Clock() {
   );
 }
 
-function Start({ open, apps, user, onLaunch, onSearch, onPower }: { open: boolean; apps: Launcher[]; user: User; onLaunch: (a: Launcher) => void; onSearch: (q: string) => void; onPower: () => void }) {
+const initialsOf = (user: User) => user.initials ?? user.name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+
+/** Groups for the All section's category view: a category needs three apps, the rest go to "Other". */
+function categories(apps: Launcher[]) {
+  const groups = new Map<string, Launcher[]>();
+  for (const a of apps) groups.set(a.category ?? "Other", [...(groups.get(a.category ?? "Other") ?? []), a]);
+  const out: [string, Launcher[]][] = [];
+  const other: Launcher[] = [];
+  for (const [name, list] of groups) {
+    if (name !== "Other" && list.length >= 3) out.push([name, list]);
+    else other.push(...list);
+  }
+  if (other.length) out.push(["Other", other]);
+  return out;
+}
+
+function Start({ open, apps, user, recent, columns, maxHeight, onLaunch, onSearch, onPower }: { open: boolean; apps: Launcher[]; user: User; recent: RecentItem[]; columns: number; maxHeight: number; onLaunch: (a: Launcher) => void; onSearch: (q: string) => void; onPower: () => void }) {
   const [q, setQ] = useState("");
+  const [allPins, setAllPins] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     setQ("");
+    body.current?.scrollTo(0, 0);
     const t = setTimeout(() => input.current?.focus(), 30);
     return () => clearTimeout(t);
   }, [open]);
   const query = q.trim().toLowerCase();
-  const list = apps.filter((a) => a.name.toLowerCase().includes(query));
-  const initials = user.initials ?? user.name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+  const matches = apps.filter((a) => a.name.toLowerCase().includes(query));
+  const pins = allPins ? apps : apps.slice(0, columns * 2);
+  // Two rows of Recent: 3 columns (6 items) with 8 columns of pins, 2 columns (4 items, by CSS) with 6
+  const rec = recent.slice(0, 6);
+  const style = { "--kw-cols": columns, maxHeight: Math.min(864, Math.max(320, maxHeight)) } as CSSProperties;
   return (
-    <section className={"kw-flyout kw-start" + (open ? " open" : "")} aria-label="Start" aria-hidden={!open}>
-      <label className="kw-search">
-        <I.Search />
-        <input
-          ref={input}
-          value={q}
-          placeholder="Search for apps, settings, and documents"
-          onChange={(e) => {
-            setQ(e.target.value);
-            onSearch(e.target.value);
-          }}
-          onKeyDown={(e) => e.key === "Enter" && list[0] && onLaunch(list[0])}
-        />
-      </label>
-      <div className="kw-sect">{query ? "Best match" : "Pinned"}</div>
-      <div className="kw-grid">
-        {list.map((a, i) => (
-          <button key={a.id} className={"kw-tile kw-btn" + (query && i === 0 ? " hit" : "")} onClick={() => onLaunch(a)}>
-            {a.icon}
-            <span>{a.name}</span>
-          </button>
-        ))}
-        {!list.length && <p className="kw-empty">No results for "{q.trim()}"</p>}
+    <section className={"kw-flyout kw-start" + (open ? " open" : "")} data-kw-cols={columns} style={style} aria-label="Start" aria-hidden={!open}>
+      <header className="kw-start-head">
+        <label className="kw-search">
+          <I.Search />
+          <input
+            ref={input}
+            value={q}
+            placeholder="Search for apps, settings, and documents"
+            onChange={(e) => {
+              setQ(e.target.value);
+              onSearch(e.target.value);
+            }}
+            onKeyDown={(e) => e.key === "Enter" && matches[0] && onLaunch(matches[0])}
+          />
+        </label>
+        <span className="kw-btn kw-phone" aria-label="Phone Link" role="img"><I.Phone /></span>
+      </header>
+      <div className="kw-start-body" ref={body}>
+        {query ? (
+          <>
+            <div className="kw-sect">Best match</div>
+            <div className="kw-grid">
+              {matches.map((a, i) => (
+                <button key={a.id} className={"kw-tile kw-btn" + (i === 0 ? " hit" : "")} onClick={() => onLaunch(a)}>
+                  {a.icon}
+                  <span>{a.name}</span>
+                </button>
+              ))}
+              {!matches.length && <p className="kw-empty">No results for "{q.trim()}"</p>}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="kw-sect">
+              Pinned
+              {apps.length > columns * 2 && (
+                <button className="kw-btn kw-sect-btn" onClick={() => setAllPins(!allPins)}>
+                  {allPins ? "Show less" : "Show all"}
+                  {allPins ? <I.ChevronUp /> : <I.ChevronDown />}
+                </button>
+              )}
+            </div>
+            <div className="kw-grid">
+              {pins.map((a) => (
+                <button key={a.id} className="kw-tile kw-btn" onClick={() => onLaunch(a)}>
+                  {a.icon}
+                  <span>{a.name}</span>
+                </button>
+              ))}
+            </div>
+            {rec.length > 0 && (
+              <>
+                <div className="kw-sect">
+                  Recent
+                  <span className="kw-sect-btn" role="img" aria-label="Show all">Show all<I.Chevron /></span>
+                </div>
+                <div className="kw-recent">
+                  {rec.map((r) => (
+                    <span key={r.id} className="kw-rec kw-btn">
+                      {r.icon ?? <I.FileIcon />}
+                      <span>{r.name}<small>{r.detail}</small></span>
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+            <div className="kw-sect">
+              All
+              <span className="kw-sect-btn" role="img" aria-label="View: Category">View: Category<I.ChevronDown /></span>
+            </div>
+            <div className="kw-cats">
+              {categories(apps).map(([name, list]) => (
+                <div key={name} className="kw-cat">
+                  <div className="kw-cat-box">
+                    {list.slice(0, 4).map((a) => (
+                      <button key={a.id} className="kw-btn" aria-label={a.name} title={a.name} onClick={() => onLaunch(a)}>{a.icon}</button>
+                    ))}
+                  </div>
+                  <span>{name}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
       <footer className="kw-start-foot">
-        <span className="kw-user">
-          <span className="kw-avatar">{user.photo ? <img src={user.photo} alt="" /> : initials}</span>
+        <span className="kw-user kw-btn">
+          <span className="kw-avatar">{user.photo ? <img src={user.photo} alt="" /> : initialsOf(user)}</span>
           {user.name}
         </span>
         <button className="kw-power kw-btn" aria-label="Sleep" title="Sleep" onClick={onPower}>
@@ -249,6 +369,7 @@ function Frame({ win, active, desktop, root, onGesture, children }: { win: Deskt
   const [hidden, setHidden] = useState(win.minimized);
   const [animating, setAnimating] = useState(false);
   const was = useRef(win.minimized);
+  const own = win.titleBar === "content";
 
   // Fly to and from the taskbar button on minimize and restore
   useLayoutEffect(() => {
@@ -308,6 +429,9 @@ function Frame({ win, active, desktop, root, onGesture, children }: { win: Deskt
     });
   };
 
+  // A window whose content draws its own title area: its `data-kw-drag` parts move the window
+  const isDragArea = (t: Element) => !!t.closest("[data-kw-drag]") && !t.closest("button, input, select, textarea, a, [data-kw-nodrag]");
+
   const resize = (dir: string) => (e: RPointerEvent) => {
     if (e.button !== 0) return;
     e.stopPropagation();
@@ -323,7 +447,14 @@ function Frame({ win, active, desktop, root, onGesture, children }: { win: Deskt
     });
   };
 
-  const cls = ["kw-win", active && "active", win.maximized && "max", hidden && "minimized", animating && "anim"].filter(Boolean).join(" ");
+  const caps = (
+    <span className="kw-caps">
+      <button className="kw-cap" aria-label="Minimize" onClick={() => desktop.minimize(win.id)}><I.Minimize /></button>
+      <button className="kw-cap" aria-label={win.maximized ? "Restore down" : "Maximize"} onClick={toggleMax}>{win.maximized ? <I.RestoreDown /> : <I.Maximize />}</button>
+      <button className="kw-cap close" aria-label="Close" onClick={() => desktop.close(win.id)}><I.Close /></button>
+    </span>
+  );
+  const cls = ["kw-win", own && "kw-own", active && "active", win.maximized && "max", hidden && "minimized", animating && "anim"].filter(Boolean).join(" ");
   return (
     <section
       ref={el}
@@ -333,61 +464,73 @@ function Frame({ win, active, desktop, root, onGesture, children }: { win: Deskt
       style={win.maximized ? { zIndex: win.z } : { zIndex: win.z, left: win.x, top: win.y, width: win.width, height: win.height }}
       onPointerDownCapture={() => !active && desktop.focus(win.id)}
     >
-      <header className="kw-titlebar" onPointerDown={drag} onDoubleClick={(e) => !(e.target as Element).closest(".kw-cap") && toggleMax()}>
-        <span className="kw-t-ic">{win.icon}</span>
-        <span className="kw-t-name">{win.title}</span>
-        <button className="kw-cap" aria-label="Minimize" onClick={() => desktop.minimize(win.id)}><I.Minimize /></button>
-        <button className="kw-cap" aria-label={win.maximized ? "Restore down" : "Maximize"} onClick={toggleMax}>{win.maximized ? <I.RestoreDown /> : <I.Maximize />}</button>
-        <button className="kw-cap close" aria-label="Close" onClick={() => desktop.close(win.id)}><I.Close /></button>
-      </header>
-      <div className="kw-content">{children}</div>
+      {own ? (
+        <div
+          className="kw-content"
+          onPointerDown={(e) => isDragArea(e.target as Element) && drag(e)}
+          onDoubleClick={(e) => isDragArea(e.target as Element) && toggleMax()}
+        >
+          {children}
+        </div>
+      ) : (
+        <>
+          <header className="kw-titlebar" onPointerDown={drag} onDoubleClick={(e) => !(e.target as Element).closest(".kw-cap") && toggleMax()}>
+            <span className="kw-t-ic">{win.icon}</span>
+            <span className="kw-t-name">{win.title}</span>
+            {caps}
+          </header>
+          <div className="kw-content">{children}</div>
+        </>
+      )}
+      {own && caps}
       {["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((d) => <div key={d} className={"kw-rz kw-rz-" + d} onPointerDown={resize(d)} />)}
     </section>
   );
 }
 
-/** Windows 11 "Bloom": layered translucent petals around one point, drawn for the current theme. */
-function Bloom() {
+/**
+ * The wallpaper: our own stand-in for Windows 11's default, not Microsoft's
+ * artwork. Layered blue crescents fanning up from below the center, like folds
+ * of silk, on a soft sky; drawn for the current theme.
+ */
+function Wallpaper() {
   const k = "kw" + useId().replace(/[^a-zA-Z0-9]/g, "");
-  const petal = (a: number, L: number, W: number, g: string) => (
-    <g key={g + a} transform={`translate(1010 560) rotate(${a})`} filter={`url(#${k}sh)`}>
-      <path fill={`url(#${k}${g})`} fillOpacity=".86" d={`M0 0C${L * .18} ${-W * 1.15} ${L * .72} ${-W * 1.35} ${L * .96} ${-W * .45}Q${L * 1.04} ${-W * .05} ${L * .9} ${W * .3}C${L * .66} ${W * .8} ${L * .22} ${W * .62} 0 0z`} />
-      <path fill={`url(#${k}fold)`} d={`M0 0C${L * .18} ${-W * 1.15} ${L * .72} ${-W * 1.35} ${L * .96} ${-W * .45}C${L * .7} ${-W * .55} ${L * .3} ${-W * .35} 0 0z`} />
-    </g>
-  );
-  const stops = (id: string, c: string[]) => (
-    <linearGradient id={k + id} x1="0" y1="0" x2="1" y2=".3">
-      {c.map((s, i) => <stop key={i} offset={i / 2} className={`kw-${id}${i}`} stopColor={s} />)}
-    </linearGradient>
-  );
+  // A crescent in local coordinates: a long upper edge sweeping right, a shorter inner edge back to the root
+  const crescent = "M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330C760 -400 480 -330 300 -120C230 -40 120 40 0 0Z";
+  const folds = [
+    { r: -62, s: 0.92, o: 1 }, { r: -40, s: 1.02, o: 0.95 }, { r: -18, s: 1.08, o: 0.92 },
+    { r: 4, s: 1.04, o: 0.9 }, { r: 26, s: 0.94, o: 0.88 }, { r: 48, s: 0.8, o: 0.86 },
+  ];
   return (
     <svg className="kw-wallpaper" aria-hidden="true" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <radialGradient id={k + "bg"} cx="52%" cy="52%" r="70%">
-          {[0, .55, 1].map((o, i) => <stop key={o} offset={o} className={`kw-bg${i}`} />)}
+        <radialGradient id={k + "sky"} cx="50%" cy="42%" r="75%">
+          {[0, .6, 1].map((o, i) => <stop key={o} offset={o} className={`kw-sky${i}`} />)}
         </radialGradient>
-        {stops("o", ["#0b46b8", "#2d86ea", "#a9d6ff"])}
-        {stops("i", ["#1a56cc", "#4a9ef2", "#cfe8ff"])}
-        <linearGradient id={k + "fold"} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" className="kw-fold" stopOpacity="0" />
-          <stop offset="1" className="kw-fold" stopOpacity=".5" />
+        <linearGradient id={k + "fold"} x1="0" y1="1" x2=".9" y2="0">
+          {[0, .5, 1].map((o, i) => <stop key={o} offset={o} className={`kw-rib${i}`} />)}
         </linearGradient>
-        <radialGradient id={k + "core"}>
-          <stop offset="0" stopColor="#f2f9ff" />
-          <stop offset="1" stopColor="#f2f9ff" stopOpacity="0" />
-        </radialGradient>
+        <linearGradient id={k + "sheen"} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" className="kw-edge" stopOpacity="0" />
+          <stop offset=".7" className="kw-edge" stopOpacity=".7" />
+          <stop offset="1" className="kw-edge" stopOpacity="0" />
+        </linearGradient>
         <filter id={k + "sh"} x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur in="SourceAlpha" stdDeviation="10" />
-          <feOffset dy="6" />
-          <feComponentTransfer><feFuncA type="linear" slope=".16" /></feComponentTransfer>
+          <feGaussianBlur in="SourceAlpha" stdDeviation="22" />
+          <feOffset dx="8" dy="18" />
+          <feComponentTransfer><feFuncA type="linear" slope=".28" /></feComponentTransfer>
           <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
       </defs>
-      <rect width="1920" height="1080" fill={`url(#${k}bg)`} />
-      {[-200, -150, -100, -48, 2, 52, 104, 156].map((a, i) => petal(a, 640 - (i % 2) * 60, 150, "o"))}
-      {[-175, -122, -72, -22, 28, 80, 132].map((a, i) => petal(a, 420 - (i % 2) * 40, 112, "i"))}
-      {[-160, -88, -16, 56, 128].map((a) => petal(a, 220, 66, "i"))}
-      <circle cx="1010" cy="560" r="90" fill={`url(#${k}core)`} />
+      <rect width="1920" height="1080" fill={`url(#${k}sky)`} />
+      <g transform="translate(760 900)">
+        {folds.map((f, i) => (
+          <g key={i} transform={`rotate(${f.r}) scale(${f.s})`} filter={`url(#${k}sh)`} opacity={f.o}>
+            <path d={crescent} fill={`url(#${k}fold)`} />
+            <path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330" fill="none" stroke={`url(#${k}sheen)`} strokeWidth="4" />
+          </g>
+        ))}
+      </g>
     </svg>
   );
 }

@@ -47,6 +47,18 @@ interface State {
 const topmost = (wins: DesktopWindow[], except?: string) =>
   wins.filter((w) => !w.minimized && w.id !== except).sort((a, b) => b.z - a.z)[0]?.id ?? null;
 
+/** Where a new window goes: its own box if given, else centred a little left of the middle, cascading by n. */
+function box(spec: WindowSpec, { width: bw, height: bh }: { width: number; height: number }, n: number) {
+  const width = Math.min(spec.width ?? 900, bw - 80);
+  const height = Math.min(spec.height ?? 600, bh - 48);
+  return {
+    width,
+    height,
+    x: spec.x ?? Math.max(8, Math.round((bw - width) / 2) - 80 + n * 32),
+    y: spec.y ?? Math.max(8, Math.min(40 + n * 30, bh - height - 8)),
+  };
+}
+
 export function useWindows(options: WindowsOptions = {}): WindowsDesktop {
   const onEvent = useRef(options.onEvent);
   useEffect(() => {
@@ -54,23 +66,11 @@ export function useWindows(options: WindowsOptions = {}): WindowsDesktop {
   });
   const bounds = useRef({ width: 1280, height: 752 });
   const counter = useRef({ z: 0, cascade: 0, toast: 0 });
+  const initial = useRef(options.windows ?? []);
+  const measured = useRef(false);
 
   const place = useCallback((spec: WindowSpec): DesktopWindow => {
-    const { width: bw, height: bh } = bounds.current;
-    const width = Math.min(spec.width ?? 900, bw - 80);
-    const height = Math.min(spec.height ?? 600, bh - 48);
-    const n = counter.current.cascade++ % 6;
-    return {
-      ...spec,
-      app: spec.app ?? spec.id,
-      width,
-      height,
-      x: spec.x ?? Math.max(8, Math.round((bw - width) / 2) - 80 + n * 32),
-      y: spec.y ?? Math.max(8, Math.min(40 + n * 30, bh - height - 8)),
-      maximized: !!spec.maximized,
-      minimized: false,
-      z: ++counter.current.z,
-    };
+    return { ...spec, app: spec.app ?? spec.id, ...box(spec, bounds.current, counter.current.cascade++ % 6), maximized: !!spec.maximized, minimized: false, z: ++counter.current.z };
   }, []);
 
   const [state, setState] = useState<State>(() => {
@@ -174,6 +174,16 @@ export function useWindows(options: WindowsOptions = {}): WindowsDesktop {
       },
       setBounds: (width: number, height: number) => {
         bounds.current = { width, height };
+        // The windows given at start were placed before the desktop had a size: place them again in the real one
+        if (measured.current) return;
+        measured.current = true;
+        setState((s) => ({
+          ...s,
+          windows: s.windows.map((w) => {
+            const n = initial.current.findIndex((spec) => spec.id === w.id);
+            return n < 0 ? w : { ...w, ...box(initial.current[n], bounds.current, n % 6) };
+          }),
+        }));
       },
     }),
     [open, close, focus, minimize, restore, toggleMaximize, toast, dismissToast, emit, edit]

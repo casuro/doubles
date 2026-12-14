@@ -1,96 +1,125 @@
-import { useId, type ReactNode, type SVGProps } from "react";
+import { useId, type SVGProps } from "react";
 
-// Gmail's icons (Material-style outlines) and the Google app logos, as drawn
-// in apps/gmail.html. Decorative: the button around each one carries its
-// accessible name.
+// Gmail's icons and the Google app logos. The interface icons are Google's
+// Material Symbols (Outlined, weight 400, Apache License 2.0), the set Gmail
+// draws with, at their own 24-unit grid; CSS sizes each one (20px in lists
+// and toolbars, 24px in the top bar). Decorative: the button around each
+// one carries its accessible name.
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-function outline(d: ReactNode) {
+function sym(d: string) {
   return function Icon(props: IconProps) {
     return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" {...props}>
-        {d}
-      </svg>
-    );
-  };
-}
-function solid(d: ReactNode) {
-  return function Icon(props: IconProps) {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" {...props}>
-        {d}
+      <svg aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor" {...props}>
+        <path d={d} />
       </svg>
     );
   };
 }
 
-const STAR = "M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.6l-5.1 2.7 1-5.7-4.1-4 5.7-.8z";
-const IMPORTANT = "M3.5 6h12.5l4.5 6-4.5 6H3.5L8 12z";
-const LABEL = <><path d="M3.5 5.5v6l9 9 7.5-7.5-9-9h-6.5a1 1 0 00-1 1z" /><circle cx="7.5" cy="8.5" r="1.1" /></>;
-const GEAR = <><circle cx="12" cy="12" r="3" /><path d="M12 2.8l1.7 2.1 2.7-.5.9 2.6 2.6.9-.5 2.7 2.1 1.7-2.1 1.7.5 2.7-2.6.9-.9 2.6-2.7-.5L12 21.2l-1.7-2.1-2.7.5-.9-2.6-2.6-.9.5-2.7L2.8 12l2.1-1.7-.5-2.7 2.6-.9.9-2.6 2.7.5z" /></>;
-const MAIL = <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5L12 12.5l8.5-6" /></>;
+export const Menu = sym("M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z");
+export const Search = sym("M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z");
+export const Tune = sym("M440-120v-240h80v80h320v80H520v80h-80Zm-320-80v-80h240v80H120Zm160-160v-80H120v-80h160v-80h80v240h-80Zm160-80v-80h400v80H440Zm160-160v-240h80v80h160v80H680v80h-80Zm-480-80v-80h400v80H120Z");
+export const Help = sym("M513.5-254.5Q528-269 528-290t-14.5-35.5Q499-340 478-340t-35.5 14.5Q428-311 428-290t14.5 35.5Q457-240 478-240t35.5-14.5ZM442-394h74q0-33 7.5-52t42.5-52q26-26 41-49.5t15-56.5q0-56-41-86t-97-30q-57 0-92.5 30T342-618l66 26q5-18 22.5-39t53.5-21q32 0 48 17.5t16 38.5q0 20-12 37.5T506-526q-44 39-54 59t-10 73Zm38 314q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z");
+export const Gear = sym("m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm70-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z");
+export const Apps = sym("M183.5-183.5Q160-207 160-240t23.5-56.5Q207-320 240-320t56.5 23.5Q320-273 320-240t-23.5 56.5Q273-160 240-160t-56.5-23.5Zm240 0Q400-207 400-240t23.5-56.5Q447-320 480-320t56.5 23.5Q560-273 560-240t-23.5 56.5Q513-160 480-160t-56.5-23.5Zm240 0Q640-207 640-240t23.5-56.5Q687-320 720-320t56.5 23.5Q800-273 800-240t-23.5 56.5Q753-160 720-160t-56.5-23.5Zm-480-240Q160-447 160-480t23.5-56.5Q207-560 240-560t56.5 23.5Q320-513 320-480t-23.5 56.5Q273-400 240-400t-56.5-23.5Zm240 0Q400-447 400-480t23.5-56.5Q447-560 480-560t56.5 23.5Q560-513 560-480t-23.5 56.5Q513-400 480-400t-56.5-23.5Zm240 0Q640-447 640-480t23.5-56.5Q687-560 720-560t56.5 23.5Q800-513 800-480t-23.5 56.5Q753-400 720-400t-56.5-23.5Zm-480-240Q160-687 160-720t23.5-56.5Q207-800 240-800t56.5 23.5Q320-753 320-720t-23.5 56.5Q273-640 240-640t-56.5-23.5Zm240 0Q400-687 400-720t23.5-56.5Q447-800 480-800t56.5 23.5Q560-753 560-720t-23.5 56.5Q513-640 480-640t-56.5-23.5Zm240 0Q640-687 640-720t23.5-56.5Q687-800 720-800t56.5 23.5Q800-753 800-720t-23.5 56.5Q753-640 720-640t-56.5-23.5Z");
+export const Pencil = sym("M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z");
+export const Inbox = sym("M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-120H640q-30 38-71.5 59T480-240q-47 0-88.5-21T320-320H200v120Zm349-142q31-22 43-58h168v-360H200v360h168q12 36 43 58t69 22q38 0 69-22ZM200-200h560-560Z");
+export const InboxFilled = sym("M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm349-222q31-22 43-58h168v-360H200v360h168q12 36 43 58t69 22q38 0 69-22Z");
+export const Star = sym("m354-287 126-76 126 77-33-144 111-96-146-13-58-136-58 135-146 13 111 97-33 143ZM233-120l65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Zm247-350Z");
+export const StarFilled = sym("m233-120 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Z");
+export const Snooze = sym("m612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-400Zm0 320q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z");
+export const Send = sym("M120-160v-640l760 320-760 320Zm80-120 474-200-474-200v140l240 60-240 60v140Zm0 0v-400 400Z");
+export const Draft = sym("M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z");
+export const Important = sym("m80-160 240-320L80-800h520q19 0 36 8.5t28 23.5l216 288-216 288q-11 15-28 23.5t-36 8.5H80Zm160-80h360l180-240-180-240H240l180 240-180 240Zm270-240Z");
+export const ImportantFilled = sym("m80-160 240-320L80-800h520q19 0 36 8.5t28 23.5l216 288-216 288q-11 15-28 23.5t-36 8.5H80Z");
+export const ChevronDown = sym("M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z");
+export const ChevronUp = sym("m296-345-56-56 240-240 240 240-56 56-184-184-184 184Z");
+export const ChevronLeft = sym("M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z");
+export const ChevronRight = sym("M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z");
+export const Caret = sym("M480-360 280-560h400L480-360Z");
+export const Label = sym("M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h440q19 0 36 8.5t28 23.5l216 288-216 288q-11 15-28 23.5t-36 8.5H160Zm0-80h440l180-240-180-240H160v480Zm220-240Z");
+export const Archive = sym("m480-240 160-160-56-56-64 64v-168h-80v168l-64-64-56 56 160 160ZM200-640v440h560v-440H200Zm0 520q-33 0-56.5-23.5T120-200v-499q0-14 4.5-27t13.5-24l50-61q11-14 27.5-21.5T250-840h460q18 0 34.5 7.5T772-811l50 61q9 11 13.5 24t4.5 27v499q0 33-23.5 56.5T760-120H200Zm16-600h528l-34-40H250l-34 40Zm264 300Z");
+export const Trash = sym("M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z");
+export const Unread = sym("M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280L160-640v400h640v-400L480-440Zm0-80 320-200H160l320 200ZM160-640v-80 480-400Z");
+export const Read = sym("m480-920 362 216q18 11 28 30t10 40v434q0 33-23.5 56.5T800-120H160q-33 0-56.5-23.5T80-200v-434q0-21 10-40t28-30l362-216Zm0 466 312-186-312-186-312 186 312 186Zm0 94L160-552v352h640v-352L480-360Zm0 160h320-640 320Z");
+export const Spam = sym("M480-280q17 0 28.5-11.5T520-320q0-17-11.5-28.5T480-360q-17 0-28.5 11.5T440-320q0 17 11.5 28.5T480-280Zm-40-160h80v-240h-80v240ZM330-120 120-330v-300l210-210h300l210 210v300L630-120H330Zm34-80h232l164-164v-232L596-760H364L200-596v232l164 164Zm116-280Z");
+export const Refresh = sym("M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z");
+export const More = sym("M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z");
+export const Back = sym("m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z");
+export const Reply = sym("M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z");
+export const ReplyAll = sym("M320-280 80-520l240-240 57 56-184 184 184 184-57 56Zm480 80v-160q0-50-35-85t-85-35H433l144 144-57 56-240-240 240-240 57 56-144 144h247q83 0 141.5 58.5T880-360v160h-80Z");
+export const Forward = sym("m640-280-57-56 184-184-184-184 57-56 240 240-240 240ZM80-200v-160q0-83 58.5-141.5T280-560h247L383-704l57-56 240 240-240 240-57-56 144-144H280q-50 0-85 35t-35 85v160H80Z");
+export const Attach = sym("M720-330q0 104-73 177T470-80q-104 0-177-73t-73-177v-370q0-75 52.5-127.5T400-880q75 0 127.5 52.5T580-700v350q0 46-32 78t-78 32q-46 0-78-32t-32-78v-370h80v370q0 13 8.5 21.5T470-320q13 0 21.5-8.5T500-350v-350q-1-42-29.5-71T400-800q-42 0-71 29t-29 71v370q-1 71 49 120.5T470-160q70 0 119-49.5T640-330v-390h80v390Z");
+export const Close = sym("m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z");
+export const Minimize = sym("M240-120v-80h480v80H240Z");
+export const FullScreen = sym("M120-120v-320h80v184l504-504H520v-80h320v320h-80v-184L256-200h184v80H120Z");
+export const ExitFullScreen = sym("m136-80-56-56 264-264H160v-80h320v320h-80v-184L136-80Zm344-400v-320h80v184l264-264 56 56-264 264h184v80H480Z");
+export const Format = sym("M80 0v-160h800V0H80Zm140-280 210-560h100l210 560h-96l-50-144H368l-52 144h-96Zm176-224h168l-82-232h-4l-82 232Z");
+export const Emoji = sym("M620-520q25 0 42.5-17.5T680-580q0-25-17.5-42.5T620-640q-25 0-42.5 17.5T560-580q0 25 17.5 42.5T620-520Zm-280 0q25 0 42.5-17.5T400-580q0-25-17.5-42.5T340-640q-25 0-42.5 17.5T280-580q0 25 17.5 42.5T340-520Zm263.5 221.5Q659-337 684-400H276q25 63 80.5 101.5T480-260q68 0 123.5-38.5ZM324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM480-480Zm227 227q93-93 93-227t-93-227q-93-93-227-93t-227 93q-93 93-93 227t93 227q93 93 227 93t227-93Z");
+export const Link = sym("M440-280H280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h160v80H280q-50 0-85 35t-35 85q0 50 35 85t85 35h160v80ZM320-440v-80h320v80H320Zm200 160v-80h160q50 0 85-35t35-85q0-50-35-85t-85-35H520v-80h160q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H520Z");
+export const Image = sym("M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm40-80h480L570-480 450-320l-90-120-120 160Zm-40 80v-560 560Z");
+export const Lock = sym("M360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM490-80H240q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v52q-18-6-37.5-9t-42.5-3v-40H240v400h212q8 24 16 41.5T490-80Zm88.5-18.5Q520-157 520-240t58.5-141.5Q637-440 720-440t141.5 58.5Q920-323 920-240T861.5-98.5Q803-40 720-40T578.5-98.5ZM786-146l28-28-74-74v-112h-40v128l86 86ZM240-560v400-400Z");
+export const Signature = sym("M563-491q73-54 114-118.5T718-738q0-32-10.5-47T679-800q-47 0-83 79.5T560-541q0 14 .5 26.5T563-491ZM120-120v-80h80v80h-80Zm160 0v-80h80v80h-80Zm160 0v-80h80v80h-80Zm160 0v-80h80v80h-80Zm160 0v-80h80v80h-80ZM136-280l-56-56 64-64-64-64 56-56 64 64 64-64 56 56-64 64 64 64-56 56-64-64-64 64Zm482-40q-30 0-55-11.5T520-369q-25 14-51.5 25T414-322l-28-75q28-10 53.5-21.5T489-443q-5-22-7.5-48t-2.5-56q0-144 57-238.5T679-880q52 0 85 38.5T797-734q0 86-54.5 170T591-413q7 7 14.5 10.5T621-399q26 0 60.5-33t62.5-87l73 34q-7 17-11 41t1 42q10-5 23.5-17t27.5-30l63 49q-26 36-60 58t-63 22q-21 0-37.5-12.5T733-371q-28 25-57 38t-58 13Z");
+export const People = sym("M40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm720 0v-120q0-44-24.5-84.5T666-434q51 6 96 20.5t84 35.5q36 20 55 44.5t19 53.5v120H760ZM247-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47Zm466 0q-47 47-113 47-11 0-28-2.5t-28-5.5q27-32 41.5-71t14.5-81q0-42-14.5-81T544-792q14-5 28-6.5t28-1.5q66 0 113 47t47 113q0 66-47 113ZM120-240h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm296.5-343.5Q440-607 440-640t-23.5-56.5Q393-720 360-720t-56.5 23.5Q280-673 280-640t23.5 56.5Q327-560 360-560t56.5-23.5ZM360-240Zm0-400Z");
+export const Info = sym("M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z");
+export const Print = sym("M640-640v-120H320v120h-80v-200h480v200h-80Zm-480 80h640-640Zm560 100q17 0 28.5-11.5T760-500q0-17-11.5-28.5T720-540q-17 0-28.5 11.5T680-500q0 17 11.5 28.5T720-460Zm-80 260v-160H320v160h320Zm80 80H240v-160H80v-240q0-51 35-85.5t85-34.5h560q51 0 85.5 34.5T880-520v240H720v160Zm80-240v-160q0-17-11.5-28.5T760-560H200q-17 0-28.5 11.5T160-520v160h80v-80h480v80h80Z");
+export const NewWindow = sym("M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z");
+export const Plus = sym("M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z");
+export const Check = sym("M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z");
+export const Drive = sym("M271-200h197L330-440h-93l-53 91q-14 23-13.5 49.5T184-250q13 23 36.5 36.5T271-200Zm209-140 58-100H422l58 100ZM283-520h301l46-80-64-110q-14-23-36.5-36.5T480-760q-27 0-50 13.5T393-710L283-520Zm249 400H271q-49 0-91-24t-66-66q-24-42-24-90t24-90l210-360q24-42 66-66t90-24q48 0 90 24t66 66l187 320q-24-6-48.5-8t-48.5 2l-50-85-90 156q-32 32-49.5 75T519-198q0 20 3.5 40t9.5 38Zm188 80v-120H600v-80h120v-120h80v120h120v80H800v120h-80Zm-44-481Z");
+export const MoveTo = sym("m488-400-65 65 56 56 161-161-161-161-56 56 65 65H320v80h168ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h240l80 80h320q33 0 56.5 23.5T880-640v400q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H447l-80-80H160v480Zm0 0v-480 480Z");
+export const Task = sym("M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q65 0 123 19t107 53l-58 59q-38-24-81-37.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160q32 0 62-6t58-17l60 61q-41 20-86 31t-94 11Zm280-80v-120H640v-80h120v-120h80v120h120v80H840v120h-80ZM424-296 254-466l56-56 114 114 400-401 56 56-456 457Z");
+export const Scheduled = sym("M120-160v-640l572 240h-12q-35 0-66 8t-60 22L200-680v140l240 60-240 60v140l216-92q-8 23-12 45.5t-4 46.5v2L120-160Zm418.5 21.5Q480-197 480-280t58.5-141.5Q597-480 680-480t141.5 58.5Q880-363 880-280t-58.5 141.5Q763-80 680-80t-141.5-58.5ZM746-186l28-28-74-74v-112h-40v128l86 86ZM200-372v-308 400-92Z");
+export const AllMail = sym("M280-280q-33 0-56.5-23.5T200-360v-400q0-33 23.5-56.5T280-840h560q33 0 56.5 23.5T920-760v400q0 33-23.5 56.5T840-280H280Zm280-188L280-663v303h560v-303L560-468Zm0-98 280-194H280l280 194ZM120-120q-33 0-56.5-23.5T40-200v-500h80v500h660v80H120Zm720-546v-94H280v94-94h560v94Z");
+export const SplitPane = sym("M120-360v-80h320v80H120Zm0 160v-80h320v80H120Zm0-320v-80h320v80H120Zm0-160v-80h320v80H120Zm480 480q-33 0-56.5-23.5T520-280v-400q0-33 23.5-56.5T600-760h160q33 0 56.5 23.5T840-680v400q0 33-23.5 56.5T760-200H600Zm0-80h160v-400H600v400Zm80-200Z");
 
-export const Menu = outline(<path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17" />);
-export const Search = outline(<><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5.5 5.5" /></>);
-export const Tune = outline(<><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1" /><circle cx="15" cy="6.5" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="17.5" r="2" /></>);
-export const Help = outline(<><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.5a2.5 2.5 0 014.8.9c0 1.7-2.4 2-2.4 3.6M12 16.8v.1" /></>);
-export const Gear = outline(GEAR);
-export const Apps = solid(<>{[5, 12, 19].flatMap((y) => [5, 12, 19].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r="2" />))}</>);
-export const Pencil = outline(<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />);
-export const Inbox = outline(<path d="M3.5 13h5l1.5 2.5h4l1.5-2.5h5M3.5 13l2.3-7.5h12.4l2.3 7.5v6a1 1 0 01-1 1h-15a1 1 0 01-1-1z" />);
-export const Star = outline(<path d={STAR} />);
-export const StarFilled = solid(<path d={STAR} />);
-export const Snooze = outline(<><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l2.5 2M4.5 4l-2 2M19.5 4l2 2" /></>);
-export const Send = outline(<path d="M3.5 20.5l17-8.5-17-8.5 2.6 8.5zM6.1 12H13" />);
-export const Draft = outline(<path d="M6 3h8.5L19 7.5V21H6zM14 3v5h5" />);
-export const Important = outline(<path d={IMPORTANT} />);
-export const ImportantFilled = solid(<path d={IMPORTANT} />);
-export const ChevronDown = outline(<path d="M6.5 9.5l5.5 5.5 5.5-5.5" />);
-export const ChevronUp = outline(<path d="M6.5 14.5L12 9l5.5 5.5" />);
-export const ChevronLeft = outline(<path d="M14.5 6L8.5 12l6 6" />);
-export const ChevronRight = outline(<path d="M9.5 6l6 6-6 6" />);
-export const Label = outline(LABEL);
-export const Archive = outline(<><rect x="3" y="4" width="18" height="4.5" rx="1" /><path d="M4.5 8.5V19a1 1 0 001 1h13a1 1 0 001-1V8.5M10 12.5h4" /></>);
-export const Trash = outline(<path d="M4.5 7h15M10 4h4M6.5 7l1 13h9l1-13M10 11v6M14 11v6" />);
-export const Unread = outline(MAIL);
-export const Read = outline(<path d="M3 10l9-6 9 6v9a1 1 0 01-1 1H4a1 1 0 01-1-1zM3.5 10.5L12 16l8.5-5.5" />);
-export const Spam = outline(<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM12 7.5V13M12 16.5v.1" />);
-export const Refresh = outline(<path d="M19.5 12a7.5 7.5 0 11-2.2-5.3M19.5 4v5h-5" />);
-export const More = solid(<><circle cx="12" cy="5.5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="18.5" r="1.7" /></>);
-export const Back = outline(<path d="M20 12H4.5M10.5 6l-6 6 6 6" />);
-export const Reply = outline(<path d="M10 7.5l-6 5 6 5M4 12.5h9a7 7 0 017 7" />);
-export const ReplyAll = outline(<path d="M8 7.5l-5 5 5 5M13 7.5l-5 5 5 5M8 12.5h6a6.5 6.5 0 016.5 6.5" />);
-export const Forward = outline(<path d="M14 7.5l6 5-6 5M20 12.5h-9a7 7 0 00-7 7" />);
-export const Attach = outline(<path d="M16.5 6.5v10a4.5 4.5 0 01-9 0V5.5a3 3 0 016 0v10a1.5 1.5 0 01-3 0V7" />);
-export const Close = outline(<path d="M6 6l12 12M18 6L6 18" />);
-export const Minimize = outline(<path d="M6 17h12" />);
-export const FullScreen = outline(<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />);
-export const ExitFullScreen = outline(<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />);
-export const Format = outline(<path d="M6.5 16L12 4l5.5 12M8.5 11.5h7M4 20h16" />);
-export const Emoji = outline(<><circle cx="12" cy="12" r="8.5" /><path d="M8.5 14a4 4 0 007 0" /><circle cx="9" cy="9.8" r=".6" fill="currentColor" /><circle cx="15" cy="9.8" r=".6" fill="currentColor" /></>);
-export const Link = outline(<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" />);
-export const Image = outline(<><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M3.5 16l5-5 4 4 2.5-2.5 5 5" /><circle cx="15.5" cy="9" r="1.5" /></>);
-export const Lock = outline(<><rect x="5" y="11" width="14" height="9.5" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></>);
-export const Signature = outline(<path d="M4 17c3-6 5-11 7-11s-1 9 1 9 2-4 4-4 1 3 3 3M4 20.5h16" />);
-export const People = outline(<><circle cx="9" cy="8.5" r="3.2" /><path d="M3 19.5c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2M15.5 5.5a3 3 0 010 6M17.5 14.5c2 .6 3.5 2.2 3.5 5" /></>);
-export const Info = outline(<><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.8v.1" /></>);
-export const Print = outline(<path d="M7 8V3.5h10V8M7 17H4.5V9.5a1.5 1.5 0 011.5-1.5h12a1.5 1.5 0 011.5 1.5V17H17M7 14h10v6.5H7z" />);
-export const NewWindow = outline(<path d="M13.5 4.5h6v6M19.5 4.5L11 13M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />);
-export const Plus = outline(<path d="M12 5v14M5 12h14" />);
-export const Check = outline(<path d="M5 12.5l4.5 4.5L19 7.5" />);
-export const Drive = outline(<path d="M8.5 4h7l6 10.5-3.5 6H6l-3.5-6z" />);
-export const MoveTo = outline(<path d="M4 6.5h6l2 2h8v10a1 1 0 01-1 1H5a1 1 0 01-1-1zM11 14h6M14.5 11.5L17 14l-2.5 2.5" />);
-export const Task = outline(<><circle cx="12" cy="12" r="8.5" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></>);
-export const Scheduled = outline(<><path d="M11 18.3L3.5 20.5V3.5l17 8.5-3.2 1.6" /><path d="M3.5 12H10" /><circle cx="17" cy="17.5" r="3.8" /><path d="M17 15.8v1.9l1.2.9" /></>);
-export const AllMail = outline(<><rect x="3" y="7.5" width="14.5" height="12" rx="1.5" /><path d="M3.5 8.5l6.75 5 6.75-5M6.5 4.5h13a1 1 0 011 1V16" /></>);
-export const SplitPane = outline(<><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" /><path d="M12 4.5v15" /></>);
+export const ExpandAll = sym("M480-120 300-300l58-58 122 122 122-122 58 58-180 180ZM358-598l-58-58 180-180 180 180-58 58-122-122-122 122Z");
 
-/** A label's tag, filled with its color. */
+/** "Help me write": Material's pen with a small spark, as the compose bar draws it. */
+export function HelpMeWrite(props: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor" {...props}>
+      <path transform="translate(0 96) scale(.8)" d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z" />
+      <path d="M760-920q8 64 51 107t107 51q-64 8-107 51t-51 107q-8-64-51-107t-107-51q64-8 107-51t51-107Z" />
+    </svg>
+  );
+}
+
+/** A label's tag (Material Symbols "label", filled), in its color. */
 export function LabelIcon({ color }: { color: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path fill={color} fillRule="evenodd" d="M3.5 5.5v6l9 9 7.5-7.5-9-9h-6.5a1 1 0 00-1 1zM7.5 7.2a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" />
+    <svg aria-hidden="true" viewBox="0 -960 960 960">
+      <path fill={color} d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h440q19 0 36 8.5t28 23.5l216 288-216 288q-11 15-28 23.5t-36 8.5H160Z" />
+    </svg>
+  );
+}
+
+/** Gemini's four-point spark, in its blue gradient, as the top bar shows it. */
+export function Gemini(props: IconProps) {
+  const id = useId();
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" {...props}>
+      <defs>
+        <linearGradient id={id} x1="4" y1="20" x2="20" y2="4" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#217bfe" />
+          <stop offset=".5" stopColor="#078efb" />
+          <stop offset="1" stopColor="#ac87eb" />
+        </linearGradient>
+      </defs>
+      <path fill={`url(#${id})`} d="M12 2c.4 5.4 4.6 9.6 10 10-5.4.4-9.6 4.6-10 10-.4-5.4-4.6-9.6-10-10 5.4-.4 9.6-4.6 10-10z" />
+    </svg>
+  );
+}
+
+/** Google Contacts: a person on a blue disc. */
+export function ContactsLogo(props: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" {...props}>
+      <circle cx="12" cy="12" r="10" fill="#1a73e8" />
+      <circle cx="12" cy="9.2" r="3.2" fill="#fff" />
+      <path fill="#fff" d="M6.4 17.2c.9-2.2 3-3.5 5.6-3.5s4.7 1.3 5.6 3.5c-1.4 1.5-3.4 2.4-5.6 2.4s-4.2-.9-5.6-2.4z" />
     </svg>
   );
 }

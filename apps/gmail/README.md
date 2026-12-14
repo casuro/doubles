@@ -1,9 +1,13 @@
 # Gmail (React)
 
-`apps/gmail.html` as React components: the same look, pixel for pixel, with
-the sample data swapped for props. Like a shadcn component, you copy the
-folder into your project and it is yours: use it as it is, or change any
-file for what your screen needs.
+Gmail as React components, with the sample data as props. Like a shadcn
+component, you copy the folder into your project and it is yours: use it as
+it is, or change any file for what your screen needs.
+
+It is matched to Gmail on the web as it looks in December 2026 (measured
+sizes, Google Sans, Material Symbols icons, the Gemini button, Gmail's Dark
+theme), and `apps/gmail.html` matches it: the same sizes and colors, element
+for element.
 
 ```bash
 cp -r apps/gmail src/apps/gmail
@@ -11,7 +15,9 @@ cp -r apps/gmail src/apps/gmail
 
 It needs only React 19. The styles are plain CSS scoped to `.kit-gmail`, so
 they neither leak into the rest of the page nor pick up its styles (Tailwind
-included), and Roboto is embedded, so nothing loads from the network.
+included), and its fonts are embedded (Google Sans, which Gmail is set in,
+with Roboto behind it; both SIL Open Font License), so nothing loads from
+the network. The icons are Google's Material Symbols (Apache License 2.0).
 
 ## Use
 
@@ -345,7 +351,8 @@ The files are small and do one thing each:
 | `Side.tsx` | The Calendar, Keep and Tasks strip and panels. |
 | `use-gmail.ts` | The state and what changes it. |
 | `format.tsx` | Message text, snippets, dates, file icons. |
-| `gmail.css` | The look, from the mockup. |
+| `gmail.css` | The look: Gmail's measured sizes and colors, light and dark. |
+| `icons.tsx` | Material Symbols paths, the Gemini spark and the Google app logos. |
 
 For content the kit has no part for (a form, a receipt, a chart), give a
 message `custom: { type, data }` and draw it under the body with

@@ -74,6 +74,7 @@ export function Thread({ mail: m, list, inPane = false }: { mail: GmailMail; lis
               );
             })}
             <span className="grow" />
+            <IconButton className="icon-btn hide-m" tip="Expand all" onClick={() => gmail.toast("Expanded all messages")}><I.ExpandAll /></IconButton>
             <IconButton className="icon-btn hide-m" tip="Print all" onClick={() => gmail.toast("Print all")}><I.Print /></IconButton>
             <IconButton className="icon-btn hide-m" tip="In new window" onClick={() => gmail.toast("Opened in new window")}><I.NewWindow /></IconButton>
           </div>
@@ -87,6 +88,7 @@ export function Thread({ mail: m, list, inPane = false }: { mail: GmailMail; lis
               <button className="pill-btn" onClick={() => ui.startReply(m.id)}><I.Reply />Reply</button>
               {people.size > 2 ? <button className="pill-btn" onClick={() => ui.startReply(m.id)}><I.ReplyAll />Reply all</button> : null}
               <button className="pill-btn" onClick={() => ui.forward(m.id)}><I.Forward />Forward</button>
+              <button className="pill-btn react" aria-label="Add emoji reaction" title="Add emoji reaction" onClick={() => gmail.toast("Emoji reactions")}><I.Emoji /></button>
             </div>
           )}
         </div>
@@ -235,7 +237,7 @@ function ReplyBox({ mail: m }: { mail: GmailMail }) {
       <div className="send-bar">
         <span className="send">
           <button onClick={ui.sendReply}>Send</button>
-          <span className="more"><I.ChevronDown /></span>
+          <span className="more"><I.Caret /></span>
         </span>
         <IconButton className="icon-btn sm" tip="Formatting options"><I.Format /></IconButton>
         <IconButton className="icon-btn sm" tip="Attach files"><I.Attach /></IconButton>

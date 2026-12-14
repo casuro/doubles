@@ -61,7 +61,7 @@ export function ChatGPT({ chatgpt, className, style }: ChatGPTProps) {
     const g = chatgpt.seed.greeting;
     if (typeof g === "string") return [g];
     if (g?.length) return g;
-    return ["What can I help with?", "Ready when you are.", "What's on your mind today?", `Where should we begin, ${chatgpt.seed.me.name.split(" ")[0]}?`];
+    return ["What's on your mind today?", "What can I help with?", "Ready when you are.", `Where should we begin, ${chatgpt.seed.me.name.split(" ")[0]}?`];
   })();
   const [greetN, setGreetN] = useState(0);
   const hero = !chat;

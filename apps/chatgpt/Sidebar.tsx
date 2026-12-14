@@ -3,9 +3,10 @@ import { Ck, GptAvatar, Me, openClass, useUI } from "./context";
 import * as I from "./icons";
 import type { ChatGPTChat } from "./types";
 
-// The sidebar: new chat, search, the GPTs and projects sections, the chat
-// history grouped by date with each chat's menu, and the account button.
-// Collapsed, it is a narrow rail; in a phone-sized box, a drawer.
+// The sidebar as on chatgpt.com in December 2026: the "ChatGPT" switch with
+// search and close, New chat / Images / Apps / Codex / GPTs, pinned GPTs,
+// Recents (with "Show more") and Projects, then the account button and
+// Settings. Collapsed, it is a narrow rail; in a phone-sized box, a drawer.
 
 const DAY = 86_400_000;
 
@@ -19,20 +20,18 @@ export function groupLabel(t: number) {
   return new Date(t).toLocaleString("en-US", { month: "long", year: "numeric" });
 }
 
+/** How many recent chats show before "Show more" (the real sidebar adds five per click). */
+const RECENTS = 10;
+const MORE = 5;
+
 export function Sidebar() {
   const ui = useUI();
   const { chatgpt, narrow, drawer } = ui;
   const { state, seed } = chatgpt;
+  const [shown, setShown] = useState(RECENTS);
   const act = (kind: string) => chatgpt.ui.emit({ type: "action", kind });
   const pinned = (seed.gpts ?? []).filter((g) => state.pinned.includes(g.id));
-  const listed = state.chats.filter((c) => !c.archived && !c.temporary && !c.project).sort((a, b) => b.at - a.at);
-  const groups: { label: string; items: ChatGPTChat[] }[] = [];
-  for (const c of listed) {
-    const label = groupLabel(c.at);
-    const g = groups.find((x) => x.label === label);
-    if (g) g.items.push(c);
-    else groups.push({ label, items: [c] });
-  }
+  const recents = state.chats.filter((c) => !c.archived && !c.temporary && !c.project).sort((a, b) => b.at - a.at);
   const section = (key: string, label: string, body: ReactNode) => {
     const closed = state.closed.includes(key);
     return (
@@ -48,26 +47,44 @@ export function Sidebar() {
     if (!narrow) ui.prompt.current?.focus();
   };
   const collapsed = !state.sidebar && !narrow;
+  const fresh = !state.chat && !state.gpt;
 
   return (
     <aside className={`sidebar${collapsed ? " collapsed" : ""}${drawer && narrow ? " drawer-open" : ""}`} aria-label="Chat history">
       <div className="sb-full">
         <div className="sb-head">
-          <button className="logo-btn" aria-label="ChatGPT home" data-tip="New chat" onClick={newChat}><I.Logo /></button>
-          <div style={{ display: "flex", gap: 2 }}>
-            <button className="icon-btn" aria-label="Close sidebar" data-tip="Close sidebar" data-kbd="Ctrl Shift S" onClick={ui.toggleSidebar}><I.Sidebar /></button>
-          </div>
+          <button
+            className={`mode-btn${openClass(ui, "mode")}`}
+            aria-haspopup="menu"
+            onClick={(e) =>
+              ui.openMenu({
+                key: "mode",
+                anchor: e.currentTarget,
+                content: (
+                  <>
+                    <button className="mi" onClick={() => ui.closeMenu()}><I.Logo /><span className="grow">ChatGPT</span><I.Check className="ck" /></button>
+                    <button className="mi" onClick={() => { ui.closeMenu(); act("codex"); }}><I.Codex /><span className="grow">Codex</span></button>
+                  </>
+                ),
+              })
+            }
+          >
+            ChatGPT<I.ChevDown />
+          </button>
+          <button className="icon-btn search" aria-label="Search chats" data-tip="Search chats" data-kbd="Ctrl K" onClick={ui.dialogs.search}><I.Search /></button>
+          <button className="icon-btn close" aria-label="Close sidebar" data-tip="Close sidebar" data-kbd="Ctrl Shift S" onClick={ui.toggleSidebar}><I.Sidebar /></button>
         </div>
         <div className="sb-scroll">
           <div className="sb-group">
-            <button className="sb-item" onClick={newChat}><I.NewChat /><span className="lbl">New chat</span><span className="kbd">Ctrl Shift O</span></button>
-            <button className="sb-item" onClick={ui.dialogs.search}><I.Search /><span className="lbl">Search chats</span><span className="kbd">Ctrl K</span></button>
-            <button className="sb-item" onClick={() => act("library")}><I.Library /><span className="lbl">Library</span></button>
+            <button className={`sb-item${fresh ? " active" : ""}`} onClick={newChat}><I.NewChat /><span className="lbl">New chat</span><span className="kbd">Ctrl Shift O</span></button>
+            <button className="sb-item" onClick={() => act("library")}><I.Images /><span className="lbl">Images</span></button>
+            <button className="sb-item" onClick={() => act("apps")}><I.Apps /><span className="lbl">Apps</span></button>
+            <button className="sb-item" onClick={() => act("codex")}><I.Codex /><span className="lbl">Codex</span></button>
+            {seed.gpts?.length ? <button className="sb-item" onClick={() => act("explore")}><I.Explore /><span className="lbl">GPTs</span></button> : null}
           </div>
-          {seed.gpts?.length
-            ? section("gpts", "GPTs", (
+          {pinned.length
+            ? section("gpts", "Pinned", (
                 <>
-                  <button className="sb-item" onClick={() => act("explore")}><I.Explore /><span className="lbl">Explore GPTs</span></button>
                   {pinned.map((g) => (
                     <button key={g.id} className={`sb-item${state.gpt === g.id && !state.chat ? " active" : ""}`} onClick={() => { ui.setDrawer(false); chatgpt.ui.newChat(g.id); }}>
                       <GptAvatar gpt={g} />
@@ -77,6 +94,14 @@ export function Sidebar() {
                 </>
               ))
             : null}
+          {section("recents", "Recents", recents.length ? (
+            <>
+              {recents.slice(0, shown).map((c) => <ChatRow key={c.id} chat={c} />)}
+              {recents.length > shown ? (
+                <button className="sb-item more" onClick={() => setShown((n) => n + MORE)}><span className="lbl">Show more</span></button>
+              ) : null}
+            </>
+          ) : <div className="sb-empty">No chats yet</div>)}
           {state.projects.length || seed.projects
             ? section("projects", "Projects", (
                 <>
@@ -111,19 +136,10 @@ export function Sidebar() {
                 </>
               ))
             : null}
-          {groups.length ? (
-            groups.map((g) => (
-              <div className="sb-section" key={g.label}>
-                <div className="sb-label">{g.label}</div>
-                {g.items.map((c) => <ChatRow key={c.id} chat={c} />)}
-              </div>
-            ))
-          ) : (
-            <div className="sb-section"><div className="sb-label">Chats</div><div className="sb-empty">No chats yet</div></div>
-          )}
         </div>
         <div className="sb-foot">
           <AccountButton />
+          <button className="icon-btn" aria-label="Settings" data-tip="Settings" data-tip-side="top" onClick={() => chatgpt.ui.emit({ type: "action", kind: "account", label: "Settings" })}><I.Settings /></button>
         </div>
       </div>
       <div className="sb-rail">
@@ -133,7 +149,7 @@ export function Sidebar() {
         </button>
         <button className="icon-btn" aria-label="New chat" data-tip="New chat" data-tip-side="right" style={{ marginTop: 6 }} onClick={newChat}><I.NewChat /></button>
         <button className="icon-btn" aria-label="Search chats" data-tip="Search chats" data-tip-side="right" onClick={ui.dialogs.search}><I.Search /></button>
-        <button className="icon-btn" aria-label="Library" data-tip="Library" data-tip-side="right" onClick={() => act("library")}><I.Library /></button>
+        <button className="icon-btn" aria-label="Images" data-tip="Images" data-tip-side="right" onClick={() => act("library")}><I.Images /></button>
         <div className="grow" onClick={ui.toggleSidebar} />
         <AccountButton rail />
       </div>
@@ -254,7 +270,7 @@ function AccountButton({ rail }: { rail?: boolean }) {
   const { me, workspace, plan } = chatgpt.seed;
   const key = rail ? "account:rail" : "account";
   const open = (anchor: HTMLElement) =>
-    ui.openMenu({ key, anchor, content: <AccountMenu width={rail ? 240 : Math.max(240, anchor.offsetWidth)} />, cls: "acct-menu", side: rail ? "right" : "top" });
+    ui.openMenu({ key, anchor, content: <AccountMenu width={rail ? 260 : Math.max(260, anchor.offsetWidth)} />, cls: "acct-menu", side: rail ? "right" : "top" });
   if (rail)
     return (
       <button className={`acct-rail${openClass(ui, key)}`} aria-label="Open profile menu" onClick={(e) => open(e.currentTarget)}>
@@ -266,9 +282,8 @@ function AccountButton({ rail }: { rail?: boolean }) {
       <Me className="avatar" />
       <span className="who">
         <div className="nm">{me.name}</div>
-        {workspace ? <div className="plan">{workspace}</div> : null}
+        {plan || workspace ? <div className="plan">{plan ?? workspace}</div> : null}
       </span>
-      {plan ? <span className="badge">{plan}</span> : null}
     </button>
   );
 }

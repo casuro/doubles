@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { Ck, FileChip, useUI } from "./context";
+import { Ck, FileChip, openClass, useUI } from "./context";
+import { ModelMenu } from "./TopBar";
 import * as I from "./icons";
 import type { ChatGPTTool } from "./types";
 
@@ -25,6 +26,7 @@ export function Composer({ docked }: { docked?: boolean }) {
   const gpt = chatgpt.state.gpt && !chatgpt.chat ? chatgpt.seed.gpts?.find((g) => g.id === chatgpt.state.gpt) : null;
   const t = tool ? TOOLS[tool] : null;
   const has = !!text.trim() || files.length > 0;
+  const model = chatgpt.models.find((m) => m.id === chatgpt.state.model);
 
   // A fresh composer (a new chat, the first prompt sent) takes the cursor; not on first load.
   useEffect(() => {
@@ -112,7 +114,7 @@ export function Composer({ docked }: { docked?: boolean }) {
           rows={1}
           value={text}
           hidden={dictating}
-          placeholder={t ? t.placeholder : gpt ? `Message ${gpt.name}` : "Ask anything"}
+          placeholder={t ? t.placeholder : gpt ? `Message ${gpt.name}` : "Ask ChatGPT"}
           aria-label="Message ChatGPT"
           onChange={(e) => chatgpt.draft(e.target.value)}
           onKeyDown={(e) => {
@@ -130,6 +132,17 @@ export function Composer({ docked }: { docked?: boolean }) {
         ) : null}
       </div>
       <div className="c-trail">
+        {gpt ? null : (
+          <button
+            type="button"
+            className={`c-model${openClass(ui, "model")}`}
+            aria-haspopup="menu"
+            aria-label="Choose model"
+            onClick={(e) => ui.openMenu({ key: "model", anchor: e.currentTarget, cls: "model-menu", align: "end", side: docked ? "top" : "bottom", content: <ModelMenu /> })}
+          >
+            {model?.name ?? chatgpt.state.model}
+          </button>
+        )}
         {generating ? null : (
           <button
             type="button"
@@ -152,7 +165,7 @@ export function Composer({ docked }: { docked?: boolean }) {
         ) : has ? (
           <button type="submit" className="c-send" aria-label="Send prompt" data-tip="Send"><I.Send /></button>
         ) : (
-          <button type="button" className="c-send" aria-label="Start voice mode" data-tip="Use voice mode" onClick={() => ui.setVoice(true)}><I.Voice /></button>
+          <button type="button" className="c-send vm" aria-label="Start voice mode" data-tip="Use voice mode" onClick={() => ui.setVoice(true)}><I.Voice /></button>
         )}
       </div>
     </form>

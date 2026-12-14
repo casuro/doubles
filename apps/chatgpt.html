@@ -6,26 +6,35 @@
 <title>ChatGPT UI Mockup</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22256%22 height=%22260%22 preserveAspectRatio=%22xMidYMid%22 viewBox=%220 0 256 260%22%3E%3Cpath fill=%22%230d0d0d%22 d=%22M239.184 106.203a64.716 64.716 0 0 0-5.576-53.103C219.452 28.459 191 15.784 163.213 21.74A65.586 65.586 0 0 0 52.096 45.22a64.716 64.716 0 0 0-43.23 31.36c-14.31 24.602-11.061 55.634 8.033 76.74a64.665 64.665 0 0 0 5.525 53.102c14.174 24.65 42.644 37.324 70.446 31.36a64.72 64.72 0 0 0 48.754 21.744c28.481.025 53.714-18.361 62.414-45.481a64.767 64.767 0 0 0 43.229-31.36c14.137-24.558 10.875-55.423-8.083-76.483Zm-97.56 136.338a48.397 48.397 0 0 1-31.105-11.255l1.535-.87 51.67-29.825a8.595 8.595 0 0 0 4.247-7.367v-72.85l21.845 12.636c.218.111.37.32.409.563v60.367c-.056 26.818-21.783 48.545-48.601 48.601Zm-104.466-44.61a48.345 48.345 0 0 1-5.781-32.589l1.534.921 51.722 29.826a8.339 8.339 0 0 0 8.441 0l63.181-36.425v25.221a.87.87 0 0 1-.358.665l-52.335 30.184c-23.257 13.398-52.97 5.431-66.404-17.803ZM23.549 85.38a48.499 48.499 0 0 1 25.58-21.333v61.39a8.288 8.288 0 0 0 4.195 7.316l62.874 36.272-21.845 12.636a.819.819 0 0 1-.767 0L41.353 151.53c-23.211-13.454-31.171-43.144-17.804-66.405v.256Zm179.466 41.695-63.08-36.63L161.73 77.86a.819.819 0 0 1 .768 0l52.233 30.184a48.6 48.6 0 0 1-7.316 87.635v-61.391a8.544 8.544 0 0 0-4.4-7.213Zm21.742-32.69-1.535-.922-51.619-30.081a8.39 8.39 0 0 0-8.492 0L99.98 99.808V74.587a.716.716 0 0 1 .307-.665l52.233-30.133a48.652 48.652 0 0 1 72.236 50.391v.205ZM88.061 139.097l-21.845-12.585a.87.87 0 0 1-.41-.614V65.685a48.652 48.652 0 0 1 79.757-37.346l-1.535.87-51.67 29.825a8.595 8.595 0 0 0-4.246 7.367l-.051 72.697Zm11.868-25.58 28.138-16.217 28.188 16.218v32.434l-28.086 16.218-28.188-16.218-.052-32.434Z%22/%3E%3C/svg%3E">
 <style>
+  /* Tokens measured on chatgpt.com, 2026-12-13 (dark); light from OpenAI's
+     2026-07 press capture and the product's long-standing light tokens. */
   :root {
     color-scheme: light;
     --bg: #ffffff;
     --sidebar: #f9f9f9;
-    --text: #0d0d0d;
+    --sidebar-edge: rgba(26,28,31,.08);
+    --text: #1a1c1f;
     --text-2: #5d5d5d;
     --text-3: #8f8f8f;
-    --border: #e5e5e5;
-    --border-strong: #d9d9d9;
-    --bubble: #f4f4f4;
-    --hover: rgba(0,0,0,.05);
-    --sb-hover: #efefef;
-    --sb-active: #e8e8e8;
+    --row-text: rgba(26,28,31,.8);
+    --border: rgba(26,28,31,.08);
+    --border-strong: rgba(13,13,13,.15);
+    --bubble: #f3f3f4;
+    --hover: rgba(13,13,13,.05);
+    --sb-hover: rgba(13,13,13,.05);
+    --sb-active: rgba(13,13,13,.07);
     --menu: #ffffff;
-    --menu-hover: #f3f3f3;
+    --menu-hover: rgba(13,13,13,.05);
     --composer: #ffffff;
     --composer-shadow: 0 4px 4px rgba(0,0,0,.04), 0 0 1px rgba(0,0,0,.62);
     --menu-shadow: 0 8px 32px rgba(0,0,0,.12), 0 0 1px rgba(0,0,0,.4);
+    --seg: #f3f3f3;
+    --seg-on: #ffffff;
+    --seg-on-shadow: 0 0 1px rgba(0,0,0,.4), 0 1px 2px rgba(0,0,0,.06);
     --primary: #0d0d0d;
     --on-primary: #ffffff;
+    --voice: #0d0d0d;
+    --on-voice: #ffffff;
     --danger: #e02e2a;
     --danger-bg: rgba(224,46,42,.08);
     --link: #2964aa;
@@ -42,24 +51,26 @@
     --accent: #10a37f;
     --blue: #0285ff;
   }
-  /* Light is the default; dark only applies when chosen in Settings */
+  /* Light is the default; dark applies when the seed or setTheme() asks for it.
+     The current dark mode is pure black, the sidebar too, with no edge between them. */
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #212121; --sidebar: #171717; --text: #ececec; --text-2: #b4b4b4; --text-3: #8f8f8f;
-    --border: rgba(255,255,255,.1); --border-strong: rgba(255,255,255,.18); --bubble: #303030; --hover: rgba(255,255,255,.07);
-    --sb-hover: #262626; --sb-active: #2a2a2a; --menu: #353535; --menu-hover: #424242; --composer: #303030;
-    --composer-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 4px 12px rgba(0,0,0,.2);
-    --menu-shadow: 0 8px 32px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08);
-    --primary: #ffffff; --on-primary: #0d0d0d; --danger: #f5716c; --danger-bg: rgba(245,113,108,.12); --link: #7ab7ff;
-    --code-bg: #181818; --code-head: #2a2a2a; --inline-code: #424242; --scrim: rgba(0,0,0,.5); --modal-scrim: rgba(0,0,0,.6);
-    --shimmer-a: #7a7a7a; --shimmer-b: #ececec; --toast: #ffffff; --toast-text: #0d0d0d;
+    --bg: #000000; --sidebar: #000000; --sidebar-edge: transparent; --text: #ededed; --text-2: #cdcdcd; --text-3: #afafaf; --row-text: rgba(237,237,237,.8);
+    --border: rgba(255,255,255,.15); --border-strong: rgba(255,255,255,.2); --bubble: #212121; --hover: rgba(255,255,255,.1);
+    --sb-hover: rgba(255,255,255,.07); --sb-active: rgba(255,255,255,.1); --menu: #1b1b1b; --menu-hover: rgba(255,255,255,.1); --composer: #1b1b1b;
+    --composer-shadow: none;
+    --menu-shadow: 0 8px 32px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.1);
+    --seg: #131313; --seg-on: #1b1b1b; --seg-on-shadow: none;
+    --primary: #ededed; --on-primary: #0d0d0d; --voice: #2c67c5; --on-voice: #ffffff; --danger: #f5716c; --danger-bg: rgba(245,113,108,.12); --link: #5ea8ff;
+    --code-bg: #121212; --code-head: #1b1b1b; --inline-code: #303030; --scrim: rgba(0,0,0,.6); --modal-scrim: rgba(0,0,0,.7);
+    --shimmer-a: #7a7a7a; --shimmer-b: #ededed; --toast: #ededed; --toast-text: #0d0d0d;
     --tok-kw: #c678dd; --tok-str: #98c379; --tok-num: #d19a66; --tok-com: #7f848e; --tok-fn: #61afef; --tok-type: #e5c07b; --tok-op: #56b6c2;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    font-family: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-family: -apple-system-body, ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
     font-size: 14px; line-height: 20px; color: var(--text); background: var(--bg);
     -webkit-font-smoothing: antialiased; overflow: hidden;
   }
@@ -87,10 +98,10 @@
   /* ---------- Frame ---------- */
   .app { display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
 
-  /* ---------- Sidebar ---------- */
+  /* ---------- Sidebar (measured at 1710x1073: 340 wide, header 52, rows pitch 36/37) ---------- */
   .sidebar {
-    width: 260px; flex: none; background: var(--sidebar); display: flex; flex-direction: column; height: 100%;
-    border-right: 1px solid var(--border); transition: width .2s ease; overflow: hidden; z-index: 40; position: relative;
+    width: 340px; flex: none; background: var(--sidebar); display: flex; flex-direction: column; height: 100%;
+    box-shadow: inset -1px 0 0 var(--sidebar-edge); transition: width .2s ease; overflow: hidden; z-index: 40; position: relative;
   }
   .sb-full, .sb-rail { display: flex; flex-direction: column; height: 100%; min-width: 0; }
   .sb-rail { display: none; width: 52px; align-items: center; padding: 8px 0; gap: 2px; }
@@ -105,19 +116,24 @@
   .sb-rail .logo-toggle:hover .open-ico { display: grid; place-items: center; }
   .sb-rail .icon-btn { color: var(--text); }
   .sb-rail .icon-btn:hover { background: var(--sb-active); }
+  .sb-rail .logo-toggle .logo-ico svg { width: 24px; height: 24px; }
 
-  .sb-head { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 8px; flex: none; }
-  .logo-btn { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; color: var(--text); }
-  .logo-btn:hover { background: var(--sb-active); }
-  .logo-btn svg, .logo-toggle .logo-ico svg { width: 24px; height: 24px; }
-  .sb-head .icon-btn { color: var(--text-2); cursor: w-resize; }
-  .sb-head .icon-btn:hover { background: var(--sb-active); color: var(--text); }
-  .sb-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 6px 12px; scrollbar-width: thin; scrollbar-color: transparent transparent; }
-  .sb-scroll:hover { scrollbar-color: rgba(128,128,128,.4) transparent; }
+  .sb-head { position: relative; height: 52px; flex: none; }
+  .mode-btn {
+    position: absolute; left: 10px; top: 10px; height: 32px; padding: 0 6px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;
+    font-size: 16px; line-height: 24px; font-weight: 500; color: var(--text); white-space: nowrap; min-width: 112px;
+  }
+  .mode-btn:hover, .mode-btn.menu-open { background: var(--sb-hover); }
+  .mode-btn svg { width: 16px; height: 16px; color: var(--text-3); }
+  .sb-head .icon-btn { position: absolute; top: 8px; border-radius: 50%; color: var(--text); }
+  .sb-head .icon-btn.search { right: 52px; }
+  .sb-head .icon-btn.close { right: 16px; cursor: w-resize; }
+  .sb-head .icon-btn:hover { background: var(--sb-hover); }
+  .sb-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 0 12px 6px; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,.45) transparent; }
 
   .sb-item {
-    display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 10px; border-radius: 10px; color: var(--text);
-    font-size: 14px; position: relative; white-space: nowrap; min-width: 0; text-decoration: none;
+    display: flex; align-items: center; gap: 8px; width: 317px; max-width: 100%; height: 36px; padding: 6px 8px 6px 10px; border-radius: 8px; color: var(--text);
+    font-size: 14px; line-height: 20px; position: relative; white-space: nowrap; min-width: 0; text-decoration: none; margin-bottom: 0;
   }
   .sb-item:hover, .sb-item.menu-open { background: var(--sb-hover); }
   .sb-item.active { background: var(--sb-active); }
@@ -125,41 +141,46 @@
   .sb-item .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .sb-item .kbd { font-size: 12px; color: var(--text-3); opacity: 0; transition: opacity .1s; letter-spacing: .5px; }
   .sb-item:hover .kbd { opacity: 1; }
-  .sb-group { margin-top: 2px; }
-  .sb-section { margin-top: 20px; }
+  .sb-group { margin-top: 0; }
+  .sb-section { margin-top: 24px; }
   .sb-label {
-    display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; font-size: 14px; color: var(--text-3); width: 100%; border-radius: 10px;
+    display: flex; align-items: center; gap: 4px; width: 305px; max-width: calc(100% - 6px); height: 36px; margin-left: 6px; padding: 2px 4px; border-radius: 6px;
+    font-size: 14px; line-height: 18px; font-weight: 500; color: var(--text-3);
   }
-  button.sb-label:hover { color: var(--text-2); }
-  button.sb-label svg { width: 14px; height: 14px; opacity: 0; transition: opacity .1s, transform .15s; }
+  button.sb-label:hover { background: var(--sb-hover); }
+  button.sb-label svg { width: 12px; height: 12px; opacity: 0; transition: opacity .1s, transform .15s; }
   button.sb-label:hover svg { opacity: 1; }
   button.sb-label.closed svg { transform: rotate(-90deg); }
   .gpt-ava { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; overflow: hidden; }
   .gpt-ava svg { width: 60%; height: 60%; }
-  .sb-item .gpt-ava { width: 22px; height: 22px; margin: 0 -1px; }
+  .sb-item .gpt-ava { width: 20px; height: 20px; }
+  .sb-item.chat { height: 37px; color: var(--row-text); }
+  .sb-item.chat.active { color: var(--text); }
   .sb-item .dots {
-    width: 28px; height: 28px; margin-right: -6px; border-radius: 8px; display: grid; place-items: center; color: var(--text-2); opacity: 0; flex: none;
+    width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; color: var(--text-2); opacity: 0; flex: none;
   }
+  .sb-item .dots svg { width: 14px; height: 14px; }
   .sb-item:hover .dots, .sb-item.active .dots, .sb-item.menu-open .dots { opacity: 1; }
-  .sb-item .dots:hover { color: var(--text); }
-  .sb-item.chat .lbl { padding-right: 2px; }
+  .sb-item .dots:hover { color: var(--text); background: var(--hover); }
   .sb-item.nested { padding-left: 38px; }
   .sb-item .rename {
     flex: 1; min-width: 0; height: 28px; margin-left: -4px; padding: 0 4px; border: 1px solid var(--blue); border-radius: 6px; background: var(--bg); outline: 0; font-size: 14px;
   }
-  .sb-item .chev { width: 16px; height: 16px; color: var(--text-3); transition: transform .15s; }
+  .sb-item .chev { width: 14px; height: 14px; color: var(--text-3); transition: transform .15s; }
   .sb-item .chev.open { transform: rotate(90deg); }
   .sb-item.proj > svg.folder { color: var(--text); }
+  .sb-item.more { color: var(--row-text); }
   .sb-empty { padding: 6px 10px; color: var(--text-3); font-size: 13px; }
 
-  .sb-foot { padding: 6px; border-top: 1px solid var(--border); flex: none; }
-  .acct { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border-radius: 10px; }
+  .sb-foot { padding: 6px; flex: none; display: flex; align-items: center; gap: 8px; height: 64px; }
+  .acct { display: flex; align-items: center; gap: 8px; width: 284px; min-width: 0; height: 52px; padding: 0 8px; border-radius: 8px; flex: none; }
   .acct:hover, .acct.menu-open { background: var(--sb-hover); }
-  .acct img, .avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: none; display: block; }
+  .acct img, .avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: none; display: block; }
   .acct .who { flex: 1; min-width: 0; line-height: 18px; }
-  .acct .nm { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .acct .plan { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .acct .badge { font-size: 11px; font-weight: 500; border: 1px solid var(--border-strong); color: var(--text-2); border-radius: 999px; padding: 1px 7px; flex: none; }
+  .acct .nm { font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acct .plan { font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sb-foot .icon-btn { border-radius: 50%; color: var(--text); }
+  .sb-foot .icon-btn:hover { background: var(--sb-hover); }
   .sb-rail .acct-rail { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 2px; }
   .sb-rail .acct-rail:hover { background: var(--sb-active); }
 
@@ -181,6 +202,12 @@
   .model-btn .gpt-ava { width: 24px; height: 24px; margin-right: 4px; }
   .model-btn .t { overflow: hidden; text-overflow: ellipsis; }
   .top-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+  .topbar .icon-btn { border-radius: 50%; color: var(--text); }
+  /* The Chat / Work switch, centred over the main area (measured 208x36 at y=8). */
+  .seg { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: flex; height: 36px; width: 208px; border-radius: 999px; background: var(--seg); }
+  .seg button { flex: 1; height: 36px; border-radius: 999px; text-align: center; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-2); }
+  .seg button:hover { color: var(--text); }
+  .seg button.on { background: var(--seg-on); color: var(--text); box-shadow: var(--seg-on-shadow); }
   .pill-btn {
     display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap;
   }
@@ -196,7 +223,9 @@
   .thread { width: 100%; max-width: 768px; margin: 0 auto; padding: 16px 24px 40px; }
   .dock { flex: none; padding: 0 16px 0; position: relative; }
   .dock-inner { max-width: 768px; margin: 0 auto; position: relative; }
-  .disclaimer { text-align: center; font-size: 12px; line-height: 16px; color: var(--text-2); padding: 8px 0 10px; min-height: 34px; }
+  .disclaimer { text-align: center; font-size: 12px; line-height: 16px; color: var(--text-3); padding: 8px 0 10px; min-height: 34px; }
+  .chat-col.empty .dock { display: none; }
+  .chat-col.empty .scroller { scrollbar-gutter: auto; }
   .disclaimer a { color: inherit; }
   .to-bottom {
     position: absolute; left: 50%; top: -48px; transform: translateX(-50%); width: 34px; height: 34px; border-radius: 50%; background: var(--bg);
@@ -210,10 +239,17 @@
   #view { min-height: 100%; display: flex; flex-direction: column; }
   #view > * { flex: none; }
   #view > .hero-wrap { flex: 1; }
-  .hero-wrap { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px 24px 12vh; }
-  .hero { width: 100%; max-width: 768px; display: flex; flex-direction: column; align-items: center; }
-  .hero h1 { font-size: 28px; line-height: 34px; font-weight: 400; letter-spacing: -.2px; text-align: center; margin-bottom: 28px; }
+  /* The composer sits at the middle of the window (measured: 52 tall at y=511 of 1073),
+     the greeting above it: padding-bottom makes up for the 52px top bar. */
+  .hero-wrap { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 24px 52px; }
+  .hero { width: 100%; max-width: 768px; display: flex; flex-direction: column; align-items: center; position: relative; }
+  .hero .hero-top { position: absolute; bottom: 100%; left: 0; right: 0; padding-bottom: 34px; }
+  .hero.has-starters .hero-top, .hero.temp .hero-top { position: static; padding-bottom: 0; }
+  .hero h1 { font-size: 24px; line-height: 28.8px; font-weight: 400; text-align: center; color: var(--text); }
+  .hero.temp h1 { margin-bottom: 28px; }
+  .hero.has-starters h1 { margin-bottom: 4px; }
   .hero .sub { color: var(--text-2); font-size: 15px; line-height: 22px; text-align: center; max-width: 520px; margin: -16px 0 28px; }
+  .hero.has-starters .gpt-hero { margin-bottom: 24px; }
   .hero .slot { width: 100%; }
   .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
   .chip {
@@ -234,7 +270,7 @@
 
   /* ---------- Composer ---------- */
   .composer {
-    background: var(--composer); border-radius: 28px; box-shadow: var(--composer-shadow); padding: 10px; cursor: text;
+    background: var(--composer); border-radius: 26px; box-shadow: var(--composer-shadow); padding: 8px; cursor: text; min-height: 52px;
     display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "files files files" "lead main trail"; align-items: center; column-gap: 4px;
     width: 100%; position: relative;
   }
@@ -246,14 +282,19 @@
   .composer.expanded .c-main { padding: 0 8px 0 10px; }
   .c-trail { grid-area: trail; display: flex; align-items: center; gap: 6px; }
   .composer textarea {
-    width: 100%; border: 0; outline: 0; resize: none; background: none; font-size: 16px; line-height: 24px; padding: 6px 4px; max-height: 40vh;
+    width: 100%; border: 0; outline: 0; resize: none; background: none; font-size: 16px; line-height: 24px; padding: 6px 4px; max-height: 40vh; color: var(--text);
     overflow-y: auto; display: block; scrollbar-width: thin;
   }
   .composer textarea::placeholder { color: var(--text-3); }
+  .composer:not(.expanded) textarea { line-height: 26px; padding: 5px 4px; }
   .c-btn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--text); flex: none; }
   .c-btn:hover, .c-btn.menu-open { background: var(--hover); }
   .c-btn.on { color: var(--blue); }
   .c-send { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); flex: none; transition: opacity .1s; }
+  .c-send.vm { background: var(--voice); color: var(--on-voice); }
+  .c-trail { gap: 0 !important; }
+  .c-model { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 8px; border-radius: 999px; font-size: 14px; line-height: 20px; color: var(--text-3); white-space: nowrap; }
+  .c-model:hover, .c-model.menu-open { background: var(--hover); color: var(--text); }
   .c-send:hover { opacity: .8; }
   .c-send:disabled { opacity: .3; cursor: default; }
   .c-send svg { width: 20px; height: 20px; }
@@ -463,7 +504,7 @@
   .modal-scrim { position: fixed; inset: 0; background: var(--modal-scrim); z-index: 100; display: grid; place-items: center; padding: 16px; animation: fade .15s; }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
   .modal { background: var(--menu); border-radius: 20px; box-shadow: var(--menu-shadow); width: 100%; max-width: 460px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; overflow: hidden; animation: pop .15s ease-out; }
-  :root[data-theme="dark"] .modal { background: #2f2f2f; }
+  :root[data-theme="dark"] .modal { background: #1b1b1b; }
   .modal .mhd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 12px 24px; }
   .modal .mhd h2 { font-size: 18px; line-height: 24px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .modal .mbd { padding: 0 24px 8px; font-size: 14px; line-height: 21px; color: var(--text-2); overflow-y: auto; }
@@ -478,7 +519,7 @@
   .share-access .tx b { display: block; color: var(--text); font-weight: 500; }
   .share-preview { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-top: 12px; max-height: 150px; overflow: hidden; position: relative; font-size: 13px; line-height: 19px; }
   .share-preview::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: linear-gradient(transparent, var(--menu)); }
-  :root[data-theme="dark"] .share-preview::after { background: linear-gradient(transparent, #2f2f2f); }
+  :root[data-theme="dark"] .share-preview::after { background: linear-gradient(transparent, #1b1b1b); }
   .share-preview .q { background: var(--bubble); border-radius: 12px; padding: 6px 10px; margin-left: auto; width: fit-content; max-width: 80%; color: var(--text); margin-bottom: 8px; }
   .dd { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px 0 12px; border-radius: 10px; font-size: 14px; color: var(--text); white-space: nowrap; }
   .dd:hover, .dd.menu-open { background: var(--hover); }
@@ -570,8 +611,8 @@
   .gpt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 28px; }
   .gpt-card { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; text-align: left; min-width: 0; background: var(--bubble); }
   .gpt-card:hover { background: var(--sb-active); }
-  :root[data-theme="dark"] .gpt-card { background: #2a2a2a; }
-  :root[data-theme="dark"] .gpt-card:hover { background: #333; }
+  :root[data-theme="dark"] .gpt-card { background: #1b1b1b; }
+  :root[data-theme="dark"] .gpt-card:hover { background: #212121; }
   .gpt-card .gpt-ava { width: 56px; height: 56px; }
   .gpt-card .tx { min-width: 0; flex: 1; }
   .gpt-card b { display: block; font-size: 15px; font-weight: 600; line-height: 20px; }
@@ -641,7 +682,8 @@
     .hero { flex: 1; }
     .hero h1 { font-size: 24px; line-height: 30px; margin: 0 0 8px; }
     .hero .sub { margin: 0; font-size: 14px; }
-    .hero .hero-top { margin: auto 0; padding: 24px 0; }
+    .hero .hero-top { position: static; margin: auto 0; padding: 24px 0; }
+    .hero-wrap { padding-bottom: 16px; }
     .hero .chips, .hero .starters { order: 1; margin: 0 0 12px; }
     .hero .slot { order: 2; }
     .chips { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; width: 100%; scrollbar-width: none; }
@@ -687,8 +729,8 @@
 <form class="composer" id="composer" autocomplete="off">
   <div class="c-files" id="cFiles"></div>
   <div class="c-lead"><button type="button" class="c-btn" id="plusBtn" aria-label="Add photos, files, and tools"></button><span id="toolSlot"></span></div>
-  <div class="c-main"><textarea id="prompt" rows="1" placeholder="Ask anything" aria-label="Message ChatGPT"></textarea><div class="dictate" id="dictate" hidden></div></div>
-  <div class="c-trail"><button type="button" class="c-btn" id="micBtn" aria-label="Dictate"></button><button type="button" class="c-send" id="actionBtn"></button></div>
+  <div class="c-main"><textarea id="prompt" rows="1" placeholder="Ask ChatGPT" aria-label="Message ChatGPT"></textarea><div class="dictate" id="dictate" hidden></div></div>
+  <div class="c-trail"><button type="button" class="c-model" id="modelBtn" aria-haspopup="menu" aria-label="Choose model"></button><button type="button" class="c-btn" id="micBtn" aria-label="Dictate"></button><button type="button" class="c-send" id="actionBtn"></button></div>
 </form>
 
 <input type="file" id="fileInput" multiple hidden>
@@ -719,6 +761,10 @@ const LOGO_SVG = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" pre
 const P = (d, extra = "") => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
 const IC = {
   logo: LOGO_SVG,
+  images: P('<rect x="2.75" y="2.75" width="14.5" height="14.5" rx="4"/><circle cx="12.75" cy="7.25" r="1.5"/><path d="m3 13.25 3.7-3.4a1.6 1.6 0 0 1 2.15 0L16.9 17"/>'),
+  apps: `<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">${[4.75, 10, 15.25].flatMap(y => [4.75, 10, 15.25].map(x => `<circle cx="${x}" cy="${y}" r="1.6"/>`)).join("")}</svg>`,
+  codex: P('<path d="M5.5 16.25a3.75 3.75 0 0 1-.6-7.45 5.25 5.25 0 0 1 10.2.3 3.6 3.6 0 0 1-.6 7.15z"/><path d="m7.75 10.5 1.75 1.5-1.75 1.5M11 13.5h1.75"/>'),
+  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.67 4.14a2.34 2.34 0 0 1 4.66 0 2.34 2.34 0 0 0 3.32 1.92 2.34 2.34 0 0 1 2.33 4.03 2.34 2.34 0 0 0 0 3.83 2.34 2.34 0 0 1-2.33 4.03 2.34 2.34 0 0 0-3.32 1.92 2.34 2.34 0 0 1-4.66 0 2.34 2.34 0 0 0-3.32-1.92 2.34 2.34 0 0 1-2.33-4.03 2.34 2.34 0 0 0 0-3.83 2.34 2.34 0 0 1 2.33-4.03 2.34 2.34 0 0 0 3.32-1.92"/><circle cx="12" cy="12" r="3"/></svg>',
   sidebar: P('<rect x="2.75" y="3.75" width="14.5" height="12.5" rx="3"/><path d="M7.5 3.75v12.5"/>'),
   newChat: P('<path d="M9.5 3.75H6a3 3 0 0 0-3 3v7.5a3 3 0 0 0 3 3h7.5a3 3 0 0 0 3-3V10.5"/><path d="M14.9 3.1a1.6 1.6 0 0 1 2.26 2.26L10.4 12.1 7.6 12.7l.6-2.8z"/>'),
   search: P('<circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/>'),
@@ -751,7 +797,6 @@ const IC = {
   chevLeft: P('<path d="M12 5.5 7.5 10l4.5 4.5"/>'),
   arrowDown: P('<path d="M10 4v12M5.25 11.25 10 16l4.75-4.75"/>'),
   x: P('<path d="M5 5l10 10M15 5 5 15"/>'),
-  settings: P('<circle cx="10" cy="10" r="2.5"/><path d="M10 2.75v1.5M10 15.75v1.5M17.25 10h-1.5M4.25 10h-1.5M15.13 4.87l-1.06 1.06M5.93 14.07l-1.06 1.06M15.13 15.13l-1.06-1.06M5.93 5.93 4.87 4.87"/>'),
   help: P('<circle cx="10" cy="10" r="7.25"/><path d="M7.9 7.8a2.2 2.2 0 1 1 3.1 2c-.6.3-1 .8-1 1.45v.25"/><circle cx="10" cy="14" r=".5" fill="currentColor"/>'),
   logout: P('<path d="M8 3.25H5.5a2 2 0 0 0-2 2v9.5a2 2 0 0 0 2 2H8M12.5 6.5 16 10l-3.5 3.5M16 10H7.5"/>'),
   globe: P('<circle cx="10" cy="10" r="7.25"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25z"/>'),
@@ -1371,6 +1416,7 @@ const state = {
   gptQuery: "",
 };
 try { const t = localStorage.getItem("chatgpt.theme"); if (t === "dark" || t === "light") state.prefs.theme = t; } catch {}
+{ const t = new URLSearchParams(location.search).get("theme"); if (t === "dark" || t === "light") state.prefs.theme = t; } // ?theme= for screenshots
 document.documentElement.dataset.theme = state.prefs.theme;
 if (innerWidth < 760) state.sidebar = true;
 
@@ -1619,30 +1665,31 @@ function chatRow(c, nested = false) {
   if (state.renaming === c.id) return `<div class="sb-item chat ${nested ? "nested" : ""} active"><input class="rename" id="renameInput" value="${esc(c.title)}" maxlength="80" aria-label="Rename chat"></div>`;
   return `<a href="#" class="sb-item chat ${nested ? "nested" : ""} ${active ? "active" : ""}" data-chat="${c.id}" draggable="false"><span class="lbl">${esc(c.title)}</span><button class="dots" data-chatmenu="${c.id}" aria-label="Open conversation options">${IC.more}</button></a>`;
 }
+let recentsShown = 10; // the real sidebar shows recent chats ten at a time, "Show more" adds five
 function renderSidebar() {
   const sb = $("#sidebar");
   const pinned = GPTS.filter(g => g.pinned);
-  const groups = [];
-  for (const c of visibleChats()) { const g = groupLabel(c.t); let grp = groups.find(x => x.label === g); if (!grp) groups.push(grp = { label: g, items: [] }); grp.items.push(c); }
+  const recents = visibleChats();
   const sec = (key, label, body) => `<div class="sb-section"><button class="sb-label ${state.closedSections.has(key) ? "closed" : ""}" data-section="${key}">${esc(label)}${IC.chevDown}</button>${state.closedSections.has(key) ? "" : body}</div>`;
   const scroll = $(".sb-scroll", sb)?.scrollTop || 0;
+  const fresh = state.view === "chat" && !state.chatId && !state.gptId;
   sb.innerHTML = `
   <div class="sb-full">
     <div class="sb-head">
-      <button class="logo-btn" data-newchat aria-label="ChatGPT home" data-tip="New chat">${IC.logo}</button>
-      <div style="display:flex;gap:2px">
-        <button class="icon-btn" data-togglesidebar aria-label="Close sidebar" data-tip="Close sidebar" data-kbd="Ctrl Shift S">${IC.sidebar}</button>
-      </div>
+      <button class="mode-btn" id="modeBtn" aria-haspopup="menu">ChatGPT${IC.chevDown}</button>
+      <button class="icon-btn search" data-opensearch aria-label="Search chats" data-tip="Search chats" data-kbd="Ctrl K">${IC.search}</button>
+      <button class="icon-btn close" data-togglesidebar aria-label="Close sidebar" data-tip="Close sidebar" data-kbd="Ctrl Shift S">${IC.sidebar}</button>
     </div>
     <div class="sb-scroll">
       <div class="sb-group">
-        <button class="sb-item" data-newchat>${IC.newChat}<span class="lbl">New chat</span><span class="kbd">Ctrl Shift O</span></button>
-        <button class="sb-item" data-opensearch>${IC.search}<span class="lbl">Search chats</span><span class="kbd">Ctrl K</span></button>
-        <button class="sb-item ${state.view === "library" ? "active" : ""}" data-library>${IC.library}<span class="lbl">Library</span></button>
+        <button class="sb-item ${fresh ? "active" : ""}" data-newchat>${IC.newChat}<span class="lbl">New chat</span><span class="kbd">Ctrl Shift O</span></button>
+        <button class="sb-item ${state.view === "library" ? "active" : ""}" data-library>${IC.images}<span class="lbl">Images</span></button>
+        <button class="sb-item" data-snack="Apps isn't part of this mockup">${IC.apps}<span class="lbl">Apps</span></button>
+        <button class="sb-item" data-snack="Codex isn't part of this mockup">${IC.codex}<span class="lbl">Codex</span></button>
+        <button class="sb-item ${state.view === "gpts" ? "active" : ""}" data-explore>${IC.explore}<span class="lbl">GPTs</span></button>
       </div>
-      ${sec("gpts", "GPTs", `
-        <button class="sb-item ${state.view === "gpts" ? "active" : ""}" data-explore>${IC.explore}<span class="lbl">Explore GPTs</span></button>
-        ${pinned.map(g => `<button class="sb-item ${state.gptId === g.id && state.view === "chat" && !state.chatId ? "active" : ""}" data-gpt="${g.id}">${gptAva(g)}<span class="lbl">${esc(g.name)}</span></button>`).join("")}`)}
+      ${pinned.length ? sec("gpts", "Pinned", pinned.map(g => `<button class="sb-item ${state.gptId === g.id && state.view === "chat" && !state.chatId ? "active" : ""}" data-gpt="${g.id}">${gptAva(g)}<span class="lbl">${esc(g.name)}</span></button>`).join("")) : ""}
+      ${sec("recents", "Recents", recents.length ? recents.slice(0, recentsShown).map(c => chatRow(c)).join("") + (recents.length > recentsShown ? `<button class="sb-item more" data-showmore><span class="lbl">Show more</span></button>` : "") : `<div class="sb-empty">No chats yet</div>`)}
       ${sec("projects", "Projects", `
         <button class="sb-item" data-newproject>${IC.folderPlus}<span class="lbl">New project</span></button>
         ${PROJECTS.map(p => {
@@ -1650,17 +1697,17 @@ function renderSidebar() {
           return `<a href="#" class="sb-item proj ${state.view === "project" && state.projectId === p.id ? "active" : ""}" data-project="${p.id}">${IC.folder.replace("<svg", '<svg class="folder"')}<span class="lbl">${esc(p.name)}</span><button class="dots" data-projtoggle="${p.id}" aria-label="${p.open ? "Collapse" : "Expand"} project">${IC.chevRight.replace("<svg", `<svg class="chev ${p.open ? "open" : ""}"`)}</button></a>
             ${p.open ? pc.map(c => chatRow(c, true)).join("") : ""}`;
         }).join("")}`)}
-      ${groups.length ? groups.map(g => `<div class="sb-section"><div class="sb-label">${esc(g.label)}</div>${g.items.map(c => chatRow(c)).join("")}</div>`).join("") : `<div class="sb-section"><div class="sb-label">Chats</div><div class="sb-empty">No chats yet</div></div>`}
     </div>
     <div class="sb-foot">
-      <button class="acct" id="acctBtn" aria-label="Open profile menu"><img src="${PEOPLE[ME].photo}" alt=""><span class="who"><div class="nm">${esc(PEOPLE[ME].name)}</div><div class="plan">Casuro workspace</div></span><span class="badge">Team</span></button>
+      <button class="acct" id="acctBtn" aria-label="Open profile menu"><img src="${PEOPLE[ME].photo}" alt=""><span class="who"><div class="nm">${esc(PEOPLE[ME].name)}</div><div class="plan">Team</div></span></button>
+      <button class="icon-btn" data-settings aria-label="Settings" data-tip="Settings" data-tip-side="top">${IC.settings}</button>
     </div>
   </div>
   <div class="sb-rail">
     <button class="icon-btn logo-toggle" data-togglesidebar aria-label="Open sidebar" data-tip="Open sidebar" data-tip-side="right"><span class="logo-ico">${IC.logo}</span><span class="open-ico">${IC.sidebar}</span></button>
     <button class="icon-btn" data-newchat aria-label="New chat" data-tip="New chat" data-tip-side="right" style="margin-top:6px">${IC.newChat}</button>
     <button class="icon-btn" data-opensearch aria-label="Search chats" data-tip="Search chats" data-tip-side="right">${IC.search}</button>
-    <button class="icon-btn" data-library aria-label="Library" data-tip="Library" data-tip-side="right">${IC.library}</button>
+    <button class="icon-btn" data-library aria-label="Images" data-tip="Images" data-tip-side="right">${IC.images}</button>
     <div class="grow" data-togglesidebar></div>
     <button class="acct-rail" id="acctRail" aria-label="Open profile menu"><img class="avatar" src="${PEOPLE[ME].photo}" alt=""></button>
   </div>`;
@@ -1673,19 +1720,13 @@ function renderSidebar() {
 }
 
 /* ---------- Top bar ---------- */
-function modelLabel() {
-  const m = MODELS.find(x => x.id === state.model);
-  if (m) return `ChatGPT <span class="v">${m.label}</span>`;
-  const l = LEGACY.find(x => x.id === state.model);
-  return `ChatGPT <span class="v">${esc(l.name)}</span>`;
-}
 function renderTop() {
   const c = curChat(), g = state.gptId ? GPTS.find(x => x.id === state.gptId) : null;
   const inChat = state.view === "chat";
   const hasMsgs = inChat && c && c.messages.length;
   let left = "";
   if (inChat && g) left = `<button class="model-btn" id="gptBtn">${gptAva(g)}<span class="t">${esc(g.name)}</span>${IC.chevDown}</button>`;
-  else if (inChat || state.view === "project") left = `<button class="model-btn" id="modelBtn" aria-haspopup="menu"><span class="t">${modelLabel()}</span>${IC.chevDown}</button>`;
+  if (inChat && !c && !g && !state.temp) left = `<div class="seg" role="tablist" aria-label="Mode"><button role="tab" aria-selected="true" class="on">Chat</button><button role="tab" aria-selected="false" data-snack="Work mode isn't part of this mockup">Work</button></div>`;
   let right = "";
   if (inChat && hasMsgs && !c.temp) right = `
       <button class="pill-btn share-btn" data-share="${c.id}" aria-label="Share" data-tip="Share">${IC.share}<span class="lbl">Share</span></button>
@@ -1718,14 +1759,9 @@ function renderView() {
     if (state.temp) head = `<div class="hero-top"><h1>Temporary Chat</h1><p class="sub">This chat won't appear in history, use or update ChatGPT's memory, or be used to train our models. For safety purposes, we may keep a copy for up to 30 days.</p></div>`;
     else if (g) head = `<div class="gpt-hero hero-top">${gptAva(g)}<h1>${esc(g.name)}</h1><span class="by"><img src="${PEOPLE[g.by].photo}" alt="">By ${esc(PEOPLE[g.by].name)}</span><p>${esc(g.desc)}</p></div>`;
     else head = `<div class="hero-top"><h1>${greeting()}</h1></div>`;
-    const chips = g ? `<div class="starters">${g.starters.map(s => `<button class="starter" data-insert="${esc(s)}">${esc(s)}</button>`).join("")}</div>`
-      : state.temp ? "" : `<div class="chips">
-        <button class="chip" data-insert="Summarize this doc in five bullets for a leadership update: ">${IC.doc}Summarize a doc</button>
-        <button class="chip" data-insert="Write code for ">${IC.code}Write code</button>
-        <button class="chip" data-insert="Brainstorm ideas for ">${IC.bulb}Brainstorm</button>
-        <button class="chip" data-insert="Analyze this data and tell me what stands out: ">${IC.chart}Analyze data</button>
-        <button class="chip" data-tool="image">${IC.image}Create image</button></div>`;
-    view.innerHTML = `<div class="hero-wrap"><div class="hero ${g ? "has-starters" : ""}">${head}<div class="slot" id="heroSlot"></div>${chips}</div></div>`;
+    // chatgpt.com's desktop new-chat screen (December 2026) has no suggestion chips.
+    const chips = g ? `<div class="starters">${g.starters.map(s => `<button class="starter" data-insert="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : "";
+    view.innerHTML = `<div class="hero-wrap"><div class="hero ${g ? "has-starters" : ""} ${state.temp && !g ? "temp" : ""}">${head}<div class="slot" id="heroSlot"></div>${chips}</div></div>`;
     placeComposer($("#heroSlot"));
     $("#toBottom").classList.remove("show");
     return;
@@ -1735,7 +1771,7 @@ function renderView() {
   updateToBottom();
 }
 function greeting() {
-  const opts = ["What can I help with?", "Ready when you are.", "What's on your mind today?", `Where should we begin, Naman?`];
+  const opts = ["What's on your mind today?", "What can I help with?", "Ready when you are.", `Where should we begin, Naman?`];
   return opts[(greeting.n = ((greeting.n ?? -1) + 1)) % opts.length];
 }
 
@@ -1871,10 +1907,13 @@ function renderComposer() {
   $("#micBtn").dataset.tip = state.dictating ? "Submit dictation" : "Dictate";
   const g = state.gptId ? GPTS.find(x => x.id === state.gptId) : null;
   const proj = state.view === "project" ? PROJECTS.find(x => x.id === state.projectId) : null;
-  ta.placeholder = proj ? `New chat in ${proj.name}` : t ? t.ph : g && !curChat() ? `Message ${g.name}` : "Ask anything";
+  ta.placeholder = proj ? `New chat in ${proj.name}` : t ? t.ph : g && !curChat() ? `Message ${g.name}` : "Ask ChatGPT";
   $("#dictate").hidden = !state.dictating; ta.hidden = state.dictating;
   if (state.dictating && !$("#dictate").children.length) $("#dictate").innerHTML = Array.from({ length: 36 }, (_, i) => `<i style="animation-delay:${(i * 97 % 1000) / 1000}s"></i>`).join("") + `<span class="lbl">Listening...</span>`;
   const btn = $("#actionBtn"), has = ta.value.trim() || state.files.length;
+  const mb = $("#modelBtn"), mm = MODELS.find(x => x.id === state.model) || LEGACY.find(x => x.id === state.model);
+  mb.textContent = mm ? mm.name : state.model; mb.hidden = !!(g && !curChat());
+  btn.classList.toggle("vm", !state.gen && !has);
   if (state.gen) { btn.innerHTML = IC.stop; btn.setAttribute("aria-label", "Stop streaming"); btn.dataset.tip = "Stop"; btn.disabled = false; }
   else if (has) { btn.innerHTML = IC.send; btn.setAttribute("aria-label", "Send prompt"); btn.dataset.tip = "Send"; btn.disabled = false; }
   else { btn.innerHTML = IC.voice; btn.setAttribute("aria-label", "Start voice mode"); btn.dataset.tip = "Use voice mode"; btn.disabled = false; }
@@ -2457,13 +2496,20 @@ function openVoice() {
 <script>
 /* ---------- Event delegation ---------- */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-newchat],[data-opensearch],[data-library],[data-explore],[data-gpt],[data-chat],[data-chatmenu],[data-section],[data-project],[data-projtoggle],[data-togglesidebar],[data-opendrawer],[data-insert],[data-tool],[data-cleartool],[data-rmfile],[data-addfiles],[data-share],[data-copy],[data-edit],[data-editcancel],[data-editsend],[data-ver],[data-fb],[data-fbclose],[data-fbopt],[data-speak],[data-regen],[data-sources],[data-thought],[data-followup],[data-codecopy],[data-codeedit],[data-opencanvas],[data-closecanvas],[data-cvcopy],[data-cvshare],[data-imgdl],[data-imgedit],[data-snack],[data-newproject],[data-projinstr],[data-gpttab]");
+  const t = e.target.closest("[data-newchat],[data-opensearch],[data-library],[data-explore],[data-gpt],[data-chat],[data-chatmenu],[data-section],[data-project],[data-projtoggle],[data-togglesidebar],[data-opendrawer],[data-insert],[data-tool],[data-cleartool],[data-rmfile],[data-addfiles],[data-share],[data-copy],[data-edit],[data-editcancel],[data-editsend],[data-ver],[data-fb],[data-fbclose],[data-fbopt],[data-speak],[data-regen],[data-sources],[data-thought],[data-followup],[data-codecopy],[data-codeedit],[data-opencanvas],[data-closecanvas],[data-cvcopy],[data-cvshare],[data-imgdl],[data-imgedit],[data-snack],[data-newproject],[data-projinstr],[data-gpttab],[data-showmore],[data-settings],#modeBtn");
   if (!t) return;
   const d = t.dataset;
   if (t.tagName === "A") e.preventDefault();
   if ("chatmenu" in d) { e.preventDefault(); e.stopPropagation(); chatMenu(t, d.chatmenu); return; }
   if ("projtoggle" in d) { e.preventDefault(); e.stopPropagation(); const p = PROJECTS.find(x => x.id === d.projtoggle); p.open = !p.open; renderSidebar(); return; }
   if ("newchat" in d) { newChat(); return; }
+  if ("showmore" in d) { recentsShown += 5; renderSidebar(); return; }
+  if ("settings" in d) { openSettings("general"); return; }
+  if (t.id === "modeBtn") {
+    const menu = openMenu(t, `<button class="mi" data-mode="chatgpt">${IC.logo}<span class="grow">ChatGPT</span>${IC.check.replace("<svg", '<svg class="ck"')}</button><button class="mi" data-mode="codex">${IC.codex}<span class="grow">Codex</span></button>`);
+    if (menu) menu.addEventListener("click", ev => { const x = ev.target.closest("[data-mode]"); if (!x) return; closeMenu(); if (x.dataset.mode === "codex") toast("Codex isn't part of this mockup"); });
+    return;
+  }
   if ("opensearch" in d) { openSearch(); return; }
   if ("library" in d) { setView("library"); return; }
   if ("explore" in d) { setView("gpts"); return; }
@@ -2592,16 +2638,16 @@ $("#sidebar").addEventListener("contextmenu", e => {
 $("#scrim").onclick = closeDrawer;
 
 /* Top bar menus */
-$("#topbar").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
+document.addEventListener("click", e => {
+  const b = e.target.closest("#topbar button, #modelBtn"); if (!b) return;
   if (b.id === "modelBtn") {
     const menu = openMenu(b, `<div class="mh">ChatGPT 5</div>` + MODELS.map(m => `<button class="mi two" data-model="${m.id}"><span class="tx">${m.name}<small>${m.desc}</small></span><span class="grow"></span>${state.model === m.id ? IC.check.replace("<svg", '<svg class="ck"') : ""}</button>`).join("") +
-      `<hr><button class="mi" data-legacy><span class="grow">Legacy models</span>${IC.chevRight}</button>`, { cls: "model-menu" });
+      `<hr><button class="mi" data-legacy><span class="grow">Legacy models</span>${IC.chevRight}</button>`, { cls: "model-menu", align: "end", side: curChat() ? "top" : "bottom" });
     if (menu) menu.addEventListener("click", ev => {
       const x = ev.target.closest("[data-model],[data-legacy],[data-back]"); if (!x) return;
       if ("legacy" in x.dataset) { menu.innerHTML = `<button class="mi" data-back>${IC.chevLeft}<span class="grow" style="color:var(--text-2)">Legacy models</span></button><hr>` + LEGACY.map(m => `<button class="mi" data-model="${m.id}"><span class="grow">${esc(m.name)}</span>${state.model === m.id ? IC.check.replace("<svg", '<svg class="ck"') : ""}</button>`).join(""); return; }
       if ("back" in x.dataset) { closeMenu(); b.click(); return; }
-      state.model = x.dataset.model; closeMenu(); renderTop();
+      state.model = x.dataset.model; closeMenu(); renderTop(); renderComposer();
     });
   }
   if (b.id === "gptBtn") {

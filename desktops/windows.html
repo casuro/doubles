@@ -1,318 +1,453 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Windows 11 Desktop Mockup</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%233ccbf4%22/%3E%3Cstop offset=%221%22 stop-color=%22%230067c0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill=%22url%28%23g%29%22 d=%22M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z%22/%3E%3C/svg%3E">
+<!--
+  Windows 11 (26H2, December 2026). The markup is desktops/windows/ (the React kit) rendered to HTML,
+  and the styles below are desktops/windows/windows.css unchanged, so this page and the kit look the same.
+  The React kit leads: change it first, then bring this page in line.
+-->
 <style>
-  :root {
-    color-scheme: light; --font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; --text: #1b1b1b;
-    --text-2: #5c5c5c; --text-3: #8a8a8a; --accent: #005fb8; --accent-hover: #196ebf; --on-accent: #ffffff;
-    --taskbar: rgba(238, 242, 248, .82); --flyout: rgba(242, 244, 248, .88);
-    --flyout-foot: rgba(233, 236, 242, .75); --card: rgba(255, 255, 255, .72);
-    --card-hover: rgba(255, 255, 255, .9); --hover: rgba(0, 0, 0, .045); --press: rgba(0, 0, 0, .075);
-    --stroke: rgba(0, 0, 0, .08); --stroke-2: rgba(0, 0, 0, .14); --field: rgba(255, 255, 255, .8);
-    --field-line: rgba(0, 0, 0, .12); --mica: #eef1f7; --mica-inactive: #f6f7fa; --win-bg: #ffffff;
-    --pill: #8a8a8a;
-    --shadow-win: 0 0 0 1px rgba(0, 0, 0, .09), 0 12px 32px rgba(0, 0, 0, .24), 0 2px 8px rgba(0, 0, 0, .1);
-    --shadow-win-inactive: 0 0 0 1px rgba(0, 0, 0, .07), 0 6px 18px rgba(0, 0, 0, .14);
-    --shadow-flyout: 0 0 0 1px rgba(0, 0, 0, .1), 0 16px 48px rgba(0, 0, 0, .22); --select: rgba(0, 95, 184, .16);
-    --select-line: rgba(0, 95, 184, .45);
-  }
-  /* Light is the default; dark only applies when picked in Settings */
-  :root[data-theme="dark"] {
-    color-scheme: dark; --text: #ffffff; --text-2: #c8c8c8; --text-3: #9a9a9a; --accent: #60cdff;
-    --accent-hover: #5ab9e6; --on-accent: #000000; --taskbar: rgba(28, 31, 38, .84);
-    --flyout: rgba(36, 38, 44, .9); --flyout-foot: rgba(28, 30, 35, .7); --card: rgba(255, 255, 255, .06);
-    --card-hover: rgba(255, 255, 255, .1); --hover: rgba(255, 255, 255, .06); --press: rgba(255, 255, 255, .04);
-    --stroke: rgba(255, 255, 255, .08); --stroke-2: rgba(255, 255, 255, .14); --field: rgba(255, 255, 255, .06);
-    --field-line: rgba(255, 255, 255, .1); --mica: #1f2229; --mica-inactive: #25272c; --win-bg: #1c1c1c;
-    --pill: #9d9d9d;
-    --shadow-win: 0 0 0 1px rgba(255, 255, 255, .1), 0 12px 32px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .3);
-    --shadow-win-inactive: 0 0 0 1px rgba(255, 255, 255, .07), 0 6px 18px rgba(0, 0, 0, .35);
-    --shadow-flyout: 0 0 0 1px rgba(255, 255, 255, .09), 0 16px 48px rgba(0, 0, 0, .5);
-    --select: rgba(96, 205, 255, .16); --select-line: rgba(96, 205, 255, .45);
-  }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+#kw { position: fixed; inset: 0; }
+/*
+ * Windows 11 (26H2) as it looks in December 2026. Colours are WinUI's own
+ * tokens (microsoft-ui-xaml, Common_themeresources_any.xaml and
+ * AcrylicBrush_themeresources.xaml); sizes are Microsoft's design docs and
+ * measurements of Microsoft's 1x Start and taskbar images. Scoped to
+ * .kit-windows so it neither leaks into the page around it nor picks up the
+ * page's styles. The scope stops at each window's content (.kw-content > *),
+ * so whatever runs in a window keeps its own styles. Plain CSS.
+ */
+@scope (.kit-windows) to (.kw-content > *) {
+  /* The page's element styles (a CSS reset, Tailwind's preflight) stop at the
+     desktop's edge. SVG is left alone: its drawing attributes count as styles. */
+  :where(:scope, :scope *:not(svg, svg *)) { all: revert; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body { font-family: var(--font); font-size: 14px; line-height: 20px; color: var(--text); background: #0b2b66; overflow: hidden; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
-  button { font: inherit; color: inherit; background: none; border: 0; cursor: default; }
-  input, textarea { font: inherit; color: inherit; }
+  :scope {
+    color-scheme: light;
+    /* TextFillColorPrimary/Secondary/Tertiary, AccentFillColorDefault (default blue) */
+    --text: rgba(0, 0, 0, .894); --text-2: rgba(0, 0, 0, .62); --text-3: rgba(0, 0, 0, .447);
+    --accent: #005fb8; --on-accent: #fff;
+    /* Acrylic: taskbar on AcrylicBackgroundFillColorBase (#F3F3F3), flyouts on Default (#FCFCFC) */
+    --taskbar: rgba(238, 240, 244, .8); --taskbar-line: rgba(0, 0, 0, .1);
+    --flyout: rgba(246, 247, 249, .82); --flyout-foot: rgba(0, 0, 0, .028); --flyout-line: rgba(0, 0, 0, .09);
+    --card: rgba(255, 255, 255, .7); --card-2: rgba(255, 255, 255, .5); --card-hover: rgba(249, 249, 249, .5);
+    --hover: rgba(0, 0, 0, .037); --press: rgba(0, 0, 0, .024);
+    --stroke: rgba(0, 0, 0, .059); --stroke-2: rgba(0, 0, 0, .161); --divider: rgba(0, 0, 0, .059);
+    --field: rgba(255, 255, 255, .7); --field-active: #fff;
+    /* Mica: SolidBackgroundFillColorBase #F3F3F3, tinted by the wallpaper while active */
+    --mica: #eef2f7; --mica-inactive: #f3f3f3; --layer: rgba(255, 255, 255, .5); --win-bg: #fff; --pill: #8a8a8a;
+    --win-line: rgba(0, 0, 0, .14);
+    --shadow-win: 0 0 0 1px var(--win-line), 0 26px 58px rgba(0, 0, 0, .22), 0 5px 14px rgba(0, 0, 0, .18);
+    --shadow-win-inactive: 0 0 0 1px rgba(0, 0, 0, .1), 0 14px 32px rgba(0, 0, 0, .16), 0 2px 8px rgba(0, 0, 0, .1);
+    --shadow-flyout: 0 0 0 1px var(--flyout-line), 0 32px 64px rgba(0, 0, 0, .19), 0 2px 21px rgba(0, 0, 0, .15);
+    --acrylic: blur(60px) saturate(1.7);
+
+    position: relative; width: 100%; height: 100%; overflow: hidden; container: kw / inline-size;
+    font: 14px/20px "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", Selawik, system-ui, -apple-system, sans-serif; color: var(--text);
+    background: #9ab8d8; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
+  }
+  /* Light is the default; dark only applies when the desktop's theme is set to dark */
+  :scope[data-theme="dark"] {
+    color-scheme: dark;
+    --text: #fff; --text-2: rgba(255, 255, 255, .773); --text-3: rgba(255, 255, 255, .529);
+    --accent: #60cdff; --on-accent: #000;
+    --taskbar: rgba(28, 28, 30, .9); --taskbar-line: rgba(255, 255, 255, .08);
+    --flyout: rgba(36, 36, 38, .93); --flyout-foot: rgba(0, 0, 0, .14); --flyout-line: rgba(255, 255, 255, .09);
+    --card: rgba(255, 255, 255, .051); --card-2: rgba(255, 255, 255, .03); --card-hover: rgba(255, 255, 255, .082);
+    --hover: rgba(255, 255, 255, .059); --press: rgba(255, 255, 255, .039);
+    --stroke: rgba(255, 255, 255, .07); --stroke-2: rgba(255, 255, 255, .094); --divider: rgba(255, 255, 255, .082);
+    --field: rgba(255, 255, 255, .059); --field-active: rgba(30, 30, 30, .7);
+    --mica: #1e2026; --mica-inactive: #202020; --layer: rgba(58, 58, 58, .3); --win-bg: #1c1c1c; --pill: #9d9d9d;
+    --win-line: rgba(255, 255, 255, .12);
+    --shadow-win: 0 0 0 1px var(--win-line), 0 26px 58px rgba(0, 0, 0, .5), 0 5px 14px rgba(0, 0, 0, .35);
+    --shadow-win-inactive: 0 0 0 1px rgba(255, 255, 255, .08), 0 14px 32px rgba(0, 0, 0, .4), 0 2px 8px rgba(0, 0, 0, .3);
+    --shadow-flyout: 0 0 0 1px var(--flyout-line), 0 32px 64px rgba(0, 0, 0, .45), 0 2px 21px rgba(0, 0, 0, .35);
+  }
+  * { box-sizing: border-box; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: default; }
+  input { font: inherit; color: inherit; }
   svg { flex: none; }
-  .fbtn { border-radius: 4px; transition: background .08s; }
-  .fbtn:hover { background: var(--hover); }
-  .fbtn:active { background: var(--press); }
+  .kw-btn, .kw-cap { border-radius: 4px; transition: background .08s; }
+  .kw-btn:hover { background: var(--hover); }
+  .kw-btn:active { background: var(--press); }
 
-  /* ---------- Wallpaper + desktop ---------- */
-  .wallpaper { position: fixed; inset: 0; overflow: hidden; }
-  .wallpaper svg { width: 100%; height: 100%; display: block; }
-  .wp-dark { display: none; }
-  [data-theme="dark"] .wp-light { display: none; } [data-theme="dark"] .wp-dark { display: inline; }
-  .desktop { position: fixed; inset: 0 0 48px 0; }
-
-  /* ---------- Taskbar ---------- */
-  .taskbar { position: fixed; left: 0; right: 0; bottom: 0; height: 48px; z-index: 9000; background: var(--taskbar); backdrop-filter: blur(40px) saturate(1.6); -webkit-backdrop-filter: blur(40px) saturate(1.6); border-top: 1px solid var(--stroke); display: flex; align-items: center; }
-  .tb-center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; height: 100%; }
-  .tb-btn, .tray-btn { position: relative; height: 40px; border-radius: 4px; border: 1px solid transparent; transition: background .1s; }
-  .tb-btn { width: 40px; display: grid; place-items: center; }
-  .tb-btn:hover, .tb-btn.open, .tray-btn:hover { background: var(--card-hover); border-color: var(--stroke); }
-  :root[data-theme="dark"] :is(.tb-btn:hover, .tb-btn.open, .tray-btn:hover) { background: rgba(255, 255, 255, .07); }
-  .tb-btn > svg { width: 24px; height: 24px; transition: transform .12s; }
-  .tb-btn:active > svg { transform: scale(.86); }
-  .tb-btn .ind { position: absolute; bottom: 1px; left: 50%; width: 6px; height: 3px; margin-left: -3px; border-radius: 2px; background: var(--pill); opacity: 0; transition: width .2s cubic-bezier(.2, .8, .2, 1), margin .2s cubic-bezier(.2, .8, .2, 1), background .2s; }
-  .tb-btn.running .ind { opacity: 1; }
-  .tb-btn.running.active { background: var(--card); border-color: var(--stroke); }
-  .tb-btn.running.active .ind { width: 16px; margin-left: -8px; background: var(--accent); }
-  .tb-search { width: auto; display: flex; gap: 8px; height: 36px; padding: 0 14px 0 10px; border-radius: 18px; background: var(--field); border: 1px solid var(--field-line); color: var(--text-2); font-size: 13px; margin: 0 2px; }
-  .tb-search svg { width: 16px; height: 16px; }
-  .tray { margin-left: auto; display: flex; align-items: center; height: 100%; padding-right: 8px; gap: 2px; }
-  .tray-btn { min-width: 32px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 8px; }
-  .tray-btn svg { width: 16px; height: 16px; }
-  .tray-btn.clock { flex-direction: column; align-items: flex-end; gap: 0; font-size: 12px; line-height: 16px; padding: 0 10px; }
-
-  /* ---------- Windows ---------- */
-  .win { position: absolute; display: flex; flex-direction: column; border-radius: 8px; background: var(--win-bg); box-shadow: var(--shadow-win-inactive); animation: winIn .2s cubic-bezier(.1, .9, .2, 1); }
-  .win.active { box-shadow: var(--shadow-win); }
-  .win.minimized { visibility: hidden; pointer-events: none; }
-  .win.max { border-radius: 0; box-shadow: none; }
-  .win.anim { transition: left .22s, top .22s, width .22s, height .22s; transition-timing-function: cubic-bezier(.1, .9, .2, 1); }
-  @keyframes winIn { from { opacity: 0; transform: scale(.94); } }
-  .titlebar { height: 32px; flex: none; display: flex; align-items: center; background: var(--mica-inactive); border-radius: 8px 8px 0 0; color: var(--text-3); }
-  .win.active .titlebar { background: var(--mica); color: var(--text); }
-  .t-ic { width: 16px; height: 16px; margin: 0 10px 0 14px; display: grid; place-items: center; }
-  .t-ic svg { width: 16px; height: 16px; }
-  .t-name { flex: 1; min-width: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cap { width: 46px; height: 32px; display: grid; place-items: center; transition: background .08s; }
-  .cap svg { width: 10px; height: 10px; }
-  .cap:hover { background: var(--hover); }
-  .cap:active { background: var(--press); }
-  .cap.close { border-top-right-radius: 8px; }
-  .cap.close:hover { background: #c42b1c; color: #fff; }
-  .cap.close:active { background: #c83c31; color: rgba(255, 255, 255, .8); }
-  .win.max :is(.titlebar, .cap.close, .wbody) { border-radius: 0; }
-  .wbody { flex: 1; min-height: 0; border-radius: 0 0 8px 8px; overflow: hidden; }
-  .rz { position: absolute; z-index: 2; }
-  .win.max .rz { display: none; }
-  .rz-n, .rz-s { left: 8px; right: 8px; height: 8px; cursor: ns-resize; }
-  .rz-e, .rz-w { top: 8px; bottom: 8px; width: 8px; cursor: ew-resize; }
-  .rz-n { top: -4px; } .rz-s { bottom: -4px; } .rz-e { right: -4px; } .rz-w { left: -4px; }
-  .rz-ne, .rz-nw, .rz-se, .rz-sw { width: 14px; height: 14px; }
-  .rz-ne { top: -4px; right: -4px; cursor: nesw-resize; } .rz-sw { bottom: -4px; left: -4px; cursor: nesw-resize; }
-  .rz-nw { top: -4px; left: -4px; cursor: nwse-resize; } .rz-se { bottom: -4px; right: -4px; cursor: nwse-resize; }
-  body.rz-n, body.rz-s { cursor: ns-resize; } body.rz-e, body.rz-w { cursor: ew-resize; }
-  body.rz-ne, body.rz-sw { cursor: nesw-resize; } body.rz-nw, body.rz-se { cursor: nwse-resize; }
-
-  /* ---------- Start menu ---------- */
-  .flyout { position: fixed; z-index: 9100; background: var(--flyout); backdrop-filter: blur(60px) saturate(1.8); -webkit-backdrop-filter: blur(60px) saturate(1.8); border-radius: 8px; box-shadow: var(--shadow-flyout); }
-  .flyout { bottom: 60px; overflow: hidden; opacity: 0; visibility: hidden; transform: translateY(24px); transition: transform .22s cubic-bezier(.1, .9, .2, 1), opacity .15s, visibility 0s .22s; }
-  .flyout.open { opacity: 1; visibility: visible; transform: none; transition: transform .26s cubic-bezier(.1, .9, .2, 1), opacity .12s, visibility 0s; }
-  .search-box { height: 36px; border-radius: 18px; background: var(--field); box-shadow: inset 0 0 0 1px var(--field-line); display: flex; align-items: center; gap: 10px; padding: 0 16px; }
-  .search-box:focus-within { background: var(--win-bg); box-shadow: inset 0 0 0 1px var(--field-line), inset 0 -2px 0 var(--accent); }
-  .search-box svg { width: 16px; height: 16px; color: var(--text-2); }
-  .search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 14px; }
-  .search-box input::placeholder { color: var(--text-2); }
-  .start { left: 50%; width: 642px; margin-left: -321px; }
-  .start .search-box { margin: 32px 32px 20px; }
-  .sect-h { display: flex; align-items: center; height: 32px; padding: 0 52px; font-size: 14px; font-weight: 600; }
-  .grid { display: grid; grid-template-columns: repeat(6, 96px); justify-content: center; gap: 4px 2px; padding: 4px 0 28px; min-height: 124px; }
-  .tile { width: 96px; height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12px; line-height: 16px; }
-  .tile svg { width: 32px; height: 32px; }
-  .tile.hit { background: var(--card); box-shadow: 0 0 0 1px var(--stroke); }
-  .no-results { grid-column: 1 / -1; align-self: center; text-align: center; color: var(--text-2); font-size: 13px; }
-  .start-foot { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: var(--flyout-foot); border-top: 1px solid var(--stroke); }
-  .user { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; font-size: 12px; }
-  .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #8430ce, #5b5fc7); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
-  .power { width: 40px; height: 40px; display: grid; place-items: center; }
-  .power svg { width: 16px; height: 16px; }
-
-  /* ---------- Placeholder app content ---------- */
-  .app { height: 100%; display: flex; flex-direction: column; background: var(--win-bg); color: var(--text); font-size: 13px; }
-  .bar { display: flex; align-items: center; gap: 4px; padding: 6px 10px; flex: none; background: var(--mica); }
-  .win:not(.active) .bar { background: var(--mica-inactive); }
-  .bar .fbtn { height: 32px; min-width: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 8px; }
-  .bar .fbtn:disabled { opacity: .4; }
-  .bar svg { width: 16px; height: 16px; }
-  .field { flex: 1; min-width: 0; height: 32px; border-radius: 4px; background: var(--field); box-shadow: inset 0 0 0 1px var(--field-line); display: flex; align-items: center; gap: 6px; padding: 0 10px; white-space: nowrap; overflow: hidden; }
-  .field svg { width: 14px; height: 14px; color: var(--text-2); }
-  .files { flex: 1; padding: 8px; border-top: 1px solid var(--stroke); display: grid; grid-template-columns: repeat(auto-fill, 96px); grid-auto-rows: 100px; gap: 4px; align-content: start; overflow-y: auto; }
-  .file { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 6px; border: 1px solid transparent; font-size: 12px; }
-  .file svg { width: 48px; height: 48px; }
-  .file.sel { background: var(--select); border-color: var(--select-line); }
-  .status { height: 26px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 14px; font-size: 12px; color: var(--text-2); border-top: 1px solid var(--stroke); }
-  .page { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: linear-gradient(160deg, #e9f1fb, #f7f3fb); border-top: 1px solid var(--stroke); }
-  :root[data-theme="dark"] .page { background: linear-gradient(160deg, #1b2533, #231d2b); }
-  .page .search-box { width: min(560px, 80%); height: 44px; border-radius: 22px; background: var(--win-bg); box-shadow: 0 2px 12px rgba(0, 0, 0, .1); }
-  .menubar { display: flex; gap: 2px; padding: 4px 6px; background: var(--mica); }
-  .menubar .fbtn { height: 28px; padding: 0 10px; font-size: 13px; }
-  .notepad textarea { flex: 1; resize: none; border: 0; outline: 0; padding: 10px 14px; background: var(--win-bg); font: 15px/1.5 Consolas, "Cascadia Mono", ui-monospace, monospace; border-top: 1px solid var(--stroke); user-select: text; }
-  .term { background: #0c0c0c; color: #cccccc; }
-  .term .tabs { display: flex; align-items: center; gap: 4px; height: 36px; padding: 4px 8px 0; background: #1f1f1f; }
-  .term .tab { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 6px 6px 0 0; background: #0c0c0c; font-size: 12px; color: #fff; }
-  .term .tab svg { width: 14px; height: 14px; }
-  .term pre { flex: 1; overflow-y: auto; padding: 8px 12px; font: 14px/1.45 "Cascadia Mono", Consolas, ui-monospace, monospace; white-space: pre-wrap; user-select: text; outline: 0; }
-  .term .caret { display: inline-block; width: 8px; height: 16px; background: #cccccc; vertical-align: -3px; animation: blink 1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
-  .st { background: var(--mica); }
-  .st-body { flex: 1; overflow-y: auto; padding: 18px 28px 24px; }
-  .st-body h1 { font-size: 28px; line-height: 36px; font-weight: 600; margin-bottom: 20px; }
-  .card { display: flex; align-items: center; gap: 16px; min-height: 68px; padding: 12px 16px; border-radius: 6px; background: var(--card); box-shadow: 0 0 0 1px var(--stroke); margin-bottom: 4px; }
-  .card > svg { width: 20px; height: 20px; }
-  .card div { flex: 1; min-width: 0; }
-  .card small { display: block; font-size: 12px; color: var(--text-2); }
-  .card label { display: inline-flex; align-items: center; gap: 8px; margin-left: 16px; }
-  .card input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
-
-  /* ---------- Phone: Start becomes the home screen, windows open full screen ---------- */
-  @media (max-width: 759px) {
-    .taskbar, .cap.min, .cap.max, .rz { display: none; }
-    .desktop { inset: 0; z-index: 9200; pointer-events: none; }
-    .win { pointer-events: auto; }
-    .start { inset: 0; width: auto; margin: 0; border-radius: 0; opacity: 1; visibility: visible; transform: none; display: flex; flex-direction: column; }
-    .start .search-box { margin: 20px 16px 12px; }
-    .sect-h { padding: 0 20px; }
-    .grid { grid-template-columns: repeat(4, 1fr); padding: 4px 8px; }
-    .tile { width: auto; }
-    .start-foot { margin-top: auto; padding: 0 12px; }
-    .win { inset: 0 !important; width: auto !important; height: auto !important; z-index: 9500 !important; border-radius: 0; }
-    .titlebar, .cap.close { height: 44px; border-radius: 0; }
+  /* Wallpaper (our own): the gradient stops are coloured here so the theme can switch them */
+  .kw-wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .kw-sky0 { stop-color: #dbe7f2; } .kw-sky1 { stop-color: #b9d0e6; } .kw-sky2 { stop-color: #93b2d2; }
+  .kw-rib0 { stop-color: #0636b4; } .kw-rib1 { stop-color: #1b6ff0; } .kw-rib2 { stop-color: #5fc0ff; }
+  .kw-edge { stop-color: #e2f4ff; }
+  :scope[data-theme="dark"] {
+    .kw-sky0 { stop-color: #10244c; } .kw-sky1 { stop-color: #081329; } .kw-sky2 { stop-color: #03060f; }
+    .kw-rib0 { stop-color: #031a63; } .kw-rib1 { stop-color: #0d47c2; } .kw-rib2 { stop-color: #3c8cf0; }
+    .kw-edge { stop-color: #8cc8ff; }
   }
+  .kw-desktop { position: absolute; inset: 0 0 48px 0; }
+
+  /* Taskbar: 48px, Start and pins 40x40 on a 44px pitch, the search box, tray at the right */
+  .kw-taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 9000; display: flex; align-items: center; padding: 0 12px; background: var(--taskbar); backdrop-filter: blur(40px) saturate(1.6); -webkit-backdrop-filter: blur(40px) saturate(1.6); box-shadow: inset 0 1px 0 var(--taskbar-line); }
+  .kw-tb-center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; height: 100%; }
+  .kw-tb, .kw-tray-btn { position: relative; height: 40px; border-radius: 4px; border: 1px solid transparent; transition: background .1s; }
+  .kw-tb { width: 40px; display: grid; place-items: center; }
+  .kw-tb:hover, .kw-tb.open { background: var(--card-2); border-color: var(--stroke); }
+  :scope[data-theme="dark"] :is(.kw-tb:hover, .kw-tb.open) { background: rgba(255, 255, 255, .06); }
+  .kw-tb > svg { width: 24px; height: 24px; transition: transform .12s; }
+  .kw-tb:active > svg { transform: scale(.86); }
+  .kw-ind { position: absolute; bottom: 0; left: 50%; width: 6px; height: 3px; margin-left: -3px; border-radius: 2px; background: var(--pill); opacity: 0; transition: width .2s, margin .2s, background .2s; }
+  .kw-tb.running .kw-ind { opacity: 1; }
+  .kw-tb.running.active { background: var(--card-2); border-color: var(--stroke); }
+  :scope[data-theme="dark"] .kw-tb.running.active { background: rgba(255, 255, 255, .06); }
+  .kw-tb.running.active .kw-ind { width: 16px; margin-left: -8px; background: var(--accent); }
+  .kw-tb-search { width: 210px; height: 36px; display: flex; align-items: center; gap: 10px; margin: 0 2px; padding: 0 14px 0 12px; border-radius: 18px; background: var(--field); box-shadow: inset 0 0 0 1px var(--stroke); color: var(--text-2); font-size: 14px; }
+  .kw-tb-search:hover { background: var(--field-active); }
+  :scope[data-theme="dark"] .kw-tb-search:hover { background: rgba(255, 255, 255, .09); }
+  .kw-tb-search > svg { width: 16px; height: 16px; color: var(--text); }
+  .kw-taskview { pointer-events: none; }
+  .kw-weather { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 4px; font-size: 12px; line-height: 16px; }
+  .kw-tray-btn.kw-weather > svg { width: 24px; height: 24px; }
+  .kw-weather b { display: block; font-weight: 400; }
+  .kw-weather small { display: block; font-size: 12px; color: var(--text-2); }
+  .kw-tray { margin-left: auto; display: flex; align-items: center; gap: 0; }
+  .kw-tray-btn { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+  .kw-tray-btn svg { width: 16px; height: 16px; }
+  .kw-tray-chev { padding: 0 6px; }
+  .kw-tray-chev svg { width: 12px; height: 12px; }
+  .kw-clock { flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; padding: 0 8px; font-size: 12px; line-height: 16px; }
+  .kw-bell { padding: 0 6px 0 4px; }
+
+  /* Windows: 8px corners (square when maximized), 32px title bar, 46x32 caption buttons */
+  .kw-win { position: absolute; display: flex; flex-direction: column; border-radius: 8px; background: var(--mica-inactive); box-shadow: var(--shadow-win-inactive); animation: kw-in .2s cubic-bezier(.1, .9, .2, 1); }
+  .kw-win.active { background: var(--mica); box-shadow: var(--shadow-win); }
+  .kw-win.minimized { visibility: hidden; pointer-events: none; }
+  .kw-win.max { inset: 0; border-radius: 0; box-shadow: none; }
+  .kw-win.anim { transition: left .22s, top .22s, width .22s, height .22s, inset .22s; transition-timing-function: cubic-bezier(.1, .9, .2, 1); }
+  @keyframes kw-in { from { opacity: 0; transform: scale(.94); } }
+  .kw-titlebar { height: 32px; flex: none; display: flex; align-items: center; border-radius: 8px 8px 0 0; color: var(--text-3); }
+  .kw-win.active .kw-titlebar { color: var(--text); }
+  .kw-t-ic { width: 16px; height: 16px; margin: 0 16px; display: grid; place-items: center; }
+  .kw-t-ic svg { width: 16px; height: 16px; }
+  .kw-t-name { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kw-caps { display: flex; flex: none; height: 100%; }
+  .kw-own .kw-caps { position: absolute; top: 0; right: 0; height: var(--kw-cap-h, 32px); z-index: 3; color: var(--text-3); }
+  .kw-own.active .kw-caps { color: var(--text); }
+  .kw-cap { width: 46px; height: 100%; display: grid; place-items: center; border-radius: 0; }
+  .kw-cap svg { width: 10px; height: 10px; }
+  .kw-cap:hover { background: var(--hover); color: var(--text); }
+  .kw-cap:active { background: var(--press); }
+  .kw-cap.close { border-top-right-radius: 8px; }
+  .kw-cap.close:hover { background: #c42b1c; color: #fff; }
+  .kw-cap.close:active { background: #c83c31; color: rgba(255, 255, 255, .8); }
+  .kw-win.max :is(.kw-titlebar, .kw-cap.close, .kw-content) { border-radius: 0; }
+  .kw-content { flex: 1; min-height: 0; position: relative; border-radius: 0 0 8px 8px; overflow: hidden; }
+  .kw-own .kw-content { border-radius: 8px; }
+  :scope.kw-gesture .kw-content { pointer-events: none; }
+  .kw-rz { position: absolute; z-index: 2; }
+  .kw-win.max .kw-rz { display: none; }
+  .kw-rz-n, .kw-rz-s { left: 8px; right: 8px; height: 8px; cursor: ns-resize; }
+  .kw-rz-e, .kw-rz-w { top: 8px; bottom: 8px; width: 8px; cursor: ew-resize; }
+  .kw-rz-n { top: -4px; } .kw-rz-s { bottom: -4px; } .kw-rz-e { right: -4px; } .kw-rz-w { left: -4px; }
+  .kw-rz-ne, .kw-rz-nw, .kw-rz-se, .kw-rz-sw { width: 14px; height: 14px; }
+  .kw-rz-ne { top: -4px; right: -4px; cursor: nesw-resize; } .kw-rz-sw { bottom: -4px; left: -4px; cursor: nesw-resize; }
+  .kw-rz-nw { top: -4px; left: -4px; cursor: nwse-resize; } .kw-rz-se { bottom: -4px; right: -4px; cursor: nwse-resize; }
+  :scope[data-cursor="n"], :scope[data-cursor="s"] { cursor: ns-resize; }
+  :scope[data-cursor="e"], :scope[data-cursor="w"] { cursor: ew-resize; }
+  :scope[data-cursor="ne"], :scope[data-cursor="sw"] { cursor: nesw-resize; }
+  :scope[data-cursor="nw"], :scope[data-cursor="se"] { cursor: nwse-resize; }
+
+  /* Start: one scrolling page (Pinned, Recent, All), 96px per pin column plus 32px sides, 12px above the taskbar */
+  .kw-flyout, .kw-toast { position: absolute; z-index: 9100; background: var(--flyout); backdrop-filter: var(--acrylic); -webkit-backdrop-filter: var(--acrylic); border-radius: 8px; box-shadow: var(--shadow-flyout); }
+  .kw-flyout { bottom: 60px; overflow: hidden; opacity: 0; visibility: hidden; transform: translateY(24px); transition: transform .22s cubic-bezier(.1, .9, .2, 1), opacity .15s, visibility 0s .22s; }
+  .kw-flyout.open { opacity: 1; visibility: visible; transform: none; transition: transform .26s cubic-bezier(.1, .9, .2, 1), opacity .12s, visibility 0s; }
+  .kw-start { --kw-w: calc(var(--kw-cols) * 96px + 64px); left: 50%; width: var(--kw-w); height: 864px; margin-left: calc(var(--kw-w) / -2); display: flex; flex-direction: column; }
+  .kw-start-head { flex: none; height: 64px; display: flex; align-items: center; gap: 5px; padding: 0 28px 0 32px; border-bottom: 1px solid var(--divider); }
+  .kw-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 12px; border-radius: 16px; background: var(--field-active); box-shadow: inset 0 0 0 1px var(--stroke); }
+  .kw-search svg { width: 16px; height: 16px; color: var(--accent); }
+  .kw-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0; font-size: 14px; }
+  .kw-search input::placeholder { color: var(--text-2); }
+  .kw-phone { width: 32px; height: 32px; display: grid; place-items: center; }
+  .kw-phone svg { width: 16px; height: 16px; }
+  .kw-start-body { flex: 1; min-height: 0; overflow-y: auto; padding: 23px 32px 28px; scrollbar-width: thin; }
+  .kw-sect { height: 32px; display: flex; align-items: center; justify-content: space-between; margin-top: 32px; padding: 0 32px; font-size: 14px; font-weight: 600; }
+  .kw-sect:first-child { margin-top: 0; }
+  .kw-sect-btn { display: flex; align-items: center; gap: 8px; height: 24px; margin-right: -8px; padding: 0 8px; font-weight: 400; }
+  .kw-sect-btn svg { width: 12px; height: 12px; }
+  .kw-grid { display: grid; grid-template-columns: repeat(var(--kw-cols), 96px); gap: 1px 0; padding-top: 8px; }
+  .kw-tile { width: 96px; height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12px; line-height: 16px; }
+  .kw-tile > svg { width: 32px; height: 32px; }
+  .kw-tile span { max-width: 88px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kw-tile.hit { background: var(--card); box-shadow: 0 0 0 1px var(--stroke); }
+  .kw-empty { grid-column: 1 / -1; align-self: center; margin: 24px 0; text-align: center; color: var(--text-2); font-size: 14px; }
+  .kw-recent { display: grid; grid-template-columns: repeat(calc(var(--kw-cols) / 2 - 1), 1fr); gap: 4px 0; padding: 15px 16px 5px; }
+  .kw-start[data-kw-cols="6"] .kw-rec:nth-child(n + 5) { display: none; }
+  .kw-rec { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-size: 12px; line-height: 16px; min-width: 0; }
+  .kw-rec > svg { width: 32px; height: 32px; }
+  .kw-rec > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kw-rec small { display: block; font-size: 12px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; }
+  .kw-cats { display: grid; grid-template-columns: repeat(calc(var(--kw-cols) / 2), 156px); gap: 4px 26px; padding: 12px 32px 0; }
+  .kw-cat { display: flex; flex-direction: column; align-items: center; gap: 11px; font-size: 12px; line-height: 16px; }
+  .kw-cat-box { width: 156px; height: 156px; display: grid; grid-template-columns: 64px 64px; grid-auto-rows: 64px; place-content: center; gap: 4px; border-radius: 8px; background: var(--card-2); box-shadow: inset 0 0 0 1px var(--stroke); }
+  .kw-cat-box button { display: grid; place-items: center; }
+  .kw-cat-box svg { width: 32px; height: 32px; }
+  .kw-start-foot { flex: none; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 52px 0 52px; background: var(--flyout-foot); border-top: 1px solid var(--divider); }
+  .kw-user { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; font-size: 12px; }
+  .kw-avatar { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, #8430ce, #5b5fc7); color: #fff; font-size: 12px; font-weight: 600; }
+  .kw-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .kw-power { width: 40px; height: 40px; display: grid; place-items: center; }
+  .kw-power svg { width: 16px; height: 16px; }
+
+  /* Toasts and sleep */
+  .kw-toasts { position: absolute; right: 12px; bottom: 60px; z-index: 9150; display: flex; flex-direction: column; gap: 8px; }
+  .kw-toast { position: relative; width: 364px; padding: 14px 16px 16px; text-align: left; animation: kw-toast .3s cubic-bezier(.1, .9, .2, 1); }
+  @keyframes kw-toast { from { transform: translateX(calc(100% + 24px)); } }
+  .kw-toast-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; color: var(--text-2); }
+  .kw-toast-h svg { width: 16px; height: 16px; }
+  .kw-toast b { display: block; font-weight: 600; }
+  .kw-toast small { display: block; margin-top: 2px; font-size: 14px; color: var(--text-2); }
+  .kw-sleep { position: absolute; inset: 0; z-index: 9900; background: #000; color: #666; font-size: 14px; }
+
+  @container kw (max-width: 1099px) { .kw-weather { display: none; } }
+
+  /* Narrow boxes: Start is the home screen and windows open full screen */
+  @container kw (max-width: 759px) {
+    .kw-taskbar, .kw-cap:not(.close), .kw-rz { display: none; }
+    .kw-desktop { inset: 0; z-index: 9200; pointer-events: none; }
+    .kw-win { inset: 0 !important; width: auto !important; height: auto !important; border-radius: 0; pointer-events: auto; }
+    .kw-titlebar, .kw-cap.close { height: 44px; border-radius: 0; }
+    .kw-start { --kw-cols: 4 !important; inset: 0; width: auto; height: auto; max-height: none !important; margin: 0; border-radius: 0; opacity: 1; visibility: visible; transform: none; }
+    .kw-start-head { padding: 0 12px 0 16px; }
+    .kw-start-body { padding: 16px 0 24px; }
+    .kw-sect { padding: 0 20px; }
+    .kw-grid { grid-template-columns: repeat(4, 1fr); padding: 4px 8px; }
+    .kw-tile { width: auto; }
+    .kw-recent { grid-template-columns: 1fr; }
+    .kw-cats { grid-template-columns: repeat(2, 156px); justify-content: center; }
+    .kw-start-foot { padding: 0 12px; }
+  }
+}
+
+/* A window whose content draws its own title area sets the caption buttons' height with data-kw-caption */
+.kit-windows .kw-own:has([data-kw-caption="40"]) { --kw-cap-h: 40px; }
+.kit-windows .kw-own:has([data-kw-caption="48"]) { --kw-cap-h: 48px; }
+
+/* The placeholder apps (apps.tsx). Their own scope, since window content sits outside the desktop's. */
+@scope (.kw-app) {
+  :where(:scope, :scope *:not(svg, svg *)) { all: revert; }
+  :scope { height: 100%; display: flex; flex-direction: column; color: var(--text); font-size: 14px; line-height: 20px; }
+  * { box-sizing: border-box; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: default; }
+  input, textarea, select { font: inherit; color: inherit; }
+  svg { flex: none; }
+  .kw-btn { border-radius: 4px; transition: background .08s; }
+  .kw-btn:hover { background: var(--hover); }
+  .kw-btn:active { background: var(--press); }
+  .kw-btn:disabled { opacity: .36; background: none; }
+  .kw-bar { display: flex; align-items: center; gap: 4px; padding: 6px 10px; background: var(--mica); }
+  .kw-bar .kw-btn { width: 32px; height: 32px; display: grid; place-items: center; }
+  .kw-bar svg { width: 16px; height: 16px; }
+  .kw-field { flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 4px; background: var(--field); box-shadow: inset 0 0 0 1px var(--stroke), inset 0 -1px 0 var(--stroke-2); white-space: nowrap; overflow: hidden; }
+  .kw-field svg { width: 14px; height: 14px; color: var(--text-2); }
+  .kw-status { height: 26px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 14px; font-size: 12px; color: var(--text-2); }
+
+  /* File Explorer: tabs in a 40px title area, address bar, command bar, navigation pane, Home */
+  :scope.kw-explorer { background: none; }
+  .kw-tabrow { height: 40px; flex: none; display: flex; align-items: flex-end; gap: 2px; padding: 0 0 0 8px; }
+  .kw-tab { position: relative; width: 240px; height: 32px; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 12px; border-radius: 8px 8px 0 0; font-size: 12px; }
+  .kw-tab.on { background: var(--x-layer); box-shadow: 0 -1px 0 var(--stroke), 1px 0 0 var(--stroke), -1px 0 0 var(--stroke); }
+  .kw-tab > svg { width: 16px; height: 16px; }
+  .kw-tab > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kw-tab .kw-btn { width: 24px; height: 24px; display: grid; place-items: center; }
+  .kw-tab .kw-btn svg { width: 10px; height: 10px; }
+  .kw-newtab { width: 32px; height: 32px; margin-bottom: 0; display: grid; place-items: center; align-self: center; margin-top: 8px; }
+  .kw-newtab svg { width: 14px; height: 14px; }
+  .kw-xbody { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--x-layer); }
+  .kw-addr { height: 48px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px 0 8px; }
+  .kw-addr > .kw-btn { width: 32px; height: 32px; display: grid; place-items: center; }
+  .kw-addr > .kw-btn svg { width: 16px; height: 16px; }
+  .kw-addr .kw-field { margin-left: 8px; gap: 8px; padding: 0 8px; font-size: 14px; }
+  .kw-addr .kw-field svg { width: 16px; height: 16px; color: var(--text); }
+  .kw-addr .kw-field .kw-crumb-chev { width: 12px; height: 12px; color: var(--text-2); }
+  .kw-addr .kw-xsearch { flex: 0 0 auto; width: min(32%, 296px); margin-left: 8px; color: var(--text-2); }
+  .kw-cmd { height: 48px; flex: none; display: flex; align-items: center; gap: 2px; padding: 0 12px; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+  .kw-cmd .kw-btn { height: 32px; min-width: 32px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 8px; font-size: 14px; }
+  .kw-cmd svg { width: 16px; height: 16px; }
+  .kw-cmd .kw-btn > svg + svg { width: 12px; height: 12px; }
+  .kw-cmd .kw-new { padding: 0 10px; }
+  .kw-cmd .kw-new > svg:first-child { color: var(--accent); }
+  .kw-sep { width: 1px; height: 24px; margin: 0 6px; background: var(--divider); }
+  .kw-cmd .kw-right { margin-left: auto; }
+  .kw-split { flex: 1; min-height: 0; display: flex; }
+  .kw-nav { width: 200px; flex: none; padding: 4px 4px 8px; overflow-y: auto; border-right: 1px solid var(--divider); }
+  .kw-nav-item { position: relative; width: 100%; height: 32px; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 26px; font-size: 14px; text-align: left; white-space: nowrap; }
+  .kw-nav-item > svg { width: 16px; height: 16px; }
+  .kw-nav-item .kw-pin { width: 12px; height: 12px; margin-left: auto; color: var(--text-3); }
+  .kw-nav-item.on { background: var(--hover); }
+  .kw-nav-item.exp::before { content: ""; position: absolute; left: 9px; top: 12px; width: 5px; height: 5px; border: solid var(--text-3); border-width: 0 1px 1px 0; transform: rotate(-45deg); }
+  .kw-nav hr { height: 1px; margin: 6px 8px; border: 0; background: var(--divider); }
+  .kw-main { flex: 1; min-width: 0; overflow-y: auto; padding: 8px 20px 16px; }
+  .kw-xsect { height: 32px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .kw-xsect svg { width: 12px; height: 12px; }
+  .kw-qa { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 4px; padding: 4px 0 12px; }
+  .kw-qa-tile { height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 12px; text-align: left; font-size: 14px; line-height: 18px; }
+  .kw-qa-tile > svg { width: 48px; height: 48px; }
+  .kw-qa-tile small { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-2); }
+  .kw-qa-tile small svg { width: 12px; height: 12px; }
+  .kw-seg { display: inline-flex; gap: 4px; margin: 8px 0 4px; }
+  .kw-seg .kw-btn { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 14px; }
+  .kw-seg .kw-btn svg { width: 16px; height: 16px; }
+  .kw-seg .on { background: var(--hover); font-weight: 600; }
+  .kw-list { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .kw-list th { height: 32px; padding: 0 12px; text-align: left; font-weight: 400; font-size: 12px; color: var(--text-2); border-bottom: 1px solid var(--divider); }
+  .kw-list td { height: 32px; padding: 0 12px; white-space: nowrap; color: var(--text-2); }
+  .kw-list td:first-child { color: var(--text); }
+  .kw-list td:first-child span { display: flex; align-items: center; gap: 10px; }
+  .kw-list td svg { width: 16px; height: 16px; }
+  .kw-list tbody tr:hover { background: var(--hover); }
+  .kw-xstatus { justify-content: space-between; height: 32px; border-top: 1px solid var(--divider); }
+  .kw-xstatus span { display: flex; gap: 2px; }
+  .kw-xstatus .kw-btn { width: 28px; height: 24px; display: grid; place-items: center; }
+  .kw-xstatus .kw-btn svg { width: 14px; height: 14px; color: var(--text); }
+  .kw-xstatus .on { background: var(--hover); }
+
+  /* Edge, Notepad, Terminal */
+  .kw-page { flex: 1; display: grid; place-items: center; background: linear-gradient(160deg, #e9f1fb, #f7f3fb); border-top: 1px solid var(--stroke); }
+  .kw-web-search { width: min(560px, 80%); height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 18px; border-radius: 22px; background: var(--win-bg); box-shadow: 0 2px 12px rgba(0, 0, 0, .1); }
+  .kw-web-search svg { width: 16px; height: 16px; color: var(--text-2); }
+  .kw-web-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0; font-size: 14px; }
+  .kw-menubar { display: flex; gap: 2px; padding: 4px 6px; background: var(--mica); }
+  .kw-menubar .kw-btn { height: 28px; padding: 0 10px; }
+  .kw-notepad { flex: 1; resize: none; margin: 0; border: 0; border-top: 1px solid var(--stroke); outline: 0; padding: 10px 14px; background: var(--win-bg); font: 15px/1.5 Consolas, "Cascadia Mono", ui-monospace, monospace; user-select: text; }
+  :scope.kw-term { background: #0c0c0c; color: #ccc; }
+  .kw-tabs { height: 36px; display: flex; align-items: flex-end; padding: 0 8px; background: #1f1f1f; }
+  .kw-tabs .kw-tab { width: auto; background: #0c0c0c; color: #fff; }
+  .kw-tabs .kw-tab svg { width: 14px; height: 14px; }
+  pre { flex: 1; margin: 0; padding: 8px 12px; overflow-y: auto; font: 14px/1.45 "Cascadia Mono", Consolas, ui-monospace, monospace; white-space: pre-wrap; user-select: text; outline: 0; }
+  .kw-caret { display: inline-block; width: 8px; height: 16px; background: #ccc; vertical-align: -3px; animation: kw-blink 1s steps(1) infinite; }
+  @keyframes kw-blink { 50% { opacity: 0; } }
+
+  /* Settings: 48px title area with the search box, navigation pane, cards */
+  :scope.kw-settings { background: none; }
+  .kw-s-title { height: 48px; flex: none; display: grid; grid-template-columns: 1fr minmax(0, 520px) 1fr; align-items: center; padding: 0 0 0 4px; }
+  .kw-s-title > span { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; }
+  .kw-s-title .kw-btn { width: 40px; height: 32px; display: grid; place-items: center; }
+  .kw-s-title .kw-btn svg { width: 16px; height: 16px; }
+  .kw-s-title > span > svg { width: 16px; height: 16px; margin: 0 12px 0 4px; }
+  .kw-s-search { height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 4px; background: var(--field); box-shadow: inset 0 0 0 1px var(--stroke), inset 0 -1px 0 var(--stroke-2); color: var(--text-2); font-size: 14px; }
+  .kw-s-search svg { width: 16px; height: 16px; color: var(--text); }
+  .kw-s-split { flex: 1; min-height: 0; display: flex; }
+  .kw-s-nav { width: 296px; flex: none; padding: 8px 4px 16px 16px; overflow-y: auto; }
+  .kw-s-me { display: flex; align-items: center; gap: 16px; height: 96px; padding: 0 8px 8px; }
+  .kw-s-me .kw-avatar { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #8430ce, #5b5fc7); color: #fff; font-size: 22px; font-weight: 600; overflow: hidden; }
+  .kw-s-me .kw-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .kw-s-me b { display: block; font-weight: 600; font-size: 14px; }
+  .kw-s-me small { display: block; font-size: 12px; color: var(--text-2); }
+  .kw-s-item { position: relative; width: 100%; height: 36px; display: flex; align-items: center; gap: 16px; margin-bottom: 4px; padding: 0 16px; font-size: 14px; text-align: left; }
+  .kw-s-item > svg { width: 20px; height: 20px; }
+  .kw-s-item.on { background: var(--hover); }
+  .kw-s-item.on::before { content: ""; position: absolute; left: 0; top: 9px; width: 3px; height: 18px; border-radius: 2px; background: var(--accent); }
+  .kw-s-page { flex: 1; min-width: 0; overflow-y: auto; padding: 0 36px 24px 20px; }
+  .kw-s-page h1 { margin: 6px 0 20px; font-size: 28px; line-height: 36px; font-weight: 600; }
+  .kw-s-hero { display: flex; gap: 24px; align-items: center; margin-bottom: 20px; }
+  .kw-s-hero .kw-s-thumb { width: 220px; height: 136px; flex: none; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 4px var(--card), 0 0 0 5px var(--stroke); }
+  .kw-s-hero .kw-s-thumb svg { width: 100%; height: 100%; display: block; }
+  .kw-s-hero p { margin: 0 0 8px; font-size: 14px; }
+  .kw-s-themes { display: grid; grid-template-columns: repeat(3, 88px); gap: 8px; }
+  .kw-s-themes button { height: 56px; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px var(--stroke); }
+  .kw-s-themes button.on { box-shadow: 0 0 0 2px var(--accent); }
+  .kw-card { display: flex; align-items: center; gap: 16px; min-height: 68px; margin-bottom: 4px; padding: 12px 16px; border-radius: 4px; background: var(--card); box-shadow: 0 0 0 1px var(--stroke); }
+  .kw-card > svg { width: 20px; height: 20px; }
+  .kw-card > div { flex: 1; min-width: 0; }
+  .kw-card small { display: block; font-size: 12px; line-height: 16px; color: var(--text-2); }
+  .kw-card .kw-go { width: 16px; height: 16px; color: var(--text-2); }
+  .kw-card.open { border-radius: 4px 4px 0 0; margin-bottom: 0; }
+  .kw-card.sub { min-height: 60px; padding-left: 52px; border-radius: 0; background: var(--card-2); }
+  .kw-card.sub.last { border-radius: 0 0 4px 4px; margin-bottom: 4px; }
+  .kw-combo { position: relative; display: inline-flex; align-items: center; }
+  .kw-combo select { appearance: none; -webkit-appearance: none; min-width: 120px; height: 32px; padding: 0 36px 0 11px; border: 0; border-radius: 4px; background: var(--field); box-shadow: inset 0 0 0 1px var(--stroke), inset 0 -1px 0 var(--stroke-2); font-size: 14px; outline: 0; }
+  .kw-combo svg { position: absolute; right: 12px; width: 12px; height: 12px; pointer-events: none; color: var(--text-2); }
+  /* The desktop's theme reaches in from outside this scope */
+  .kit-windows[data-theme="dark"] .kw-page { background: linear-gradient(160deg, #1b2533, #231d2b); }
+}
+/* Explorer's content layer (LayerFillColorDefault over Mica) */
+.kit-windows .kw-explorer { --x-layer: rgba(255, 255, 255, .62); }
+.kit-windows[data-theme="dark"] .kw-explorer { --x-layer: rgba(58, 58, 58, .3); }
+.kit-windows .kw-win:not(.active) .kw-explorer { --x-layer: #f9f9f9; }
+.kit-windows[data-theme="dark"] .kw-win:not(.active) .kw-explorer { --x-layer: #282828; }
+
 </style>
 </head>
 <body>
-<div class="wallpaper" id="wallpaper" aria-hidden="true"></div>
-
-<main class="desktop" id="desktop">
-  <div id="windows"></div>
-</main>
-
-<nav class="taskbar" aria-label="Taskbar">
-  <div class="tb-center" id="tbCenter"></div>
-  <div class="tray">
-    <div class="tray-btn" aria-label="Network, volume and battery">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M1.6 6.2a9.2 9.2 0 0 1 12.8 0"/><path d="M3.8 8.6a6 6 0 0 1 8.4 0"/><path d="M6 11a2.8 2.8 0 0 1 4 0"/><circle cx="8" cy="13.2" r=".6" fill="currentColor" stroke="none"/></svg>
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 6h2.4L8 3v10L4.4 10H2z"/><path d="M10.5 5.6a3.4 3.4 0 0 1 0 4.8"/><path d="M12.4 3.8a6 6 0 0 1 0 8.4"/></svg>
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="1.5" y="4.5" width="11.5" height="7" rx="1.6"/><rect x="3" y="6" width="6.4" height="4" rx=".6" fill="currentColor" stroke="none"/><path d="M14.4 6.8v2.4" stroke-width="1.4" stroke-linecap="round"/></svg>
-    </div>
-    <div class="tray-btn clock"><span id="clockTime"></span><span id="clockDate"></span></div>
-  </div>
-</nav>
-
-<section class="flyout start" id="start" aria-label="Start">
-  <label class="search-box"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="6.8" cy="6.8" r="4.8"/><path d="M10.4 10.4l4 4"/></svg><input id="startQ" placeholder="Search for apps, settings, and documents" autocomplete="off" spellcheck="false"></label>
-  <div class="sect-h" id="startTitle">Pinned</div>
-  <div class="grid" id="pinned"></div>
-  <footer class="start-foot">
-    <span class="user"><span class="avatar">NS</span>Naman Shukla</span>
-    <button class="power fbtn" id="powerBtn" aria-label="Sleep" title="Sleep"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M8 1.5v6"/><path d="M4.6 3.6a5.6 5.6 0 1 0 6.8 0"/></svg></button>
-  </footer>
-</section>
-
-<script>
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const svg = (vb, body, attrs = "") => `<svg viewBox="${vb}" ${attrs}>${body}</svg>`;
-const line = (d, w = 1.1) => svg("0 0 16 16", `<path d="${d}"/>`, `fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
-
-/* Fluent-style icons, drawn by hand. Gradient ids get a per-copy suffix so copies never collide. */
-let uid = 0;
-const grad = (id, a, b, x2 = 1, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-const ICONS = {
-  start: k => svg("0 0 24 24", `<defs>${grad("w" + k, "#3ccbf4", "#0067c0")}</defs><path fill="url(#w${k})" d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/>`),
-  explorer: k => svg("0 0 24 24", `<defs>${grad("f" + k, "#ffd966", "#f5b52e", 0)}</defs><path fill="#e3a21a" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h5.2l2.6 2h9.2A1.5 1.5 0 0 1 22 7.5V18a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"/><path fill="url(#f${k})" d="M2 9a1.5 1.5 0 0 1 1.5-1.5h17A1.5 1.5 0 0 1 22 9v9a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"/><path fill="#1482dc" d="M2 15.5h20V18a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"/>`),
-  edge: k => svg("0 0 24 24", `<defs>${grad("e" + k, "#3fd0f5", "#0a5fb4")}${grad("g" + k, "#2fa84f", "#9be15d", 1, 0)}</defs><circle cx="12" cy="12" r="10" fill="url(#e${k})"/><path fill="url(#g${k})" d="M4.2 15.6C5 11 8.6 8.4 12.6 8.4c3.2 0 5.6 1.9 5.6 4.1 0 1.5-1.2 2.2-2.5 2.2h-4.3c.3 2.6 2.6 4.1 5.3 4.1 1.6 0 3.2-.5 4.6-1.4A10 10 0 0 1 4.2 15.6z"/><path fill="#fff" fill-opacity=".85" d="M11.3 12.8c.2-1.6 1.2-2.5 2.6-2.5s2.3.9 2.3 2.5z"/>`),
-  notepad: k => svg("0 0 24 24", `<defs>${grad("n" + k, "#6cc4ff", "#1f7fd6", 0)}</defs><rect x="4" y="3" width="16" height="19" rx="2.2" fill="url(#n${k})"/><rect x="6" y="6.5" width="12" height="13.5" rx="1" fill="#fff"/><path d="M8.5 10h7M8.5 13h7M8.5 16h4.5" stroke="#8aa4bd" stroke-width="1.2" stroke-linecap="round"/><path d="M8 2v3M12 2v3M16 2v3" stroke="#0f5aa6" stroke-width="1.6" stroke-linecap="round"/>`),
-  terminal: k => svg("0 0 24 24", `<defs>${grad("t" + k, "#4a4a4a", "#1c1c1c", 0)}</defs><rect x="2" y="4" width="20" height="16" rx="3" fill="url(#t${k})"/><path d="M6.5 9l3 3-3 3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 15.5h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`),
-  settings: k => svg("0 0 24 24", `<defs>${grad("s" + k, "#8d99a8", "#5a6574")}</defs><g fill="url(#s${k})"><circle cx="12" cy="12" r="7.4"/>${[0, 45, 90, 135].map(r => `<rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(${r} 12 12)"/>`).join("")}</g><circle cx="12" cy="12" r="3.6" fill="#1f86dc"/><circle cx="12" cy="12" r="1.7" fill="#e8f3ff"/>`),
-  folder: (k, c) => svg("0 0 16 16", `<path fill="${c}" d="M1.5 4a1 1 0 0 1 1-1h3.3l1.4 1.3h6.3a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path fill="#fff" fill-opacity=".28" d="M1.5 6h13v6a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/>`)
-};
-const icon = (name, arg) => ICONS[name](++uid, arg);
-const G = {
-  search: svg("0 0 16 16", '<circle cx="6.8" cy="6.8" r="4.8"/><path d="M10.4 10.4l4 4"/>', 'fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"'),
-  back: line("M13.5 8h-11M7 3.5L2.5 8 7 12.5"), fwd: line("M2.5 8h11M9 3.5L13.5 8 9 12.5"), up: line("M8 13.5v-11M3.5 7L8 2.5 12.5 7"),
-  refresh: line("M13.5 8A5.5 5.5 0 1 1 11.7 3.9M12 1.2v3h-3"), home: line("M2.5 7L8 2.5 13.5 7v6.5h-4v-4h-3v4h-4z"), chev: line("M6 3.5L10.5 8 6 12.5"),
-  min: svg("0 0 10 10", '<path d="M0 5.5h10" stroke="currentColor"/>'),
-  max: svg("0 0 10 10", '<rect x=".5" y=".5" width="9" height="9" rx="1.2" fill="none" stroke="currentColor"/>'),
-  restore: svg("0 0 10 10", '<rect x=".5" y="2.5" width="7" height="7" rx="1"/><path d="M2.5 2.5v-.8A1.2 1.2 0 0 1 3.7.5h4.6a1.2 1.2 0 0 1 1.2 1.2v4.6a1.2 1.2 0 0 1-1.2 1.2h-.8"/>', 'fill="none" stroke="currentColor"'),
-  close: svg("0 0 10 10", '<path d="M.6.6l8.8 8.8M9.4.6L.6 9.4" stroke="currentColor" stroke-linecap="round"/>')
-};
-
-/* Bloom wallpaper: layered translucent petals around one point, in a light and a dark variant */
-function bloom(k, [bg1, bg2, bg3], outer, inner, fold) {
-  const petal = (a, L, W, g) => `<g transform="translate(1010 560) rotate(${a})" filter="url(#${k}sh)"><path fill="url(#${k}${g})" fill-opacity=".86" d="M0 0C${L * .18} ${-W * 1.15} ${L * .72} ${-W * 1.35} ${L * .96} ${-W * .45}Q${L * 1.04} ${-W * .05} ${L * .9} ${W * .3}C${L * .66} ${W * .8} ${L * .22} ${W * .62} 0 0z"/><path fill="url(#${k}fold)" d="M0 0C${L * .18} ${-W * 1.15} ${L * .72} ${-W * 1.35} ${L * .96} ${-W * .45}C${L * .7} ${-W * .55} ${L * .3} ${-W * .35} 0 0z"/></g>`;
-  const stops = (id, c) => `<linearGradient id="${k}${id}" x1="0" y1="0" x2="1" y2=".3">${c.map((s, i) => `<stop offset="${i / 2}" stop-color="${s}"/>`).join("")}</linearGradient>`;
-  return `<defs><radialGradient id="${k}bg" cx="52%" cy="52%" r="70%"><stop offset="0" stop-color="${bg1}"/><stop offset=".55" stop-color="${bg2}"/><stop offset="1" stop-color="${bg3}"/></radialGradient>${stops("o", outer)}${stops("i", inner)}
-    <linearGradient id="${k}fold" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${fold}" stop-opacity="0"/><stop offset="1" stop-color="${fold}" stop-opacity=".5"/></linearGradient>
-    <radialGradient id="${k}core"><stop offset="0" stop-color="#f2f9ff"/><stop offset="1" stop-color="#f2f9ff" stop-opacity="0"/></radialGradient>
-    <filter id="${k}sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".16"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    <rect width="1920" height="1080" fill="url(#${k}bg)"/>` +
-    [-200, -150, -100, -48, 2, 52, 104, 156].map((a, i) => petal(a, 640 - (i % 2) * 60, 150, "o")).join("") +
-    [-175, -122, -72, -22, 28, 80, 132].map((a, i) => petal(a, 420 - (i % 2) * 40, 112, "i")).join("") +
-    [-160, -88, -16, 56, 128].map(a => petal(a, 220, 66, "i")).join("") +
-    `<circle cx="1010" cy="560" r="90" fill="url(#${k}core)"/>`;
-}
-$("#wallpaper").innerHTML = `<svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><g class="wp-light">${bloom("wl", ["#f1f6fd", "#cfe0f5", "#9dbfe8"], ["#0b46b8", "#2d86ea", "#a9d6ff"], ["#1a56cc", "#4a9ef2", "#cfe8ff"], "#fff")}</g><g class="wp-dark">${bloom("wd", ["#0d2358", "#07122e", "#010309"], ["#03124a", "#0e3aa6", "#3a86ea"], ["#082a86", "#2566d8", "#6fb2ff"], "#bfe3ff")}</g></svg>`;
-
-/* ---------- Apps: placeholder content ---------- */
-const FOLDERS = [["Desktop", "#3a96dd"], ["Documents", "#6b7b8c"], ["Downloads", "#1f9e5a"], ["Pictures", "#c239b3"], ["Music", "#ca5010"], ["Videos", "#7a5af8"], ["Casuro", "#f5b52e"]];
-const TERM_HEAD = "Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\n";
-const PROMPT = "PS C:\\Users\\naman> ";
-const APPS = [
-  { id: "explorer", name: "File Explorer", w: 880, h: 540, body: () => `<div class="app">
-    <div class="bar"><button class="fbtn" disabled aria-label="Back">${G.back}</button><button class="fbtn" disabled aria-label="Forward">${G.fwd}</button><button class="fbtn" aria-label="Up">${G.up}</button><button class="fbtn" aria-label="Refresh">${G.refresh}</button>
-      <div class="field">${G.home}${G.chev}<span>Home</span></div></div>
-    <div class="files">${FOLDERS.map(([n, c]) => `<button class="file fbtn">${icon("folder", c)}<span>${n}</span></button>`).join("")}</div>
-    <div class="status">${FOLDERS.length} items</div></div>` },
-  { id: "edge", name: "Microsoft Edge", w: 1040, h: 660, body: () => `<div class="app">
-    <div class="bar"><button class="fbtn" disabled aria-label="Back">${G.back}</button><button class="fbtn" aria-label="Refresh">${G.refresh}</button><div class="field">${G.search}<span>Search or enter web address</span></div></div>
-    <div class="page"><label class="search-box">${G.search}<input placeholder="Search the web"></label></div></div>` },
-  { id: "notepad", name: "Notepad", w: 720, h: 480, body: () => `<div class="app notepad">
-    <div class="menubar">${["File", "Edit", "View"].map(m => `<button class="fbtn">${m}</button>`).join("")}</div>
-    <textarea spellcheck="false" aria-label="Text editor">Casuro - notes for this week
+<div class="kit-windows" id="kw" data-theme="light"><svg class="kw-wallpaper" aria-hidden="true" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="kwR1sky" cx="50%" cy="42%" r="75%"><stop offset="0" class="kw-sky0"></stop><stop offset="0.6" class="kw-sky1"></stop><stop offset="1" class="kw-sky2"></stop></radialGradient><linearGradient id="kwR1fold" x1="0" y1="1" x2=".9" y2="0"><stop offset="0" class="kw-rib0"></stop><stop offset="0.5" class="kw-rib1"></stop><stop offset="1" class="kw-rib2"></stop></linearGradient><linearGradient id="kwR1sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="kw-edge" stop-opacity="0"></stop><stop offset=".7" class="kw-edge" stop-opacity=".7"></stop><stop offset="1" class="kw-edge" stop-opacity="0"></stop></linearGradient><filter id="kwR1sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="22"></feGaussianBlur><feOffset dx="8" dy="18"></feOffset><feComponentTransfer><feFuncA type="linear" slope=".28"></feFuncA></feComponentTransfer><feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter></defs><rect width="1920" height="1080" fill="url(#kwR1sky)"></rect><g transform="translate(760 900)"><g transform="rotate(-62) scale(0.92)" filter="url(#kwR1sh)" opacity="1"><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330C760 -400 480 -330 300 -120C230 -40 120 40 0 0Z" fill="url(#kwR1fold)"></path><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330" fill="none" stroke="url(#kwR1sheen)" stroke-width="4"></path></g><g transform="rotate(-40) scale(1.02)" filter="url(#kwR1sh)" opacity="0.95"><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330C760 -400 480 -330 300 -120C230 -40 120 40 0 0Z" fill="url(#kwR1fold)"></path><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330" fill="none" stroke="url(#kwR1sheen)" stroke-width="4"></path></g><g transform="rotate(-18) scale(1.08)" filter="url(#kwR1sh)" opacity="0.92"><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330C760 -400 480 -330 300 -120C230 -40 120 40 0 0Z" fill="url(#kwR1fold)"></path><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330" fill="none" stroke="url(#kwR1sheen)" stroke-width="4"></path></g><g transform="rotate(4) scale(1.04)" filter="url(#kwR1sh)" opacity="0.9"><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330C760 -400 480 -330 300 -120C230 -40 120 40 0 0Z" fill="url(#kwR1fold)"></path><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330" fill="none" stroke="url(#kwR1sheen)" stroke-width="4"></path></g><g transform="rotate(26) scale(0.94)" filter="url(#kwR1sh)" opacity="0.88"><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330C760 -400 480 -330 300 -120C230 -40 120 40 0 0Z" fill="url(#kwR1fold)"></path><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330" fill="none" stroke="url(#kwR1sheen)" stroke-width="4"></path></g><g transform="rotate(48) scale(0.8)" filter="url(#kwR1sh)" opacity="0.86"><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330C760 -400 480 -330 300 -120C230 -40 120 40 0 0Z" fill="url(#kwR1fold)"></path><path d="M0 0C70 -300 420 -520 780 -430C880 -405 930 -360 940 -330" fill="none" stroke="url(#kwR1sheen)" stroke-width="4"></path></g></g></svg><main class="kw-desktop"></main><nav class="kw-taskbar" aria-label="Taskbar"><span class="kw-tray-btn kw-weather" aria-label="Weather: 72°F, Sunny"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><radialGradient id="kwR1b" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe17a"></stop><stop offset="1" stop-color="#f7a71b"></stop></radialGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#kwR1b)"></circle></svg><span><b>72°F</b><small>Sunny</small></span></span><div class="kw-tb-center"><button class="kw-tb kw-start-btn" aria-label="Start"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR1j" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ccbf4"></stop><stop offset="1" stop-color="#0067c0"></stop></linearGradient></defs><path fill="url(#kwR1j)" d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"></path></svg></button><button class="kw-tb-search kw-start-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 10.4l4 4M11.6 6.8a4.8 4.8 0 1 1-9.6 0 4.8 4.8 0 0 1 9.6 0z"></path></svg><span>Search</span></button><span class="kw-tb kw-taskview" aria-label="Task View" role="img"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8.5 5h10a1.5 1.5 0 0 1 1.5 1.5v9" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"></path><rect x="4" y="8" width="12.5" height="11" rx="1.6" fill="currentColor"></rect></svg></span><button class="kw-tb" data-kw-app="explorer" aria-label="File Explorer" title="File Explorer"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR2cj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd966"></stop><stop offset="1" stop-color="#f5b52e"></stop></linearGradient></defs><path fill="#e3a21a" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h5.2l2.6 2h9.2A1.5 1.5 0 0 1 22 7.5V18a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path><path fill="url(#kwR2cj)" d="M2 9a1.5 1.5 0 0 1 1.5-1.5h17A1.5 1.5 0 0 1 22 9v9a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path><path fill="#1482dc" d="M2 15.5h20V18a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path></svg><span class="kw-ind"></span></button><button class="kw-tb" data-kw-app="edge" aria-label="Microsoft Edge" title="Microsoft Edge"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR2kj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd0f5"></stop><stop offset="1" stop-color="#0a5fb4"></stop></linearGradient><linearGradient id="kwR2kjb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2fa84f"></stop><stop offset="1" stop-color="#9be15d"></stop></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#kwR2kj)"></circle><path fill="url(#kwR2kjb)" d="M4.2 15.6C5 11 8.6 8.4 12.6 8.4c3.2 0 5.6 1.9 5.6 4.1 0 1.5-1.2 2.2-2.5 2.2h-4.3c.3 2.6 2.6 4.1 5.3 4.1 1.6 0 3.2-.5 4.6-1.4A10 10 0 0 1 4.2 15.6z"></path><path fill="#fff" fill-opacity=".85" d="M11.3 12.8c.2-1.6 1.2-2.5 2.6-2.5s2.3.9 2.3 2.5z"></path></svg><span class="kw-ind"></span></button><button class="kw-tb" data-kw-app="notepad" aria-label="Notepad" title="Notepad"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR2sj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc4ff"></stop><stop offset="1" stop-color="#1f7fd6"></stop></linearGradient></defs><rect x="4" y="3" width="16" height="19" rx="2.2" fill="url(#kwR2sj)"></rect><rect x="6" y="6.5" width="12" height="13.5" rx="1" fill="#fff"></rect><path d="M8.5 10h7M8.5 13h7M8.5 16h4.5" stroke="#8aa4bd" stroke-width="1.2" stroke-linecap="round"></path><path d="M8 2v3M12 2v3M16 2v3" stroke="#0f5aa6" stroke-width="1.6" stroke-linecap="round"></path></svg><span class="kw-ind"></span></button><button class="kw-tb" data-kw-app="terminal" aria-label="Terminal" title="Terminal"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR34j" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a4a"></stop><stop offset="1" stop-color="#1c1c1c"></stop></linearGradient></defs><rect x="2" y="4" width="20" height="16" rx="3" fill="url(#kwR34j)"></rect><path d="M6.5 9l3 3-3 3M11.5 15.5h5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="kw-ind"></span></button><button class="kw-tb" data-kw-app="settings" aria-label="Settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR3cj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d99a8"></stop><stop offset="1" stop-color="#5a6574"></stop></linearGradient></defs><g fill="url(#kwR3cj)"><circle cx="12" cy="12" r="7.4"></circle><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(0 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(45 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(90 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(135 12 12)"></rect></g><circle cx="12" cy="12" r="3.6" fill="#1f86dc"></circle><circle cx="12" cy="12" r="1.7" fill="#e8f3ff"></circle></svg><span class="kw-ind"></span></button></div><div class="kw-tray"><span class="kw-tray-btn kw-tray-chev" aria-label="Show hidden icons" role="img"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10L8 5.5 12.5 10"></path></svg></span><span class="kw-tray-btn kw-tray-status" aria-label="Network, volume and battery" role="img"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 6.2a9.2 9.2 0 0 1 12.8 0M3.8 8.6a6 6 0 0 1 8.4 0M6 11a2.8 2.8 0 0 1 4 0M8 13.2h.01"></path></svg><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.4L8 3v10L4.4 10H2zM10.5 5.6a3.4 3.4 0 0 1 0 4.8M12.4 3.8a6 6 0 0 1 0 8.4"></path></svg><svg aria-hidden="true" viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="11.5" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.1"></rect><rect x="3" y="6" width="6.4" height="4" rx=".6" fill="currentColor"></rect><path d="M14.4 6.8v2.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg></span><span class="kw-tray-btn kw-clock"><span></span><span></span></span><span class="kw-tray-btn kw-bell" aria-label="Notifications" role="img"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1.2 1.2H2.8zM6.6 14a1.5 1.5 0 0 0 2.8 0"></path></svg></span></div></nav><section class="kw-flyout kw-start" data-kw-cols="6" style="--kw-cols:6;max-height:728px" aria-label="Start" aria-hidden="true"><header class="kw-start-head"><label class="kw-search"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 10.4l4 4M11.6 6.8a4.8 4.8 0 1 1-9.6 0 4.8 4.8 0 0 1 9.6 0z"></path></svg><input placeholder="Search for apps, settings, and documents" value=""/></label><span class="kw-btn kw-phone" aria-label="Phone Link" role="img"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1.5h6a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM7 12.5h2"></path></svg></span></header><div class="kw-start-body"><div class="kw-sect">Pinned</div><div class="kw-grid"><button class="kw-tile kw-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR2ak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd966"></stop><stop offset="1" stop-color="#f5b52e"></stop></linearGradient></defs><path fill="#e3a21a" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h5.2l2.6 2h9.2A1.5 1.5 0 0 1 22 7.5V18a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path><path fill="url(#kwR2ak)" d="M2 9a1.5 1.5 0 0 1 1.5-1.5h17A1.5 1.5 0 0 1 22 9v9a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path><path fill="#1482dc" d="M2 15.5h20V18a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path></svg><span>File Explorer</span></button><button class="kw-tile kw-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR2ik" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd0f5"></stop><stop offset="1" stop-color="#0a5fb4"></stop></linearGradient><linearGradient id="kwR2ikb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2fa84f"></stop><stop offset="1" stop-color="#9be15d"></stop></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#kwR2ik)"></circle><path fill="url(#kwR2ikb)" d="M4.2 15.6C5 11 8.6 8.4 12.6 8.4c3.2 0 5.6 1.9 5.6 4.1 0 1.5-1.2 2.2-2.5 2.2h-4.3c.3 2.6 2.6 4.1 5.3 4.1 1.6 0 3.2-.5 4.6-1.4A10 10 0 0 1 4.2 15.6z"></path><path fill="#fff" fill-opacity=".85" d="M11.3 12.8c.2-1.6 1.2-2.5 2.6-2.5s2.3.9 2.3 2.5z"></path></svg><span>Microsoft Edge</span></button><button class="kw-tile kw-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR2qk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc4ff"></stop><stop offset="1" stop-color="#1f7fd6"></stop></linearGradient></defs><rect x="4" y="3" width="16" height="19" rx="2.2" fill="url(#kwR2qk)"></rect><rect x="6" y="6.5" width="12" height="13.5" rx="1" fill="#fff"></rect><path d="M8.5 10h7M8.5 13h7M8.5 16h4.5" stroke="#8aa4bd" stroke-width="1.2" stroke-linecap="round"></path><path d="M8 2v3M12 2v3M16 2v3" stroke="#0f5aa6" stroke-width="1.6" stroke-linecap="round"></path></svg><span>Notepad</span></button><button class="kw-tile kw-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR32k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a4a"></stop><stop offset="1" stop-color="#1c1c1c"></stop></linearGradient></defs><rect x="2" y="4" width="20" height="16" rx="3" fill="url(#kwR32k)"></rect><path d="M6.5 9l3 3-3 3M11.5 15.5h5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Terminal</span></button><button class="kw-tile kw-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR3ak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d99a8"></stop><stop offset="1" stop-color="#5a6574"></stop></linearGradient></defs><g fill="url(#kwR3ak)"><circle cx="12" cy="12" r="7.4"></circle><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(0 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(45 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(90 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(135 12 12)"></rect></g><circle cx="12" cy="12" r="3.6" fill="#1f86dc"></circle><circle cx="12" cy="12" r="1.7" fill="#e8f3ff"></circle></svg><span>Settings</span></button></div><div class="kw-sect">Recent<span class="kw-sect-btn" role="img" aria-label="Show all">Show all<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"></path></svg></span></div><div class="kw-recent"><span class="kw-rec kw-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path d="M8 10.5h8M8 13.5h8M8 16.5h5" stroke="#2b78d9" stroke-width="1.4" stroke-linecap="round"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#2b78d9"></rect></svg><span>Q4 roadmap draft<small>2h ago</small></span></span><span class="kw-rec kw-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path d="M8 10.5h8M8 13.5h8M8 16.5h5" stroke="#1d8a4e" stroke-width="1.4" stroke-linecap="round"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#1d8a4e"></rect></svg><span>Hiring budget 2027<small>Yesterday at 4:12 PM</small></span></span><span class="kw-rec kw-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path d="M8 10.5h8M8 13.5h8M8 16.5h5" stroke="#d35230" stroke-width="1.4" stroke-linecap="round"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#d35230"></rect></svg><span>Episode builder demo<small>Dec 11</small></span></span><span class="kw-rec kw-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path d="M8 10.5h8M8 13.5h8M8 16.5h5" stroke="#6b6b6b" stroke-width="1.4" stroke-linecap="round"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#6b6b6b"></rect></svg><span>Interview notes<small>Dec 10</small></span></span><span class="kw-rec kw-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path d="M8 10.5h8M8 13.5h8M8 16.5h5" stroke="#d13438" stroke-width="1.4" stroke-linecap="round"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#d13438"></rect></svg><span>Vendor agreement signed<small>Dec 9</small></span></span><span class="kw-rec kw-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path fill="#0f9ad8" d="M7.5 18l3.5-4.5 2.5 3 1.5-2 2.5 3.5z"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#0f9ad8"></rect></svg><span>Screenshot 2026-12-08<small>Dec 8</small></span></span></div><div class="kw-sect">All<span class="kw-sect-btn" role="img" aria-label="View: Category">View: Category<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6L8 10.5 12.5 6"></path></svg></span></div><div class="kw-cats"><div class="kw-cat"><div class="kw-cat-box"><button class="kw-btn" aria-label="File Explorer" title="File Explorer"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR5dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd966"></stop><stop offset="1" stop-color="#f5b52e"></stop></linearGradient></defs><path fill="#e3a21a" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h5.2l2.6 2h9.2A1.5 1.5 0 0 1 22 7.5V18a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path><path fill="url(#kwR5dk)" d="M2 9a1.5 1.5 0 0 1 1.5-1.5h17A1.5 1.5 0 0 1 22 9v9a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path><path fill="#1482dc" d="M2 15.5h20V18a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path></svg></button><button class="kw-btn" aria-label="Notepad" title="Notepad"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR9dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc4ff"></stop><stop offset="1" stop-color="#1f7fd6"></stop></linearGradient></defs><rect x="4" y="3" width="16" height="19" rx="2.2" fill="url(#kwR9dk)"></rect><rect x="6" y="6.5" width="12" height="13.5" rx="1" fill="#fff"></rect><path d="M8.5 10h7M8.5 13h7M8.5 16h4.5" stroke="#8aa4bd" stroke-width="1.2" stroke-linecap="round"></path><path d="M8 2v3M12 2v3M16 2v3" stroke="#0f5aa6" stroke-width="1.6" stroke-linecap="round"></path></svg></button><button class="kw-btn" aria-label="Terminal" title="Terminal"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwRddk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a4a"></stop><stop offset="1" stop-color="#1c1c1c"></stop></linearGradient></defs><rect x="2" y="4" width="20" height="16" rx="3" fill="url(#kwRddk)"></rect><path d="M6.5 9l3 3-3 3M11.5 15.5h5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button class="kw-btn" aria-label="Settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwRhdk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d99a8"></stop><stop offset="1" stop-color="#5a6574"></stop></linearGradient></defs><g fill="url(#kwRhdk)"><circle cx="12" cy="12" r="7.4"></circle><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(0 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(45 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(90 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(135 12 12)"></rect></g><circle cx="12" cy="12" r="3.6" fill="#1f86dc"></circle><circle cx="12" cy="12" r="1.7" fill="#e8f3ff"></circle></svg></button></div><span>Utilities &amp; tools</span></div><div class="kw-cat"><div class="kw-cat-box"><button class="kw-btn" aria-label="Microsoft Edge" title="Microsoft Edge"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR5lk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd0f5"></stop><stop offset="1" stop-color="#0a5fb4"></stop></linearGradient><linearGradient id="kwR5lkb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2fa84f"></stop><stop offset="1" stop-color="#9be15d"></stop></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#kwR5lk)"></circle><path fill="url(#kwR5lkb)" d="M4.2 15.6C5 11 8.6 8.4 12.6 8.4c3.2 0 5.6 1.9 5.6 4.1 0 1.5-1.2 2.2-2.5 2.2h-4.3c.3 2.6 2.6 4.1 5.3 4.1 1.6 0 3.2-.5 4.6-1.4A10 10 0 0 1 4.2 15.6z"></path><path fill="#fff" fill-opacity=".85" d="M11.3 12.8c.2-1.6 1.2-2.5 2.6-2.5s2.3.9 2.3 2.5z"></path></svg></button></div><span>Other</span></div></div></div><footer class="kw-start-foot"><span class="kw-user kw-btn"><span class="kw-avatar">NS</span>Naman Shukla</span><button class="kw-power kw-btn" aria-label="Sleep" title="Sleep"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5v6M4.6 3.6a5.6 5.6 0 1 0 6.8 0"></path></svg></button></footer></section><div class="kw-toasts"></div></div>
+<template id="app-explorer"><div class="kw-app kw-explorer"><div class="kw-tabrow" data-kw-drag="true" data-kw-caption="40"><div class="kw-tab on"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#2f8ce6" d="M8 1.6l6.4 5.2v7.1a.9.9 0 0 1-.9.9H2.5a.9.9 0 0 1-.9-.9V6.8z"></path><path fill="#fff" fill-opacity=".9" d="M6.3 14.8v-4.1h3.4v4.1z"></path></svg><span>Home</span><button class="kw-btn" aria-label="Close tab"><svg aria-hidden="true" viewBox="0 0 10 10" fill="none" stroke="currentColor"><path d="M.6.6l8.8 8.8M9.4.6L.6 9.4" stroke-linecap="round"></path></svg></button></div><button class="kw-btn kw-newtab" aria-label="New tab"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v11M2.5 8h11"></path></svg></button></div><div class="kw-xbody"><div class="kw-addr"><button class="kw-btn" disabled="" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8h-11M7 3.5L2.5 8 7 12.5"></path></svg></button><button class="kw-btn" disabled="" aria-label="Forward"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5"></path></svg></button><button class="kw-btn" disabled="" aria-label="Up"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13.5v-11M3.5 7L8 2.5 12.5 7"></path></svg></button><button class="kw-btn" aria-label="Refresh"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8A5.5 5.5 0 1 1 11.7 3.9M12 1.2v3h-3"></path></svg></button><div class="kw-field"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#2f8ce6" d="M8 1.6l6.4 5.2v7.1a.9.9 0 0 1-.9.9H2.5a.9.9 0 0 1-.9-.9V6.8z"></path><path fill="#fff" fill-opacity=".9" d="M6.3 14.8v-4.1h3.4v4.1z"></path></svg><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-crumb-chev"><path d="M6 3.5L10.5 8 6 12.5"></path></svg><span>Home</span></div><div class="kw-field kw-xsearch"><span style="flex:1">Search Home</span><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 10.4l4 4M11.6 6.8a4.8 4.8 0 1 1-9.6 0 4.8 4.8 0 0 1 9.6 0z"></path></svg></div></div><div class="kw-cmd"><button class="kw-btn kw-new"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v11M2.5 8h11"></path></svg>New<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6L8 10.5 12.5 6"></path></svg></button><span class="kw-sep"></span><button class="kw-btn" disabled="" aria-label="Cut"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5L12 2M10.5 10.5L4 2M4.5 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM11.5 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path></svg></button><button class="kw-btn" disabled="" aria-label="Copy"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5V3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H11M3.5 5h6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></button><button class="kw-btn" disabled="" aria-label="Paste"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h4v2H6zM10 3.5h1.5a1 1 0 0 1 1 1V7M6 3.5H4.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1H7M8.5 8h5v6h-5z"></path></svg></button><button class="kw-btn" disabled="" aria-label="Rename"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h8M2 11h5M12 2.5v11M10.5 2.5h3M10.5 13.5h3"></path></svg></button><button class="kw-btn" disabled="" aria-label="Share"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l3.5 3.5L10 9.5M13.5 6H8a4.5 4.5 0 0 0-4.5 4.5v1"></path></svg></button><button class="kw-btn" disabled="" aria-label="Delete"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9L12 4M6.8 6.5v5M9.2 6.5v5"></path></svg></button><span class="kw-sep"></span><button class="kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5v11M2.5 11L5 13.5 7.5 11M11 13.5v-11M8.5 5L11 2.5 13.5 5"></path></svg>Sort<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6L8 10.5 12.5 6"></path></svg></button><button class="kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3h11v4h-11zM2.5 9.5h4.5v3.5H2.5zM9 9.5h4.5v3.5H9z"></path></svg>View<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6L8 10.5 12.5 6"></path></svg></button><button class="kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12l-4.5 5.5v4.5l-3-1.5v-3z"></path></svg>Filter<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6L8 10.5 12.5 6"></path></svg></button><button class="kw-btn" aria-label="See more"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h.01M8 8h.01M13 8h.01"></path></svg></button><button class="kw-btn kw-right"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v9h-11zM8 3.5v9M9.5 6h2.5M9.5 8.5h2.5"></path></svg>Details</button></div><div class="kw-split"><nav class="kw-nav" aria-label="Navigation pane"><button class="kw-nav-item kw-btn on"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#2f8ce6" d="M8 1.6l6.4 5.2v7.1a.9.9 0 0 1-.9.9H2.5a.9.9 0 0 1-.9-.9V6.8z"></path><path fill="#fff" fill-opacity=".9" d="M6.3 14.8v-4.1h3.4v4.1z"></path></svg>Home</button><button class="kw-nav-item kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.6" fill="#0f9ad8"></rect><path fill="#bfe8ff" d="M3 12l3.4-4 2.4 2.6 1.4-1.4L13 12z"></path><circle cx="11" cy="5.6" r="1.2" fill="#fff"></circle></svg>Gallery</button><button class="kw-nav-item kw-btn exp"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#0f78d4" d="M4.3 13a3 3 0 0 1-.4-6A4.3 4.3 0 0 1 12.2 6a3.5 3.5 0 0 1 .3 7z"></path></svg>OneDrive - Personal</button><hr/><button class="kw-nav-item kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="9" rx="1" fill="#3a96dd"></rect><path fill="#6b6b6b" d="M5.5 13.5h5v1h-5zM7.3 11.5h1.4v2H7.3z"></path></svg>Desktop<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-pin"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></button><button class="kw-nav-item kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#1f9e5a" d="M7 1.5h2v6.2l2.3-2.3 1.4 1.4L8 11.5 3.3 6.8l1.4-1.4L7 7.7z"></path><rect x="2" y="12.5" width="12" height="2" rx=".6" fill="#1f9e5a"></rect></svg>Downloads<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-pin"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></button><button class="kw-nav-item kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#fff" stroke="#8a8a8a" d="M3.5 1.5h6l3 3v10h-9z"></path><path d="M5.5 7.5h5M5.5 9.5h5M5.5 11.5h3.5" stroke="#2b78d9"></path></svg>Documents<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-pin"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></button><button class="kw-nav-item kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.4" fill="#c239b3"></rect><path fill="#f7c8f1" d="M3 12l3.4-4 2.4 2.6 1.4-1.4L13 12z"></path></svg>Pictures<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-pin"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></button><button class="kw-nav-item kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#ca5010" d="M6 3.5l8-2v9.2a2 2 0 1 1-1.4-1.9V4.3L7.4 5.6v6.6a2 2 0 1 1-1.4-1.9z"></path></svg>Music<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-pin"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></button><button class="kw-nav-item kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="9" height="9" rx="1.4" fill="#7a5af8"></rect><path fill="#7a5af8" d="M11.5 7l3-2v6l-3-2z"></path></svg>Videos<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-pin"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></button><hr/><button class="kw-nav-item kw-btn exp"><svg aria-hidden="true" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1" fill="#2f8ce6"></rect><rect x="2.6" y="3.6" width="10.8" height="6.3" fill="#9fd4ff"></rect><path fill="#6b6b6b" d="M5.5 13.5h5v1h-5zM7.3 11h1.4v2.5H7.3z"></path></svg>This PC</button><button class="kw-nav-item kw-btn exp"><svg aria-hidden="true" viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="4" rx=".6" fill="#2f8ce6"></rect><rect x="1.5" y="10.5" width="5" height="4" rx=".6" fill="#2f8ce6"></rect><rect x="9.5" y="10.5" width="5" height="4" rx=".6" fill="#2f8ce6"></rect><path d="M8 5.5v2.5M4 10.5V8h8v2.5" stroke="#6b6b6b" fill="none"></path></svg>Network</button></nav><div class="kw-main"><div class="kw-xsect"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6L8 10.5 12.5 6"></path></svg>Quick access</div><div class="kw-qa"><button class="kw-qa-tile kw-btn"><svg aria-hidden="true" viewBox="0 0 48 48"><defs><linearGradient id="kwR2ajkq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd75e"></stop><stop offset="1" stop-color="#f6b32b"></stop></linearGradient></defs><path fill="#e3a21a" d="M3 9.5A2.5 2.5 0 0 1 5.5 7h11.3l4 3.6h21.7A2.5 2.5 0 0 1 45 13.1V38a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><path fill="url(#kwR2ajkq)" d="M3 16a2.5 2.5 0 0 1 2.5-2.5h37A2.5 2.5 0 0 1 45 16v22a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><rect x="17" y="21" width="14" height="13" rx="2.5" fill="#3a96dd"></rect></svg><span>Desktop<small>Stored locally<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></small></span></button><button class="kw-qa-tile kw-btn"><svg aria-hidden="true" viewBox="0 0 48 48"><defs><linearGradient id="kwR2ijkq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd75e"></stop><stop offset="1" stop-color="#f6b32b"></stop></linearGradient></defs><path fill="#e3a21a" d="M3 9.5A2.5 2.5 0 0 1 5.5 7h11.3l4 3.6h21.7A2.5 2.5 0 0 1 45 13.1V38a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><path fill="url(#kwR2ijkq)" d="M3 16a2.5 2.5 0 0 1 2.5-2.5h37A2.5 2.5 0 0 1 45 16v22a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><rect x="17" y="21" width="14" height="13" rx="2.5" fill="#1f9e5a"></rect></svg><span>Downloads<small>Stored locally<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></small></span></button><button class="kw-qa-tile kw-btn"><svg aria-hidden="true" viewBox="0 0 48 48"><defs><linearGradient id="kwR2qjkq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd75e"></stop><stop offset="1" stop-color="#f6b32b"></stop></linearGradient></defs><path fill="#e3a21a" d="M3 9.5A2.5 2.5 0 0 1 5.5 7h11.3l4 3.6h21.7A2.5 2.5 0 0 1 45 13.1V38a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><path fill="url(#kwR2qjkq)" d="M3 16a2.5 2.5 0 0 1 2.5-2.5h37A2.5 2.5 0 0 1 45 16v22a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><rect x="17" y="21" width="14" height="13" rx="2.5" fill="#6b7b8c"></rect></svg><span>Documents<small>Stored locally<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></small></span></button><button class="kw-qa-tile kw-btn"><svg aria-hidden="true" viewBox="0 0 48 48"><defs><linearGradient id="kwR32jkq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd75e"></stop><stop offset="1" stop-color="#f6b32b"></stop></linearGradient></defs><path fill="#e3a21a" d="M3 9.5A2.5 2.5 0 0 1 5.5 7h11.3l4 3.6h21.7A2.5 2.5 0 0 1 45 13.1V38a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><path fill="url(#kwR32jkq)" d="M3 16a2.5 2.5 0 0 1 2.5-2.5h37A2.5 2.5 0 0 1 45 16v22a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><rect x="17" y="21" width="14" height="13" rx="2.5" fill="#c239b3"></rect></svg><span>Pictures<small>Stored locally<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></small></span></button><button class="kw-qa-tile kw-btn"><svg aria-hidden="true" viewBox="0 0 48 48"><defs><linearGradient id="kwR3ajkq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd75e"></stop><stop offset="1" stop-color="#f6b32b"></stop></linearGradient></defs><path fill="#e3a21a" d="M3 9.5A2.5 2.5 0 0 1 5.5 7h11.3l4 3.6h21.7A2.5 2.5 0 0 1 45 13.1V38a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><path fill="url(#kwR3ajkq)" d="M3 16a2.5 2.5 0 0 1 2.5-2.5h37A2.5 2.5 0 0 1 45 16v22a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><rect x="17" y="21" width="14" height="13" rx="2.5" fill="#ca5010"></rect></svg><span>Music<small>Stored locally<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></small></span></button><button class="kw-qa-tile kw-btn"><svg aria-hidden="true" viewBox="0 0 48 48"><defs><linearGradient id="kwR3ijkq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd75e"></stop><stop offset="1" stop-color="#f6b32b"></stop></linearGradient></defs><path fill="#e3a21a" d="M3 9.5A2.5 2.5 0 0 1 5.5 7h11.3l4 3.6h21.7A2.5 2.5 0 0 1 45 13.1V38a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><path fill="url(#kwR3ijkq)" d="M3 16a2.5 2.5 0 0 1 2.5-2.5h37A2.5 2.5 0 0 1 45 16v22a2.5 2.5 0 0 1-2.5 2.5h-37A2.5 2.5 0 0 1 3 38z"></path><rect x="17" y="21" width="14" height="13" rx="2.5" fill="#7a5af8"></rect></svg><span>Videos<small>Stored locally<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2l4.5 4.5-2 1-2.5 2.5-.5 3L5 9 8 6.5 9 4zM6.5 9.5L2 14"></path></svg></small></span></button></div><div class="kw-seg" role="tablist"><button role="tab" aria-selected="true" class="kw-btn on"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 4.5V8l2.5 1.5"></path></svg>Recent</button><button role="tab" aria-selected="false" class="kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"></path></svg>Favorites</button><button role="tab" aria-selected="false" class="kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 13.5a4.5 4.5 0 0 1 9 0M11 7a2 2 0 1 0 0-4M12 9.5a3.5 3.5 0 0 1 2.5 3.5"></path></svg>Shared</button></div><table class="kw-list"><thead><tr><th>Name</th><th>Date modified</th><th>File location</th></tr></thead><tbody><tr><td><span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path d="M8 10.5h8M8 13.5h8M8 16.5h5" stroke="#2b78d9" stroke-width="1.4" stroke-linecap="round"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#2b78d9"></rect></svg>Q4 roadmap draft</span></td><td>12/13/2026 1:42 PM</td><td>Documents</td></tr><tr><td><span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path d="M8 10.5h8M8 13.5h8M8 16.5h5" stroke="#1d8a4e" stroke-width="1.4" stroke-linecap="round"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#1d8a4e"></rect></svg>Hiring budget 2027</span></td><td>12/12/2026 4:12 PM</td><td>Documents</td></tr><tr><td><span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path d="M8 10.5h8M8 13.5h8M8 16.5h5" stroke="#d35230" stroke-width="1.4" stroke-linecap="round"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#d35230"></rect></svg>Episode builder demo</span></td><td>12/11/2026 10:05 AM</td><td>Desktop</td></tr><tr><td><span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path d="M8 10.5h8M8 13.5h8M8 16.5h5" stroke="#6b6b6b" stroke-width="1.4" stroke-linecap="round"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#6b6b6b"></rect></svg>Interview notes</span></td><td>12/10/2026 3:30 PM</td><td>Documents</td></tr><tr><td><span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path d="M8 10.5h8M8 13.5h8M8 16.5h5" stroke="#d13438" stroke-width="1.4" stroke-linecap="round"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#d13438"></rect></svg>Vendor agreement signed</span></td><td>12/9/2026 9:18 AM</td><td>Downloads</td></tr><tr><td><span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#fff" stroke="#c8c8c8" d="M5.5 2.5h9l4 4v15h-13z"></path><path fill="#e8e8e8" d="M14.5 2.5v4h4z"></path><path fill="#0f9ad8" d="M7.5 18l3.5-4.5 2.5 3 1.5-2 2.5 3.5z"></path><rect x="3" y="11" width="8" height="8" rx="1.2" fill="#0f9ad8"></rect></svg>Screenshot 2026-12-08</span></td><td>12/8/2026 5:47 PM</td><td>Pictures</td></tr></tbody></table></div></div><div class="kw-status kw-xstatus">12 items<span><button class="kw-btn on" aria-label="Details view"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"></path></svg></button><button class="kw-btn" aria-label="Tiles view"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z"></path></svg></button></span></div></div></div></template>
+<template id="app-edge"><div class="kw-app"><div class="kw-bar"><button class="kw-btn" disabled="" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8h-11M7 3.5L2.5 8 7 12.5"></path></svg></button><button class="kw-btn" aria-label="Refresh"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8A5.5 5.5 0 1 1 11.7 3.9M12 1.2v3h-3"></path></svg></button><div class="kw-field"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 10.4l4 4M11.6 6.8a4.8 4.8 0 1 1-9.6 0 4.8 4.8 0 0 1 9.6 0z"></path></svg><span>Search or enter web address</span></div></div><div class="kw-page"><label class="kw-web-search"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 10.4l4 4M11.6 6.8a4.8 4.8 0 1 1-9.6 0 4.8 4.8 0 0 1 9.6 0z"></path></svg><input placeholder="Search the web"/></label></div></div></template>
+<template id="app-notepad"><div class="kw-app"><div class="kw-menubar"><button class="kw-btn">File</button><button class="kw-btn">Edit</button><button class="kw-btn">View</button></div><textarea class="kw-notepad" spellCheck="false" aria-label="Text editor">Casuro - notes for this week
 
 - Review the Q4 roadmap draft
 - Record the episode builder demo
 - Send the hiring plan to the team
 
-Anything typed here stays in this window.</textarea>
-    <div class="status">Ln 1, Col 1<span>100%</span><span>Windows (CRLF)</span><span>UTF-8</span></div></div>` },
-  { id: "terminal", name: "Terminal", w: 760, h: 460, body: () => `<div class="app term">
-    <div class="tabs"><span class="tab">${icon("terminal")}Windows PowerShell</span></div>
-    <pre tabindex="0" aria-label="Terminal">${TERM_HEAD}${PROMPT}<span class="caret"></span></pre></div>` },
-  { id: "settings", name: "Settings", w: 720, h: 400, body: () => `<div class="app st"><div class="st-body"><h1>Personalization</h1>
-      <div class="card">${line("M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 2v12")}<div>Choose your mode<small>Change the colors that appear in Windows</small></div>
-        ${["light", "dark"].map(t => `<label><input type="radio" class="theme-radio" name="mode${uid}" value="${t}"${document.documentElement.dataset.theme === t ? " checked" : ""}>${t === "light" ? "Light" : "Dark"}</label>`).join("")}</div>
-      <div class="card">${line("M1.5 4a1.5 1.5 0 0 1 1.5-1.5h10A1.5 1.5 0 0 1 14.5 4v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12zM1.5 11l4-4 3 3 2-2 4 4")}<div>Background<small>Bloom</small></div></div></div></div>` }
+Anything typed here stays in this window.</textarea><div class="kw-status"><span>Ln 1, Col 1</span><span>100%</span><span>Windows (CRLF)</span><span>UTF-8</span></div></div></template>
+<template id="app-terminal"><div class="kw-app kw-term"><div class="kw-tabs"><span class="kw-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR1cq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a4a"></stop><stop offset="1" stop-color="#1c1c1c"></stop></linearGradient></defs><rect x="2" y="4" width="20" height="16" rx="3" fill="url(#kwR1cq)"></rect><path d="M6.5 9l3 3-3 3M11.5 15.5h5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>Windows PowerShell</span></div><pre tabindex="0" aria-label="Terminal">Windows PowerShell
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS C:\Users\naman&gt; <span class="kw-caret"></span></pre></div></template>
+<template id="app-settings"><div class="kw-app kw-settings"><div class="kw-s-title" data-kw-drag="true" data-kw-caption="48"><span><button class="kw-btn" disabled="" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8h-11M7 3.5L2.5 8 7 12.5"></path></svg></button><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR9cq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d99a8"></stop><stop offset="1" stop-color="#5a6574"></stop></linearGradient></defs><g fill="url(#kwR9cq)"><circle cx="12" cy="12" r="7.4"></circle><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(0 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(45 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(90 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(135 12 12)"></rect></g><circle cx="12" cy="12" r="3.6" fill="#1f86dc"></circle><circle cx="12" cy="12" r="1.7" fill="#e8f3ff"></circle></svg>Settings</span><label class="kw-s-search"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2.5l1.1 3 3 1.1-3 1.1L7 10.8 5.9 7.7l-3-1.1 3-1.1zM12 9.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"></path></svg><span>Get help with changing your settings</span></label><span></span></div><div class="kw-s-split"><nav class="kw-s-nav" aria-label="Settings"><div class="kw-s-me"><span class="kw-avatar">NS</span><span><b>Naman Shukla</b><small>Local account</small></span></div><button class="kw-s-item kw-btn"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill="#e8873a" d="M10 2.2l7.5 6.1V17a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V8.3z"></path><path fill="#fff" fill-opacity=".85" d="M8 18v-5h4v5z"></path></svg>Home</button><button class="kw-s-item kw-btn"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="10" rx="1.2" fill="#2f8ce6"></rect><rect x="3.2" y="5.2" width="13.6" height="7.6" fill="#62b4ff"></rect><path fill="#7a7a7a" d="M7 16.5h6v1.2H7z"></path></svg>System</button><button class="kw-s-item kw-btn"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 6.5l8 7-4 3.5v-14l4 3.5-8 7" fill="none" stroke="#1b78e0" stroke-width="1.8" stroke-linejoin="round"></path></svg>Bluetooth &amp; devices</button><button class="kw-s-item kw-btn"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill="#2f8ce6" d="M10 16.5L1.8 8a11.6 11.6 0 0 1 16.4 0z"></path><path fill="#9fd4ff" d="M10 16.5L5.2 11.4a6.8 6.8 0 0 1 9.6 0z"></path></svg>Network &amp; internet</button><button class="kw-s-item kw-btn on" aria-current="page"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill="#e8873a" d="M3 17c0-2.2 1.3-3.6 3-3.6s2.4 1.2 2.4 2.4c0 1.6-1.7 2.2-5.4 1.2z"></path><path fill="#7a7a7a" d="M7.4 12.2L15.8 3a1.2 1.2 0 0 1 1.7 1.7l-9.1 8.5z"></path></svg>Personalization</button><button class="kw-s-item kw-btn"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1" fill="#5b6b7c"></rect><rect x="11" y="2.5" width="6.5" height="6.5" rx="1" fill="#5b6b7c"></rect><rect x="2.5" y="11" width="6.5" height="6.5" rx="1" fill="#5b6b7c"></rect><rect x="11" y="11" width="6.5" height="6.5" rx="1" fill="#2f8ce6"></rect></svg>Apps</button><button class="kw-s-item kw-btn"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="6.5" r="4" fill="#2ca86e"></circle><path fill="#2ca86e" d="M2.5 18a7.5 6 0 0 1 15 0z"></path></svg>Accounts</button><button class="kw-s-item kw-btn"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#2f8ce6"></circle><path d="M2.5 10h15M10 2c2.2 2.4 2.2 13.6 0 16M10 2c-2.2 2.4-2.2 13.6 0 16" stroke="#bfe3ff" fill="none"></path></svg>Time &amp; language</button><button class="kw-s-item kw-btn"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill="#7a7a7a" d="M5.5 5.5h9a4 4 0 0 1 3.9 4.9l-.8 3.6a1.8 1.8 0 0 1-3 .8L12.5 12h-5l-2.1 2.8a1.8 1.8 0 0 1-3-.8l-.8-3.6a4 4 0 0 1 3.9-4.9z"></path><path d="M6.5 8v3M5 9.5h3" stroke="#fff" stroke-linecap="round"></path><circle cx="13.5" cy="9.5" r="1" fill="#fff"></circle></svg>Gaming</button><button class="kw-s-item kw-btn"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="3.5" r="1.8" fill="#1b78e0"></circle><path d="M3.5 6.8l6.5 1.4 6.5-1.4M10 8.2v4.3l-3 5M10 12.5l3 5" fill="none" stroke="#1b78e0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Accessibility</button><button class="kw-s-item kw-btn"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill="#7a7a7a" d="M10 1.8l7 2.6v5.2c0 4.3-3 7.4-7 8.6-4-1.2-7-4.3-7-8.6V4.4z"></path><path fill="#b0b0b0" d="M10 1.8v16.4c-4-1.2-7-4.3-7-8.6V4.4z"></path></svg>Privacy &amp; security</button><button class="kw-s-item kw-btn"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M16.2 8.2A6.5 6.5 0 0 0 4.4 6.4M3.8 11.8a6.5 6.5 0 0 0 11.8 1.8" fill="none" stroke="#1b78e0" stroke-width="2" stroke-linecap="round"></path><path fill="#1b78e0" d="M17 3.5v5.2h-5.2zM3 16.5v-5.2h5.2z"></path></svg>Windows Update</button></nav><main class="kw-s-page"><h1>Personalization</h1><div class="kw-s-hero"><span class="kw-s-thumb" style="background:linear-gradient(135deg, #c6d9ec, #1f78f0 60%, #0a3fc4)"></span><div><p>Select a theme to apply</p><div class="kw-s-themes"><button class="on" style="background:linear-gradient(135deg, #c6d9ec, #1f78f0 60%, #0a3fc4)" aria-label="Theme 1"></button><button class="" style="background:linear-gradient(135deg, #0b1a3a, #0d47c2 60%, #3c8cf0)" aria-label="Theme 2"></button><button class="" style="background:linear-gradient(135deg, #f6e3c9, #e0915a)" aria-label="Theme 3"></button><button class="" style="background:linear-gradient(135deg, #cfe7d6, #3f8f64)" aria-label="Theme 4"></button><button class="" style="background:linear-gradient(135deg, #e9dcf5, #8a5cc7)" aria-label="Theme 5"></button><button class="" style="background:linear-gradient(135deg, #3b3b3b, #121212)" aria-label="Theme 6"></button></div></div></div><div class="kw-card kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4a1.5 1.5 0 0 1 1.5-1.5h10A1.5 1.5 0 0 1 14.5 4v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12zM1.5 11l4-4 3 3 2-2 4 4"></path></svg><div>Background<small>Background image, color, slideshow</small></div><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-go"><path d="M6 3.5L10.5 8 6 12.5"></path></svg></div><div class="kw-card open"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 2v12"></path></svg><div>Colors<small>Accent color, transparency effects, color theme</small></div><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-go"><path d="M3.5 10L8 5.5 12.5 10"></path></svg></div><div class="kw-card sub last"><div>Choose your mode<small>Change the colors that appear in Windows and your apps</small></div><span class="kw-combo"><select aria-label="Choose your mode"><option value="light" selected="">Light</option><option value="dark">Dark</option></select><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6L8 10.5 12.5 6"></path></svg></span></div><div class="kw-card kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4a1.5 1.5 0 0 1 1.5-1.5h10A1.5 1.5 0 0 1 14.5 4v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12zM1.5 11l4-4 3 3 2-2 4 4"></path></svg><div>Themes<small>Install, create, manage</small></div><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-go"><path d="M6 3.5L10.5 8 6 12.5"></path></svg></div><div class="kw-card kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4a1.5 1.5 0 0 1 1.5-1.5h10A1.5 1.5 0 0 1 14.5 4v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12zM1.5 11l4-4 3 3 2-2 4 4"></path></svg><div>Lock screen<small>Lock screen images, apps, animations</small></div><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-go"><path d="M6 3.5L10.5 8 6 12.5"></path></svg></div><div class="kw-card kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4a1.5 1.5 0 0 1 1.5-1.5h10A1.5 1.5 0 0 1 14.5 4v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12zM1.5 11l4-4 3 3 2-2 4 4"></path></svg><div>Text input<small>Touch keyboard, voice typing, emoji and more, input method editor</small></div><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-go"><path d="M6 3.5L10.5 8 6 12.5"></path></svg></div><div class="kw-card kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4a1.5 1.5 0 0 1 1.5-1.5h10A1.5 1.5 0 0 1 14.5 4v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12zM1.5 11l4-4 3 3 2-2 4 4"></path></svg><div>Start<small>Recent apps and items, folders</small></div><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-go"><path d="M6 3.5L10.5 8 6 12.5"></path></svg></div><div class="kw-card kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4a1.5 1.5 0 0 1 1.5-1.5h10A1.5 1.5 0 0 1 14.5 4v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12zM1.5 11l4-4 3 3 2-2 4 4"></path></svg><div>Taskbar<small>Taskbar behaviors, system pins</small></div><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-go"><path d="M6 3.5L10.5 8 6 12.5"></path></svg></div><div class="kw-card kw-btn"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4a1.5 1.5 0 0 1 1.5-1.5h10A1.5 1.5 0 0 1 14.5 4v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12zM1.5 11l4-4 3 3 2-2 4 4"></path></svg><div>Fonts<small>Install, manage</small></div><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" class="kw-go"><path d="M6 3.5L10.5 8 6 12.5"></path></svg></div></main></div></div></template>
+<template id="icon-explorer"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd966"></stop><stop offset="1" stop-color="#f5b52e"></stop></linearGradient></defs><path fill="#e3a21a" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h5.2l2.6 2h9.2A1.5 1.5 0 0 1 22 7.5V18a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path><path fill="url(#kwR0)" d="M2 9a1.5 1.5 0 0 1 1.5-1.5h17A1.5 1.5 0 0 1 22 9v9a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path><path fill="#1482dc" d="M2 15.5h20V18a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"></path></svg></template>
+<template id="icon-edge"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd0f5"></stop><stop offset="1" stop-color="#0a5fb4"></stop></linearGradient><linearGradient id="kwR0b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2fa84f"></stop><stop offset="1" stop-color="#9be15d"></stop></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#kwR0)"></circle><path fill="url(#kwR0b)" d="M4.2 15.6C5 11 8.6 8.4 12.6 8.4c3.2 0 5.6 1.9 5.6 4.1 0 1.5-1.2 2.2-2.5 2.2h-4.3c.3 2.6 2.6 4.1 5.3 4.1 1.6 0 3.2-.5 4.6-1.4A10 10 0 0 1 4.2 15.6z"></path><path fill="#fff" fill-opacity=".85" d="M11.3 12.8c.2-1.6 1.2-2.5 2.6-2.5s2.3.9 2.3 2.5z"></path></svg></template>
+<template id="icon-notepad"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc4ff"></stop><stop offset="1" stop-color="#1f7fd6"></stop></linearGradient></defs><rect x="4" y="3" width="16" height="19" rx="2.2" fill="url(#kwR0)"></rect><rect x="6" y="6.5" width="12" height="13.5" rx="1" fill="#fff"></rect><path d="M8.5 10h7M8.5 13h7M8.5 16h4.5" stroke="#8aa4bd" stroke-width="1.2" stroke-linecap="round"></path><path d="M8 2v3M12 2v3M16 2v3" stroke="#0f5aa6" stroke-width="1.6" stroke-linecap="round"></path></svg></template>
+<template id="icon-terminal"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a4a"></stop><stop offset="1" stop-color="#1c1c1c"></stop></linearGradient></defs><rect x="2" y="4" width="20" height="16" rx="3" fill="url(#kwR0)"></rect><path d="M6.5 9l3 3-3 3M11.5 15.5h5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></template>
+<template id="icon-settings"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="kwR0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d99a8"></stop><stop offset="1" stop-color="#5a6574"></stop></linearGradient></defs><g fill="url(#kwR0)"><circle cx="12" cy="12" r="7.4"></circle><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(0 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(45 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(90 12 12)"></rect><rect x="10.3" y="1.6" width="3.4" height="20.8" rx="1" transform="rotate(135 12 12)"></rect></g><circle cx="12" cy="12" r="3.6" fill="#1f86dc"></circle><circle cx="12" cy="12" r="1.7" fill="#e8f3ff"></circle></svg></template>
+<script>
+/* The desktop's behaviour, in plain JavaScript: the same window manager, taskbar, Start and Settings as the React kit (desktops/windows/). */
+const root = document.getElementById("kw");
+const $ = (s, el = root) => el.querySelector(s);
+const $$ = (s, el = root) => [...el.querySelectorAll(s)];
+const TASKBAR = 48;
+let uid = 0;
+/* Gradient ids must stay unique per copy: suffix every id and url(#id) in a cloned piece of markup */
+const uniq = html => { const k = "c" + ++uid; return html.replace(/id="(kw[^"]*)"/g, `id="$1${k}"`).replace(/url\(#(kw[^)]*)\)/g, `url(#$1${k})`); };
+const tpl = id => uniq(document.getElementById(id).innerHTML);
+const CAP = {
+  min: '<svg aria-hidden="true" viewBox="0 0 10 10" fill="none" stroke="currentColor"><path d="M0 5.5h10"></path></svg>',
+  max: '<svg aria-hidden="true" viewBox="0 0 10 10" fill="none" stroke="currentColor"><rect x=".5" y=".5" width="9" height="9" rx="1.2"></rect></svg>',
+  restore: '<svg aria-hidden="true" viewBox="0 0 10 10" fill="none" stroke="currentColor"><rect x=".5" y="2.5" width="7" height="7" rx="1"></rect><path d="M2.5 2.5v-.8A1.2 1.2 0 0 1 3.7.5h4.6a1.2 1.2 0 0 1 1.2 1.2v4.6a1.2 1.2 0 0 1-1.2 1.2h-.8"></path></svg>',
+  close: '<svg aria-hidden="true" viewBox="0 0 10 10" fill="none" stroke="currentColor"><path d="M.6.6l8.8 8.8M9.4.6L.6 9.4" stroke-linecap="round"></path></svg>',
+};
+const APPS = [
+  { id: "explorer", name: "File Explorer", w: 1040, h: 640, own: true },
+  { id: "edge", name: "Microsoft Edge", w: 1040, h: 660 },
+  { id: "notepad", name: "Notepad", w: 720, h: 480 },
+  { id: "terminal", name: "Terminal", w: 760, h: 460 },
+  { id: "settings", name: "Settings", w: 1040, h: 700, own: true },
 ];
 const BY_ID = Object.fromEntries(APPS.map(a => [a.id, a]));
-
-function wireApp(root, id) {
-  if (id === "settings") root.querySelectorAll(".theme-radio").forEach(r => r.addEventListener("change", () => setTheme(r.value)));
-  if (id === "explorer") root.querySelector(".files").addEventListener("click", e => root.querySelectorAll(".file").forEach(f => f.classList.toggle("sel", f === e.target.closest(".file"))));
-}
+const BY_NAME = Object.fromEntries(APPS.map(a => [a.name, a]));
 
 /* ---------- Window manager ---------- */
-const TB_H = 48;
-const WM = { wins: new Map(), z: 10, active: null, n: 0 };
-const desk = () => ({ w: innerWidth, h: innerHeight - TB_H });
+const WM = { wins: new Map(), z: 0, active: null, n: 0 };
+const desk = () => ({ w: root.clientWidth, h: root.clientHeight - TASKBAR });
 
 function openApp(id) {
-  closeFlyouts();
+  setStart(false);
   const w = WM.wins.get(id);
   if (w) return w.min ? restore(w) : focus(w);
   const app = BY_ID[id], el = document.createElement("section");
-  el.className = "win";
+  const caps = `<span class="kw-caps"><button class="kw-cap" aria-label="Minimize">${CAP.min}</button><button class="kw-cap" aria-label="Maximize">${CAP.max}</button><button class="kw-cap close" aria-label="Close">${CAP.close}</button></span>`;
+  const content = `<div class="kw-content">${tpl("app-" + id)}</div>`;
+  el.className = "kw-win" + (app.own ? " kw-own" : "");
+  el.dataset.kwWindow = id;
   el.setAttribute("aria-label", app.name);
-  el.innerHTML = `<header class="titlebar"><span class="t-ic">${icon(id)}</span><span class="t-name">${esc(app.name)}</span><button class="cap min" aria-label="Minimize">${G.min}</button><button class="cap max" aria-label="Maximize">${G.max}</button><button class="cap close" aria-label="Close">${G.close}</button></header>
-    <div class="wbody">${app.body()}</div>${["n", "s", "e", "w", "ne", "nw", "se", "sw"].map(d => `<div class="rz rz-${d}" data-dir="${d}"></div>`).join("")}`;
+  el.innerHTML = (app.own ? content + caps : `<header class="kw-titlebar"><span class="kw-t-ic">${tpl("icon-" + id)}</span><span class="kw-t-name">${app.name}</span>${caps}</header>${content}`) +
+    ["n", "s", "e", "w", "ne", "nw", "se", "sw"].map(d => `<div class="kw-rz kw-rz-${d}" data-dir="${d}"></div>`).join("");
   const d = desk(), W = Math.min(app.w, d.w - 80), H = Math.min(app.h, d.h - 48), k = WM.n++ % 6;
   Object.assign(el.style, { left: Math.max(8, Math.round((d.w - W) / 2) - 80 + k * 32) + "px", top: Math.max(8, Math.min(40 + k * 30, d.h - H - 8)) + "px", width: W + "px", height: H + "px" });
-  $("#windows").append(el);
+  $(".kw-desktop").append(el);
   const win = { id, el, min: false, max: false, prev: null };
   WM.wins.set(id, win);
-  wireWin(win);
+  wireWin(win, app.own);
   wireApp(el, id);
   focus(win);
 }
@@ -325,67 +460,70 @@ function focus(w) {
 }
 const topWin = () => [...WM.wins.values()].filter(w => !w.min).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0] || null;
 
-function wireWin(w) {
-  const el = w.el, tb = el.querySelector(".titlebar");
+/* A window whose content draws its own title area: its data-kw-drag parts move the window */
+const isDragArea = t => !!t.closest("[data-kw-drag]") && !t.closest("button, input, select, textarea, a, [data-kw-nodrag]");
+function wireWin(w, own) {
+  const el = w.el, bar = own ? $(".kw-content", el) : $(".kw-titlebar", el);
+  const draggable = e => own ? isDragArea(e.target) : !e.target.closest(".kw-cap");
   el.addEventListener("pointerdown", () => { if (WM.active !== w.id) focus(w); }, true);
-  tb.addEventListener("dblclick", e => { if (!e.target.closest(".cap")) toggleMax(w); });
-  tb.addEventListener("pointerdown", e => { if (e.button === 0 && !e.target.closest(".cap")) drag(w, e); });
-  el.querySelector(".min").onclick = () => minimize(w);
-  el.querySelector(".max").onclick = () => toggleMax(w);
-  el.querySelector(".close").onclick = () => closeWin(w);
-  el.querySelectorAll(".rz").forEach(h => h.addEventListener("pointerdown", e => resize(w, e, h.dataset.dir)));
+  bar.addEventListener("dblclick", e => { if (draggable(e)) toggleMax(w); });
+  bar.addEventListener("pointerdown", e => { if (e.button === 0 && draggable(e)) drag(w, e); });
+  const [min, max, close] = $$(".kw-cap", el);
+  min.onclick = () => minimize(w);
+  max.onclick = () => toggleMax(w);
+  close.onclick = () => closeWin(w);
+  $$(".kw-rz", el).forEach(h => h.addEventListener("pointerdown", e => resize(w, e, h.dataset.dir)));
 }
 
 /* Pointer-captured gesture: calls move(dx, dy, event) until release, then done() */
-function gesture(e, move, done = () => {}, cls = "") {
+function gesture(e, cursor, move, done = () => {}) {
   const t = e.currentTarget, sx = e.clientX, sy = e.clientY;
   t.setPointerCapture(e.pointerId);
-  document.body.classList.add("dragging", ...cls.split(" ").filter(Boolean));
+  root.classList.add("kw-gesture");
+  root.dataset.cursor = cursor;
   const mv = ev => move(ev.clientX - sx, ev.clientY - sy, ev);
-  const up = () => { t.removeEventListener("pointermove", mv); t.removeEventListener("pointerup", up); t.removeEventListener("pointercancel", up); document.body.className = ""; done(); };
+  const up = () => { t.removeEventListener("pointermove", mv); t.removeEventListener("pointerup", up); t.removeEventListener("pointercancel", up); root.classList.remove("kw-gesture"); delete root.dataset.cursor; done(); };
   t.addEventListener("pointermove", mv); t.addEventListener("pointerup", up); t.addEventListener("pointercancel", up);
 }
 function drag(w, e) {
   const el = w.el;
   let ox = el.offsetLeft, oy = el.offsetTop, moved = false, snap = false;
-  gesture(e, (dx, dy, ev) => {
+  gesture(e, "move", (dx, dy, ev) => {
     if (!moved && Math.hypot(dx, dy) < 4) return;
-    if (!moved && w.max) { const r = e.clientX / innerWidth; unmax(w, false); ox = Math.round(e.clientX - el.offsetWidth * r); oy = 0; }
+    if (!moved && w.max) { const r = e.clientX / root.clientWidth; setMax(w, false, false); ox = Math.round(e.clientX - el.offsetWidth * r); oy = 0; }
     moved = true;
     const d = desk();
     el.style.left = Math.min(Math.max(ox + dx, 96 - el.offsetWidth), d.w - 96) + "px";
     el.style.top = Math.min(Math.max(oy + dy, 0), d.h - 40) + "px";
-    snap = ev.clientY <= 2;
-  }, () => snap && maximize(w));
+    snap = ev.clientY - root.getBoundingClientRect().top <= 2;
+  }, () => snap && setMax(w, true));
 }
 function resize(w, e, dir) {
   if (e.button !== 0) return;
   e.stopPropagation();
   const el = w.el, r = { l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, MW = 360, MH = 240;
-  gesture(e, (dx, dy) => {
+  gesture(e, dir, (dx, dy) => {
     let { l, t, w: W, h: H } = r;
     if (dir.includes("e")) W = Math.max(MW, r.w + dx);
     if (dir.includes("s")) H = Math.max(MH, Math.min(r.h + dy, desk().h - r.t));
     if (dir.includes("w")) { W = Math.max(MW, r.w - dx); l = r.l + r.w - W; }
     if (dir.includes("n")) { H = Math.max(MH, r.h - Math.max(dy, -r.t)); t = r.t + r.h - H; }
     Object.assign(el.style, { left: l + "px", top: t + "px", width: W + "px", height: H + "px" });
-  }, undefined, "rz-" + dir);
+  });
 }
-
-function animateBox(w) { w.el.classList.add("anim"); clearTimeout(w.t); w.t = setTimeout(() => w.el.classList.remove("anim"), 240); }
 function setMax(w, on, animate = true) {
   if (w.max === on) return;
   w.max = on;
-  if (animate) animateBox(w);
+  if (animate) { w.el.classList.add("anim"); clearTimeout(w.t); w.t = setTimeout(() => w.el.classList.remove("anim"), 240); }
   const s = w.el.style;
-  if (on) { w.prev = { left: s.left, top: s.top, width: s.width, height: s.height }; Object.assign(s, { left: "0px", top: "0px", width: "100%", height: "100%" }); }
+  if (on) { w.prev = { left: s.left, top: s.top, width: s.width, height: s.height }; Object.assign(s, { left: "", top: "", width: "", height: "" }); }
   else Object.assign(s, w.prev);
   w.el.classList.toggle("max", on);
-  const b = w.el.querySelector(".max");
-  b.innerHTML = on ? G.restore : G.max;
+  const b = $$(".kw-cap", w.el)[1];
+  b.innerHTML = on ? CAP.restore : CAP.max;
   b.setAttribute("aria-label", on ? "Restore down" : "Maximize");
 }
-const maximize = w => setMax(w, true), unmax = (w, a) => setMax(w, false, a), toggleMax = w => setMax(w, !w.max);
+const toggleMax = w => setMax(w, !w.max);
 
 /* Minimize and restore fly the window to and from its taskbar button */
 function flyTo(w, out) {
@@ -411,10 +549,38 @@ function closeWin(w) {
   focus(WM.active === w.id ? topWin() : WM.wins.get(WM.active));
 }
 
+/* ---------- Placeholder apps ---------- */
+function wireApp(el, id) {
+  if (id === "settings") {
+    const select = $(".kw-combo select", el);
+    select.value = root.dataset.theme;
+    select.addEventListener("change", () => setTheme(select.value));
+    const h1 = $("h1", el), page = [...h1.parentElement.children].filter(c => c !== h1);
+    $$(".kw-s-item", el).forEach(b => b.addEventListener("click", () => {
+      $$(".kw-s-item", el).forEach(o => { o.classList.toggle("on", o === b); o.toggleAttribute("aria-current", o === b); });
+      h1.textContent = b.textContent;
+      page.forEach(p => (p.hidden = b.textContent !== "Personalization"));
+    }));
+    const thumbs = $$(".kw-s-themes button", el);
+    const pick = t => {
+      thumbs.forEach(o => o.classList.toggle("on", o === t));
+      $(".kw-s-thumb", el).style.background = t.style.background;
+    };
+    // Settings opens on the theme that matches the mode: the light one, or the dark one in dark mode
+    pick(thumbs[root.dataset.theme === "dark" ? 1 : 0]);
+    thumbs.forEach(t => t.addEventListener("click", () => pick(t)));
+  }
+  if (id === "explorer") {
+    const tabs = $$(".kw-seg .kw-btn", el), rows = $$(".kw-list tbody tr", el);
+    tabs.forEach((t, i) => t.addEventListener("click", () => {
+      tabs.forEach(o => { o.classList.toggle("on", o === t); o.setAttribute("aria-selected", o === t); });
+      rows.forEach((r, j) => (r.hidden = i === 2 || (i === 1 && j > 1)));
+    }));
+  }
+}
+
 /* ---------- Taskbar ---------- */
-const tbBtn = id => $(`#tbCenter [data-app="${id}"]`);
-$("#tbCenter").innerHTML = `<button class="tb-btn" id="startBtn" aria-label="Start">${icon("start")}</button><button class="tb-btn tb-search" id="searchBtn" aria-label="Search">${G.search}<span>Search</span></button>` +
-  APPS.map(a => `<button class="tb-btn" data-app="${a.id}" aria-label="${a.name}">${icon(a.id)}<span class="ind"></span></button>`).join("");
+const tbBtn = id => $(`.kw-taskbar [data-kw-app="${id}"]`);
 function renderTaskbar() {
   APPS.forEach(({ id }) => {
     const w = WM.wins.get(id), b = tbBtn(id);
@@ -422,87 +588,104 @@ function renderTaskbar() {
     b.classList.toggle("active", !!w && !w.min && WM.active === id);
   });
 }
-$("#tbCenter").addEventListener("click", e => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  if (b.id === "startBtn" || b.id === "searchBtn") return toggleStart(b.id === "searchBtn" || undefined);
-  closeFlyouts();
-  const w = WM.wins.get(b.dataset.app);
-  if (!w) openApp(b.dataset.app);
+$$(".kw-taskbar [data-kw-app]").forEach(b => b.addEventListener("click", () => {
+  setStart(false);
+  const w = WM.wins.get(b.dataset.kwApp);
+  if (!w) openApp(b.dataset.kwApp);
   else if (w.min) restore(w);
   else if (WM.active === w.id) minimize(w);
   else focus(w);
-});
+}));
+const startBtn = $(".kw-tb.kw-start-btn");
+startBtn.addEventListener("click", () => setStart(!start.classList.contains("open")));
+$(".kw-tb-search").addEventListener("click", () => setStart(true));
 function tick() {
-  const now = new Date();
-  $("#clockTime").textContent = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-  $("#clockDate").textContent = now.toLocaleDateString("en-US");
+  const now = new Date(), [t, d] = $$(".kw-clock > span");
+  t.textContent = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  d.textContent = now.toLocaleDateString("en-US");
 }
 tick(); setInterval(tick, 1000);
 
 /* ---------- Start ---------- */
-const tiles = list => list.map(a => `<button class="tile fbtn" data-app="${a.id}">${icon(a.id)}<span>${a.name}</span></button>`).join("");
-const matches = q => APPS.filter(a => a.name.toLowerCase().includes(q.trim().toLowerCase()));
-function renderGrid(q, grid, title) {
-  const m = matches(q);
-  $(title).textContent = q.trim() ? "Best match" : "Pinned";
-  $(grid).innerHTML = m.length ? tiles(m) : `<p class="no-results">No results for "${esc(q.trim())}"</p>`;
-  if (q.trim()) $(grid).firstElementChild.classList.add("hit");
+const start = $(".kw-start"), body = $(".kw-start-body", start), input = $(".kw-search input", start);
+const home = body.innerHTML;
+const tile = (a, hit) => `<button class="kw-tile kw-btn${hit ? " hit" : ""}" data-app="${a.id}">${tpl("icon-" + a.id)}<span>${a.name}</span></button>`;
+function layoutStart() {
+  // Start's "Automatic" size: 8 columns of pins on large screens, 6 on smaller ones
+  const big = root.clientWidth >= 1600 && root.clientHeight >= 1000;
+  start.style.setProperty("--kw-cols", big ? 8 : 6);
+  start.dataset.kwCols = big ? 8 : 6;
+  start.style.maxHeight = Math.min(864, Math.max(320, root.clientHeight - TASKBAR - 24)) + "px";
 }
-function toggleStart(force) {
-  const open = force ?? !$("#start").classList.contains("open");
-  closeFlyouts();
-  if (!open) return;
-  $("#start").classList.add("open");
-  $("#startBtn").classList.add("open");
-  $("#startQ").value = "";
-  renderGrid("", "#pinned", "#startTitle");
-  setTimeout(() => $("#startQ").focus(), 30);
+function search(q) {
+  q = q.trim().toLowerCase();
+  if (!q) { body.innerHTML = home; return layoutStart(); }
+  const m = APPS.filter(a => a.name.toLowerCase().includes(q));
+  body.innerHTML = `<div class="kw-sect">Best match</div><div class="kw-grid">${m.length ? m.map((a, i) => tile(a, i === 0)).join("") : `<p class="kw-empty">No results for "${q.replace(/[&<>"]/g, "")}"</p>`}</div>`;
 }
-function closeFlyouts() {
-  $("#start").classList.remove("open");
-  $("#startBtn").classList.remove("open");
-  $("#startQ").blur();
+function setStart(open) {
+  start.classList.toggle("open", open);
+  startBtn.classList.toggle("open", open);
+  start.setAttribute("aria-hidden", !open);
+  if (!open) return input.blur();
+  input.value = "";
+  search("");
+  body.scrollTo(0, 0);
+  setTimeout(() => input.focus(), 30);
 }
-$("#startQ").addEventListener("input", e => renderGrid(e.target.value, "#pinned", "#startTitle"));
-$("#startQ").addEventListener("keydown", e => { if (e.key === "Enter" && matches(e.target.value)[0]) openApp(matches(e.target.value)[0].id); });
-$("#start").addEventListener("click", e => { const t = e.target.closest("[data-app]"); if (t) openApp(t.dataset.app); });
-document.addEventListener("pointerdown", e => {
-  if (!e.target.closest("#start, #startBtn, #searchBtn")) closeFlyouts();
+input.addEventListener("input", () => search(input.value));
+input.addEventListener("keydown", e => {
+  const first = APPS.find(a => a.name.toLowerCase().includes(input.value.trim().toLowerCase()));
+  if (e.key === "Enter" && first) openApp(first.id);
+});
+start.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || !body.contains(b)) return;
+  const app = BY_ID[b.dataset.app] || BY_NAME[b.getAttribute("aria-label")] || BY_NAME[b.textContent.trim()];
+  if (app) openApp(app.id);
+});
+root.addEventListener("pointerdown", e => {
+  if (start.classList.contains("open") && !e.target.closest(".kw-start, .kw-start-btn")) setStart(false);
 });
 /* A click inside a window's iframe never reaches this page: close Start when focus leaves it */
-addEventListener("blur", closeFlyouts);
-
-function sleep() {
-  closeFlyouts();
-  const o = document.createElement("div");
-  o.style.cssText = "position:fixed;inset:0;z-index:9900;background:#000;color:#666;display:grid;place-items:center;font-size:13px";
+addEventListener("blur", () => setStart(false));
+$(".kw-power", start).addEventListener("click", () => {
+  setStart(false);
+  const o = document.createElement("button");
+  o.className = "kw-sleep";
   o.textContent = "Click anywhere to wake";
   o.onclick = () => o.remove();
-  document.body.append(o);
-}
-$("#powerBtn").onclick = sleep;
+  root.append(o);
+});
+new ResizeObserver(layoutStart).observe(root);
 
 function setTheme(t) {
-  document.documentElement.dataset.theme = t;
-  $$(".theme-radio").forEach(r => (r.checked = r.value === t));
+  root.dataset.theme = t;
+  $$(".kw-combo select").forEach(s => (s.value = t));
 }
 
 /* ---------- Keyboard: Win or Ctrl+Esc for Start, Esc closes it, Alt+F4 or Ctrl+W closes the window ---------- */
 let metaAlone = false;
 document.addEventListener("keydown", e => {
   metaAlone = e.key === "Meta" || e.key === "OS";
-  if (e.ctrlKey && e.key === "Escape") { e.preventDefault(); toggleStart(); }
-  else if (e.key === "Escape") closeFlyouts();
+  if (e.ctrlKey && e.key === "Escape") { e.preventDefault(); setStart(!start.classList.contains("open")); }
+  else if (e.key === "Escape") setStart(false);
   else if ((e.altKey && e.key === "F4") || (e.ctrlKey && e.key.toLowerCase() === "w")) {
     const w = WM.wins.get(WM.active);
     if (w) { e.preventDefault(); closeWin(w); }
   }
 });
-document.addEventListener("keyup", e => { if ((e.key === "Meta" || e.key === "OS") && metaAlone) toggleStart(); metaAlone = false; });
+document.addEventListener("keyup", e => { if ((e.key === "Meta" || e.key === "OS") && metaAlone) setStart(!start.classList.contains("open")); metaAlone = false; });
 
-renderGrid("", "#pinned", "#startTitle");
+/* For screenshots: ?theme=dark, and ?state=start, explorer or settings */
+const params = new URLSearchParams(location.search);
+if (params.get("theme") === "dark") setTheme("dark");
+const state = params.get("state");
+if (BY_ID[state]) openApp(state);
+if (state === "start") setStart(true);
+layoutStart();
 renderTaskbar();
+
 </script>
 </body>
 </html>

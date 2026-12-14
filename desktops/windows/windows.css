@@ -167,6 +167,7 @@
   .kw-tile.hit { background: var(--card); box-shadow: 0 0 0 1px var(--stroke); }
   .kw-empty { grid-column: 1 / -1; align-self: center; margin: 24px 0; text-align: center; color: var(--text-2); font-size: 14px; }
   .kw-recent { display: grid; grid-template-columns: repeat(calc(var(--kw-cols) / 2 - 1), 1fr); gap: 4px 0; padding: 15px 16px 5px; }
+  .kw-start[data-kw-cols="6"] .kw-rec:nth-child(n + 5) { display: none; }
   .kw-rec { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-size: 12px; line-height: 16px; min-width: 0; }
   .kw-rec > svg { width: 32px; height: 32px; }
   .kw-rec > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -261,10 +261,11 @@ function Start({ open, apps, user, recent, columns, maxHeight, onLaunch, onSearc
   const query = q.trim().toLowerCase();
   const matches = apps.filter((a) => a.name.toLowerCase().includes(query));
   const pins = allPins ? apps : apps.slice(0, columns * 2);
-  const rec = recent.slice(0, columns === 8 ? 6 : 4);
+  // Two rows of Recent: 3 columns (6 items) with 8 columns of pins, 2 columns (4 items, by CSS) with 6
+  const rec = recent.slice(0, 6);
   const style = { "--kw-cols": columns, maxHeight: Math.min(864, Math.max(320, maxHeight)) } as CSSProperties;
   return (
-    <section className={"kw-flyout kw-start" + (open ? " open" : "")} style={style} aria-label="Start" aria-hidden={!open}>
+    <section className={"kw-flyout kw-start" + (open ? " open" : "")} data-kw-cols={columns} style={style} aria-label="Start" aria-hidden={!open}>
       <header className="kw-start-head">
         <label className="kw-search">
           <I.Search />

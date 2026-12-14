@@ -10,8 +10,11 @@ what you need. It needs only React 19; the styles are plain CSS scoped to
 `.kit-windows`, and the scope stops at each window's content, so what runs in
 a window keeps its own styles.
 
-The React version leads: `desktops/windows.html` is the older mockup and has
-not been brought up to the 26H2 look. Colours are WinUI's own tokens
+The React version leads. `desktops/windows.html` is the same desktop with no
+build step: its markup is this kit rendered to HTML, its styles are
+`windows.css` unchanged, and a small script repeats the window manager,
+taskbar, Start and Settings behaviour. Change the kit first, then bring the
+page in line; screenshots of both are pixel-identical today. Colours are WinUI's own tokens
 (microsoft-ui-xaml), sizes Microsoft's design docs and its 1x Start and
 taskbar images; `windows.css` names them. Segoe UI Variable is Microsoft's and
 is not shipped: the stack falls back to Selawik, then the system font.

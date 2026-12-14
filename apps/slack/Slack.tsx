@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Composer, ScrollToEnd, Thread } from "./Composer";
 import { Avatar, SlackContext, useUI, type PickerTarget, type SlackUI } from "./context";
-import { InlineMrkdwn, type FormatContext } from "./format";
+import type { FormatContext } from "./format";
 import { Dock, HuddleSlot, HuddleWindow } from "./Huddle";
 import * as I from "./icons";
 import { MessageList } from "./Messages";
@@ -192,7 +192,7 @@ export function Slack({ slack, renderCustom, className, style }: SlackProps) {
 }
 
 function Main() {
-  const { slack, fmt } = useUI();
+  const { slack } = useUI();
   const { state, people, seed } = slack;
   const key = state.current;
   const conv = state.conversations[key];
@@ -204,39 +204,40 @@ function Main() {
   return (
     <main className="main">
       <div className="ch-head">
+        {channel ? <button className="star" aria-label="Star channel"><I.Star /></button> : null}
         <button className="ch-name">
           {channel ? (
             <>
-              <span style={{ fontWeight: 400, opacity: 0.8 }}>#</span>
+              <I.Hash className="h" />
               {channel.id}
             </>
           ) : dm ? (
             <>
               <span className="dm-av" style={{ width: 24, height: 24, marginRight: 4 }}>
-                <Avatar id={dm.id} style={{ width: 24, height: 24, borderRadius: 5, fontSize: 11, background: dm.color }} />
+                <Avatar id={dm.id} style={{ width: 24, height: 24, borderRadius: 6, fontSize: 11, background: dm.color }} />
               </span>
               {dm.name}
             </>
           ) : null}
-          <I.Caret />
+          <I.ChevronDown className="chev" />
         </button>
-        <div className="ch-topic">
-          {channel ? <InlineMrkdwn text={channel.topic ?? ""} ctx={fmt} /> : dm ? `${dm.online ? "Active" : "Away"}${dm.status ? ` · ${dm.status}` : ""}${dm.title ? ` · ${dm.title}` : ""}` : null}
-        </div>
+        {/* The current header carries no topic: it lives in the channel's details and its intro. */}
+        <div className="ch-topic" />
         {channel ? (
           <button className="members" aria-label={`${count} members`}>
-            <span className="stack">{(channel.members ?? []).slice(0, 3).map((id) => <Avatar key={id} id={id} />)}</span>
+            <I.Person />
             <span className="n">{count}</span>
           </button>
         ) : null}
         <div><HuddleSlot /></div>
-        <button className="icon-btn" aria-label="Conversation details"><I.MoreV /></button>
+        <button className="icon-btn" aria-label="Search in conversation"><I.SearchSmall /></button>
+        <button className="icon-btn" aria-label="Conversation details"><I.Kebab /></button>
       </div>
       <div className="tabs">
-        <button className="tab active"><I.Bubble />Messages</button>
-        <button className="tab"><I.CanvasDoc />Canvas</button>
-        <button className="tab"><I.Files />Files</button>
-        <button className="tab" aria-label="Add a tab"><I.Plus /></button>
+        <button className="tab active"><I.MessagesTab />Messages</button>
+        <button className="tab"><I.FolderTab />Files</button>
+        <button className="tab"><I.CanvasTab />Canvas</button>
+        <button className="tab add" aria-label="Add a tab"><I.PlusRail /></button>
       </div>
       {channel?.bookmarks?.length ? (
         <div className="bookmarks">

@@ -150,7 +150,7 @@ export interface SlackSeed {
   /** The conversation on screen at the start; the first channel by default. */
   open?: Where;
   theme?: "light" | "dark";
-  /** The count on "Later" in the sidebar. */
+  /** The badge on the rail's To-dos tab (Slack's "Later" until October 2026); no badge, no tab. */
   later?: number;
 }
 

@@ -1,9 +1,13 @@
 # Slack (React)
 
-`apps/slack.html` as React components: the same look, pixel for pixel, with
-the sample data swapped for props. Like a shadcn component, you copy the
-folder into your project and it is yours: use it as it is, or change any
-file for what your screen needs.
+Slack as React components, with the sample data swapped for props. Like a
+shadcn component, you copy the folder into your project and it is yours:
+use it as it is, or change any file for what your screen needs.
+
+This React version leads: since 2026-12-13 it follows the real app as
+measured that day (see "How close it is" below). `apps/slack.html` matches
+it: its stylesheet is this folder's `slack.css` without the `@scope`
+wrapper, so change `slack.css` first and copy it across.
 
 ```bash
 cp -r apps/slack src/apps/slack
@@ -148,7 +152,7 @@ interface SlackSeed {
   huddles?: SlackHuddleSeed[];                        // already running
   open?: Where;                                       // first on screen; first channel by default
   theme?: "light" | "dark";
-  later?: number;                                     // count on "Later"
+  later?: number;                                     // badge on the To-dos tab (Slack renamed "Later" in Oct 2026)
 }
 
 interface SlackPerson {
@@ -351,5 +355,43 @@ give it `custom: { type, data }` and draw it with
 ## Preview
 
 `npm install && npm run dev` in the repo root, then open
-`/preview/?app=slack` next to `/apps/slack.html`: the same workspace and
-demo, drawn by the React version.
+`/preview/?app=slack` (add `&theme=dark` for the dark theme): the
+mockup's workspace and demo, drawn by the React version.
+
+## How close it is
+
+Measured in the real app (app.slack.com, Aubergine theme, dark, 1710x1073)
+on 2026-12-13, and built to those numbers:
+
+- Window (top bar, rail) `#431349` dark, `#4a154b` light. Top bar 40 tall:
+  back, forward and history 26x26 (radius 4) ending just before the search,
+  which starts at the sidebar's right edge, 741x28, radius 6, 15px. The AI
+  agent button 28x28 (radius 9) after it, help 26x26 at the right. There is
+  no theme button in the real app: the theme comes from `seed.theme` (or
+  `slack.ui.setTheme`).
+- Rail 70 wide: workspace 36x36 radius 8, tabs 52x68 (icon 20, label 11/12
+  w700), a round "Create new" 36x36 and your avatar at the bottom. The tabs
+  follow Slack's changelog: Slackbot and Agents & tools (August 2026),
+  To-dos, once "Later" (October 2026, shown when `seed.later` is set).
+- Sidebar sections carry an icon that turns into the caret on hover, and
+  their rows sit one step in (Slack's sidebar refresh, March 2026).
+- Content panel inset 4px right and bottom, 1px border, rounded top-left.
+- Sidebar 393 wide (Slack lets people resize it; under 1100px of width the
+  kit uses 280). Workspace name 18/22.5 w900 with two 28x28 buttons, the
+  "Find conversation" box, then rows 28 tall, radius 6, padding 0 8, 15px,
+  `rgba(227,206,235,.8)` in dark; the selected row `#813687` dark.
+- Channel header: title 18/22.5 w900 with a star, no topic; tabs 15/22.5
+  w900, 23 tall, over a hairline 88px below the top of the panel.
+- Messages 15/22.5, sender w900, time 12/18, avatar 36 radius 8, APP tag
+  10/12.5, date pill 13/27 with a chevron.
+- Composer 20px in from each side, toolbar buttons 28x28 radius 4 with 18px
+  icons, text 15/22.5 padded 8 12, the typing line in the 24px under it.
+- Light follows Slack's own help-centre illustration of the current layout
+  (2025-09): a light lavender sidebar `#f1ebf0`, selected row `#8f5196`,
+  aubergine badges and tab underline `#83388a`. Not yet measured in a real
+  light account.
+
+Not measured in the real app yet: light mode, the thread pane, a DM, a
+huddle, hover states and the message hover bar. Those keep the mockup's
+look in the frame above. `apps/slack.html?theme=dark` shows the mockup in
+dark.

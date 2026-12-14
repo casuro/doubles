@@ -3,8 +3,8 @@
 ChatGPT as React components, matched to chatgpt.com as it looks in December
 2026 (measured 2026-12-13 at 1710x1073: a 340px sidebar with the "ChatGPT"
 switch, Recents and Projects, the Chat / Work switch on top, the model picker
-in the composer, and a pure black dark mode). The React version leads:
-`apps/chatgpt.html` still shows the mid-2025 look it was built from.
+in the composer, and a pure black dark mode). `apps/chatgpt.html` has the
+same look and values (add `?theme=dark` to see dark mode).
 
 Like a shadcn component, you copy the
 folder into your project and it is yours: use it as it is, or change any

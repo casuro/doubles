@@ -9,6 +9,14 @@
  * the Yaru README screenshots of 26.04 (2026-04-26): see
  * casuro-team/shots-doubles/ref/sources-linux.md.
  */
+/* Ubuntu's interface and monospace fonts since 24.04 (ubuntu-settings
+   "use the new 'Ubuntu Sans' fonts by default", unchanged through 26.04),
+   shipped with the kit under the Ubuntu Font Licence (fonts/LICENCE.txt) so
+   the desktop renders the same on any machine. Variable: weights 100-800. */
+@font-face { font-family: "Ubuntu Sans"; src: url("./fonts/UbuntuSans-VF.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 100%; font-style: normal; font-display: swap; }
+@font-face { font-family: "Ubuntu Sans"; src: url("./fonts/UbuntuSans-Italic-VF.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 100%; font-style: italic; font-display: swap; }
+@font-face { font-family: "Ubuntu Sans Mono"; src: url("./fonts/UbuntuSansMono-VF.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+
 @scope (.kit-linux) to (.lx-content) {
   /* The page's element styles (a CSS reset, Tailwind's preflight) stop at the
      desktop's edge. SVG is left alone: its drawing attributes count as styles. */
@@ -63,7 +71,7 @@
     overflow: hidden;
     background: #5e2245;
     color: var(--panel-fg);
-    font: 11pt/1.3 "Ubuntu Sans", "Ubuntu", "Cantarell", "Noto Sans", system-ui, sans-serif;
+    font: 11pt/1.3 "Ubuntu Sans", "Ubuntu", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     user-select: none;
   }
@@ -234,6 +242,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .lx-win, .lx-toast { animation: none; }
+    .lx-dk, .lx-pbtn { transition: none; }
   }
 
   /* Narrow: the app grid is home and apps open full screen */

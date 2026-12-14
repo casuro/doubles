@@ -5,9 +5,16 @@ Settings, the Ubuntu Dock, the app grid and libadwaita windows that hold any
 React content, so you can put an app kit, an iframe or a form on a desktop.
 Copy the folder into your project and change what you need.
 
-This React version leads: it was rebuilt to Yaru 26.04's own Sass and to
-measurements of Ubuntu's 26.04 screenshots (2026-12-13). `desktops/linux.html`
-is the older GNOME 46 mockup and has not been brought in line.
+It was rebuilt to Yaru 26.04's own Sass and to measurements of Ubuntu's 26.04
+screenshots (2026-12-13). `desktops/linux.html` is the same desktop as one
+self-contained page with no build step; it reads its fonts from this folder.
+
+Text is set in Ubuntu Sans 11 and Ubuntu Sans Mono 11, Ubuntu's defaults from
+24.04 through 26.04. Both ship in `fonts/` as variable woff2 files under the
+Ubuntu Font Licence (`fonts/LICENCE.txt`), and `linux.css` loads them with
+`@font-face`, so the desktop looks the same on machines without them. Window
+content can use `font-family: "Ubuntu Sans Mono"` too. Keep `fonts/` whole when
+you copy the kit: the licence must travel with the fonts.
 
 It needs only React 19. The styles are plain CSS scoped to `.kit-linux` and
 stop at each window's content, so they neither leak into the page nor into

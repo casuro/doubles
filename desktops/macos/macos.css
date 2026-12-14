@@ -23,6 +23,9 @@
     --win-shadow-focus: 0 0 0 .5px rgba(0,0,0,.2), 0 8px 18px rgba(0,0,0,.14), 0 28px 70px rgba(0,0,0,.3);
   }
   /* Light is the default; dark only applies when switched on */
+  .trash-d { display: none; }
+  :scope[data-theme="dark"] .trash-l { display: none; }
+  :scope[data-theme="dark"] .trash-d { display: inline; }
   :scope[data-theme="dark"] {
     color-scheme: dark;
     --text: #f5f5f7; --text-2: rgba(255,255,255,.85); --text-3: rgba(235,235,245,.55); --accent: #0a84ff;

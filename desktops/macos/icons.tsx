@@ -92,48 +92,46 @@ const DRAWINGS = {
     </svg>
   ),
   trash: (
-    // The Dock's Trash: a translucent ribbed bin, lit from the left, with a bright rim.
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <defs>
-        <linearGradient id="mac-trash-body" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#c9ced8" />
-          <stop offset=".18" stopColor="#f7f8fb" />
-          <stop offset=".5" stopColor="#e4e7ee" />
-          <stop offset=".82" stopColor="#cfd4de" />
-          <stop offset="1" stopColor="#a9b0bd" />
-        </linearGradient>
-        <linearGradient id="mac-trash-shade" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#5b6372" stopOpacity=".32" />
-          <stop offset=".22" stopColor="#5b6372" stopOpacity="0" />
-          <stop offset=".8" stopColor="#5b6372" stopOpacity="0" />
-          <stop offset="1" stopColor="#5b6372" stopOpacity=".26" />
-        </linearGradient>
-        <linearGradient id="mac-trash-rim" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#d5d9e2" />
-        </linearGradient>
-        <radialGradient id="mac-trash-well" cx=".5" cy=".35" r=".7">
-          <stop offset="0" stopColor="#9299a8" />
-          <stop offset="1" stopColor="#5d6473" />
-        </radialGradient>
-        <clipPath id="mac-trash-clip"><path d="M19 19C19 24 33 27.500 50 27.500S81 24 81 19L74.500 89C74 94.500 70 97 64 97H36C30 97 26 94.500 25.500 89Z" /></clipPath>
-      </defs>
-      <ellipse cx="50" cy="95.500" rx="27" ry="3" fill="#000" opacity=".16" />
-      <path d="M19 19C19 24 33 27.500 50 27.500S81 24 81 19L74.500 89C74 94.500 70 97 64 97H36C30 97 26 94.500 25.500 89Z" fill="url(#mac-trash-body)" />
-      <g clipPath="url(#mac-trash-clip)">
-        <g stroke="#8f96a5" strokeOpacity=".55" strokeWidth="1.100" fill="none">
-          <path d="M27.500 26 32 97M35 27.200 38 97M42.500 27.800 44 97M50 28V97M57.500 27.800 56 97M65 27.200 62 97M72.500 26 68 97" />
-        </g>
-        <g stroke="#fff" strokeOpacity=".7" strokeWidth=".9" fill="none">
-          <path d="M28.800 26 33.300 97M36.300 27.200 39.300 97M43.800 27.800 45.300 97M51.300 28V97" />
-        </g>
-        <rect x="15" y="15" width="70" height="85" fill="url(#mac-trash-shade)" />
-        <path d="M22.500 30 28.500 92" stroke="#fff" strokeOpacity=".75" strokeWidth="2.200" strokeLinecap="round" fill="none" />
+    // The Dock's Trash as macOS draws it today: a smooth frosted cup, white in Light and graphite in Dark.
+    <svg viewBox="0 0 256 256" aria-hidden="true">
+      <g className="trash-l">
+        <defs>
+          <linearGradient id="mt-l-b" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#fdfdfd" /><stop offset=".72" stopColor="#f6f7f8" /><stop offset=".9" stopColor="#eceef0" /><stop offset="1" stopColor="#e3e5e8" />
+          </linearGradient>
+          <linearGradient id="mt-l-s" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#c9cdd2" stopOpacity=".5" /><stop offset=".16" stopColor="#c9cdd2" stopOpacity="0" /><stop offset=".84" stopColor="#c9cdd2" stopOpacity="0" /><stop offset="1" stopColor="#c9cdd2" stopOpacity=".5" />
+          </linearGradient>
+          <linearGradient id="mt-l-w" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stopColor="#e3e5e8" /><stop offset="1" stopColor="#fbfbfc" />
+          </linearGradient>
+        </defs>
+        <path d="M33 47 59.500 221Q62 240 126 240T192.500 221L219 47Z" fill="url(#mt-l-b)" />
+        <path d="M33 47 59.500 221Q62 240 126 240T192.500 221L219 47Z" fill="url(#mt-l-s)" />
+        <path d="M33 47 59.500 221Q62 240 126 240T192.500 221L219 47" fill="none" stroke="#d3d6da" strokeWidth="1" />
+        <ellipse cx="126" cy="47" rx="93" ry="28" fill="#ffffff" />
+        <ellipse cx="126" cy="48" rx="89.500" ry="25.500" fill="url(#mt-l-w)" />
+        <ellipse cx="126" cy="47" rx="93" ry="28" fill="none" stroke="#d3d6da" strokeWidth="1" />
       </g>
-      <path d="M19 19C19 24 33 27.500 50 27.500S81 24 81 19L74.500 89C74 94.500 70 97 64 97H36C30 97 26 94.500 25.500 89Z" fill="none" stroke="#7d8493" strokeOpacity=".7" strokeWidth=".9" />
-      <ellipse cx="50" cy="19" rx="31" ry="8" fill="url(#mac-trash-rim)" stroke="#8b92a1" strokeOpacity=".8" strokeWidth=".9" />
-      <ellipse cx="50" cy="19.600" rx="26.500" ry="5.600" fill="url(#mac-trash-well)" />
-      <path d="M24.500 18.200C28 14.600 38 12.600 50 12.600" stroke="#fff" strokeWidth="1.200" strokeLinecap="round" fill="none" opacity=".9" />
+      <g className="trash-d">
+        <defs>
+          <linearGradient id="mt-d-b" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#74787b" /><stop offset=".72" stopColor="#696d70" /><stop offset=".9" stopColor="#63676a" /><stop offset="1" stopColor="#74787b" />
+          </linearGradient>
+          <linearGradient id="mt-d-s" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#3d4043" stopOpacity=".5" /><stop offset=".16" stopColor="#3d4043" stopOpacity="0" /><stop offset=".84" stopColor="#3d4043" stopOpacity="0" /><stop offset="1" stopColor="#3d4043" stopOpacity=".5" />
+          </linearGradient>
+          <linearGradient id="mt-d-w" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stopColor="#989c9f" /><stop offset="1" stopColor="#7b7f82" />
+          </linearGradient>
+        </defs>
+        <path d="M33 47 59.500 221Q62 240 126 240T192.500 221L219 47Z" fill="url(#mt-d-b)" />
+        <path d="M33 47 59.500 221Q62 240 126 240T192.500 221L219 47Z" fill="url(#mt-d-s)" />
+        <path d="M33 47 59.500 221Q62 240 126 240T192.500 221L219 47" fill="none" stroke="#565a5d" strokeWidth="1" />
+        <ellipse cx="126" cy="47" rx="93" ry="28" fill="#a4a8ab" />
+        <ellipse cx="126" cy="48" rx="89.500" ry="25.500" fill="url(#mt-d-w)" />
+        <ellipse cx="126" cy="47" rx="93" ry="28" fill="none" stroke="#565a5d" strokeWidth="1" />
+      </g>
     </svg>
   ),
   folder: (

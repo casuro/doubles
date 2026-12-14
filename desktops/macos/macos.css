@@ -119,6 +119,10 @@
   .lights svg .fill { fill: rgba(0,0,0,.55); stroke: none; }
   .lights:hover svg { opacity: 1; }
   .wbody { flex: 1; min-height: 0; position: relative; overflow: auto; }
+  /* titlebar: "hidden": the lights sit in the app's own 40pt top bar; the strip under them still drags. */
+  .win.bare > .tbar { position: absolute; inset: 0 auto auto 0; width: 84px; height: 40px; background: none; box-shadow: none; z-index: 2; }
+  .win.bare > .tbar .lights { padding: 0 0 0 13px; }
+  .win.bare > .tbar .tt { display: none; }
   :scope.busy .wbody { pointer-events: none; }
   .rz { position: absolute; z-index: 5; }
   .rz.s { left: 8px; right: 8px; bottom: 0; height: 6px; cursor: ns-resize; }

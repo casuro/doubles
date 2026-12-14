@@ -46,6 +46,7 @@ function place(win: MacWindowInput, z: number): MacWindow {
     content: win.content,
     app: win.app ?? win.title,
     dockId: win.dockId,
+    titlebar: win.titlebar,
     width: win.width ?? 720,
     height: win.height ?? 440,
     x: win.x ?? 120 + n * 26,

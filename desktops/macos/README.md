@@ -145,6 +145,8 @@ interface MacWindowInput {
   content?: ReactNode;         // leave out and draw it with <MacOS renderWindow>
   app?: string;                // menu bar name while focused; default `title`
   dockId?: string;             // the DockItem it belongs to: running dot, Dock click restores it
+  titlebar?: "standard" | "hidden"; // "hidden": no title strip, lights float over the content's own
+                               // top bar (keep its top-left 80x40 free); default "standard"
   width?: number;              // default 720
   height?: number;             // default 440
   x?: number;                  // default cascaded from 120

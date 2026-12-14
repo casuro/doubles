@@ -184,10 +184,21 @@ function track(e: ReactPointerEvent, setBusy: (b: boolean) => void, move: (dx: n
   e.preventDefault();
   const sx = e.clientX, sy = e.clientY;
   setBusy(true);
-  const onMove = (ev: PointerEvent) => move(ev.clientX - sx, ev.clientY - sy);
-  const onUp = () => { setBusy(false); removeEventListener("pointermove", onMove); removeEventListener("pointerup", onUp); done(); };
+  // A release can be missed (it lands outside the frame, or the page loses focus), so a move
+  // with no button held, a cancelled pointer or a lost focus ends the drag as well.
+  const onMove = (ev: PointerEvent) => (ev.buttons === 0 ? onUp() : move(ev.clientX - sx, ev.clientY - sy));
+  const onUp = () => {
+    setBusy(false);
+    removeEventListener("pointermove", onMove);
+    removeEventListener("pointerup", onUp);
+    removeEventListener("pointercancel", onUp);
+    removeEventListener("blur", onUp);
+    done();
+  };
   addEventListener("pointermove", onMove);
   addEventListener("pointerup", onUp);
+  addEventListener("pointercancel", onUp);
+  addEventListener("blur", onUp);
 }
 
 function Window({ win, focused, mac, setBusy, onClose, onMinimize, onMaximize, children }: WindowProps) {

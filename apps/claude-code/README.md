@@ -9,9 +9,10 @@ with the permission mode, model and usage ring under it. Like a shadcn
 component, you copy the folder into your project and it is yours: use it as
 it is, or change any file for what your screen needs.
 
-The React version leads. `apps/claude-code.html` is the earlier look (the
-warm v1 palette, before the Dec 2026 shell) and has not been brought in
-line; the data, calls and events below are the same in both.
+`apps/claude-code.html` is the same screen as one plain page: it uses
+`claude-code.css` as it is (copied into its `<style>`, so keep the two in
+step) and draws the same markup. It takes the same `?theme=`, `?open=` and
+`?pane=` parameters as the preview.
 
 ```bash
 cp -r apps/claude-code src/apps/claude-code

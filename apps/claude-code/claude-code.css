@@ -428,10 +428,11 @@
     .diff .g2 { left: 42px; }
     .diff .sg { width: 18px; flex: none; text-align: center; color: var(--gutter); user-select: none; }
     .diff .c { white-space: pre; padding-right: 20px; flex: 1; }
-    .diff .row.add { background: var(--add-bg); }
+    /* As in the Code tab's Changes pane (Dec 2026): a bar at the left edge of added and removed lines. */
+    .diff .row.add { background: var(--add-bg); box-shadow: inset 3px 0 0 var(--ok); }
     .diff .row.add .g { background: var(--add-bg-strong); color: var(--add-fg); }
     .diff .row.add .sg { color: var(--add-fg); }
-    .diff .row.del { background: var(--del-bg); }
+    .diff .row.del { background: var(--del-bg); box-shadow: inset 3px 0 0 var(--err); }
     .diff .row.del .g { background: var(--del-bg-strong); color: var(--del-fg); }
     .diff .row.del .sg { color: var(--del-fg); }
     .diff .row.hunk { background: var(--surface-2); color: var(--text-3); }
@@ -589,7 +590,7 @@
     .sheet-scrim { display: none; }
 
     /* Diff pane */
-    .ftree { width: 210px; flex: none; border-right: 1px solid var(--line); overflow-y: auto; padding: 6px; background: var(--bg); }
+    .ftree { width: 210px; flex: none; order: 2; border-left: 1px solid var(--line); overflow-y: auto; padding: 6px; background: var(--bg); }
     .ftree .dir { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); padding: 5px 6px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ftree .dir svg { width: 13px; height: 13px; }
     .ftree .f { display: flex; align-items: center; gap: 6px; width: 100%; height: 28px; padding: 0 6px 0 18px; border-radius: 6px; font-size: 12.5px; min-width: 0; }

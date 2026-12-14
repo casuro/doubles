@@ -208,7 +208,7 @@ function Window({ win, focused, mac, setBusy, onClose, onMinimize, onMaximize, c
     }, () => mac.emit({ type: "resize", id: win.id, width: last.current.width, height: last.current.height }));
   };
   return (
-    <section className={`win${focused ? " focused" : ""}${win.maximized ? " max" : ""}${win.minimized ? " min" : ""}`} aria-label={win.title}
+    <section className={`win${focused ? " focused" : ""}${win.maximized ? " max" : ""}${win.minimized ? " min" : ""}${win.titlebar === "hidden" ? " bare" : ""}`} aria-label={win.title}
       style={{ left: win.x, top: win.y, width: win.width, height: win.height, zIndex: win.z }}
       onPointerDownCapture={() => { if (!focused) { mac.focus(win.id); mac.emit({ type: "focus", id: win.id }); } }}>
       <div className="tbar" onPointerDown={drag} onDoubleClick={(e) => { if (!(e.target as Element).closest("button")) onMaximize(); }}>

@@ -15,6 +15,9 @@ export interface MacWindowInput {
   app?: string;
   /** Dock item this window belongs to: it gets the running dot. */
   dockId?: string;
+  /** "hidden": no title strip; the traffic lights float over the content's own top bar, as in apps
+   *  that draw their own (Slack). The content must keep its top-left 80x40 corner free. Default "standard". */
+  titlebar?: "standard" | "hidden";
   width?: number;
   height?: number;
   x?: number;
@@ -26,6 +29,7 @@ export interface MacWindow extends Required<Pick<MacWindowInput, "id" | "title" 
   content?: ReactNode;
   app: string;
   dockId?: string;
+  titlebar?: "standard" | "hidden";
   z: number;
   minimized: boolean;
   maximized: boolean;

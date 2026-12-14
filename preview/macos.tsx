@@ -198,7 +198,9 @@ const APPS: (Omit<DockItem, "onOpen"> & { view: (theme: Theme) => ReactNode; wid
 ];
 const VIEWS: Record<string, (theme: Theme) => ReactNode> = {};
 for (const a of APPS) {
-  WINDOWS[a.id] = { id: a.id, title: a.name, dockId: a.id, width: a.width, height: a.height, x: 150, y: 46 };
+  // Slack draws its own top bar with room for the lights, as the Mac app does: no title strip.
+  // The other kits put their sidebar header in that corner, so they keep the standard bar.
+  WINDOWS[a.id] = { id: a.id, title: a.name, dockId: a.id, titlebar: a.id === "slack" ? "hidden" : "standard", width: a.width, height: a.height, x: 150, y: 46 };
   VIEWS[a.id] = a.view;
 }
 

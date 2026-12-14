@@ -38,7 +38,7 @@ export function Composer({ post = false }: { post?: boolean }) {
           </>
         ) : null}
       </div>
-      <div className={`composer${ready ? " ready" : ""}`}>
+      <div className={`composer${ready ? " ready" : ""}${post && withSubject ? " with-subject" : ""}`}>
         {post && withSubject ? <input ref={subject} className="subject" placeholder="Add a subject" aria-label="Subject" autoFocus /> : null}
         <textarea
           ref={composer}
@@ -67,11 +67,11 @@ export function Composer({ post = false }: { post?: boolean }) {
           >
             <I.Format />
           </button>
-          <button className="ct" title="Emoji" aria-label="Emoji" onClick={(e) => openPicker(e.currentTarget, { kind: "composer" })}><I.Emoji /></button>
-          <button className="ct" title="GIF" aria-label="GIF" onClick={() => teams.toast("GIFs")}>GIF</button>
+          <button className="ct" title="Emoji, GIFs and stickers" aria-label="Emoji" onClick={(e) => openPicker(e.currentTarget, { kind: "composer" })}><I.Emoji /></button>
+          <button className="ct" title="Copilot" aria-label="Copilot" onClick={() => teams.ui.emit({ type: "action", kind: "app", label: "Copilot" })}><I.Copilot /></button>
           <button className="ct" title="Attach file" aria-label="Attach file" onClick={() => teams.toast("Attach a file")}><I.Attach /></button>
           <button className="ct" title="Actions and apps" aria-label="Actions and apps" onClick={() => teams.toast("Actions and apps")}><I.Plus /></button>
-          <span className="grow" />
+          <span className="ct-sep" />
           <button className="ct send" title="Send (Enter)" aria-label="Send" onClick={send}><I.Send /></button>
         </div>
       </div>
@@ -143,9 +143,9 @@ export function Tabs({ names }: { names: [string, string] }) {
   const { teams } = useUI();
   return (
     <div className="tabs">
-      <button className="tab active" aria-label={names[0]}>{names[0]}</button>
-      <button className="tab" aria-label={names[1]} onClick={() => teams.toast(names[0] === "Chat" ? "Shared files and links" : "Files")}>{names[1]}</button>
-      <button className="tab" aria-label="Add a tab" onClick={() => teams.toast("Add a tab")}><I.Plus style={{ width: 16, height: 16 }} /></button>
+      <button className="tab active" aria-label={names[0]}><span>{names[0]}</span></button>
+      <button className="tab" aria-label={names[1]} onClick={() => teams.toast(names[0] === "Chat" ? "Shared files and links" : "Files")}><span>{names[1]}</span></button>
+      <button className="tab add" aria-label="Add a tab" onClick={() => teams.toast("Add a tab")}><I.Apps /></button>
     </div>
   );
 }

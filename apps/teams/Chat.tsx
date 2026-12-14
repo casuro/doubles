@@ -75,36 +75,21 @@ export function ChatView({ id }: { id: string }) {
       <div className="c-head">
         <BackButton />
         <div className="c-title">
-          {other ? (
-            <>
-              <AvatarPresence id={other.id} />
-              <span style={{ minWidth: 0 }}>
-                <b style={{ display: "block" }}>{other.name}</b>
-                <small>{other.note}</small>
-              </span>
-            </>
-          ) : (
-            <>
-              <span className="group-av"><Avatar id={chat.others[0]} /><Avatar id={chat.others[1] ?? chat.others[0]} /></span>
-              <b>{chat.name}</b>
-            </>
-          )}
+          {other ? <AvatarPresence id={other.id} /> : <span className="group-av"><Avatar id={chat.others[0]} /><Avatar id={chat.others[1] ?? chat.others[0]} /></span>}
+          <b title={other?.note}>{other ? other.name : chat.name}</b>
         </div>
-        <Tabs names={["Chat", "Shared"]} />
+        <Tabs names={["Chat", "Files"]} />
         <span className="grow" />
         <MeetButton id={id} />
-        {teams.state.meetings[id] ? null : (
-          <span className="split">
-            <button className="hbtn" title="Video call" aria-label="Video call" onClick={() => teams.ui.startMeeting({ chat: chat.id }, { video: true })}><I.Video /></button>
-            <button className="hbtn" title="Audio call" aria-label="Audio call" onClick={() => teams.ui.startMeeting({ chat: chat.id })}><I.Calls /></button>
-          </span>
-        )}
-        {chat.kind === "group" ? (
-          <button className="people-btn" aria-label={`${chat.others.length + 1} participants`} onClick={() => teams.toast(`${chat.others.length + 1} participants`)}>
-            <I.People />
-            {chat.others.length + 1}
-          </button>
-        ) : null}
+        {teams.state.meetings[id] ? null : <CallMenu where={{ chat: chat.id }} />}
+        <button className="hbtn icon" title="Add people" aria-label={chat.kind === "group" ? `${chat.others.length + 1} participants` : "Add people"} onClick={() => teams.toast(chat.kind === "group" ? `${chat.others.length + 1} participants` : "Add people")}>
+          <I.PeopleAdd />
+          {chat.kind === "group" ? <span className="n">{chat.others.length + 1}</span> : null}
+        </button>
+        <span className="hsep" />
+        <button className="hbtn icon" title="Open Copilot" aria-label="Open Copilot" onClick={() => teams.ui.emit({ type: "action", kind: "app", label: "Copilot" })}><I.Copilot /></button>
+        <button className="hbtn icon" title="Notes" aria-label="Notes" onClick={() => teams.toast("Notes")}><I.Notepad /></button>
+        <button className="hbtn icon" title="More chat options" aria-label="More chat options" onClick={() => teams.toast("Pin, mute, pop out")}><I.More /></button>
       </div>
       <ScrollToEnd watch={`${conv.messages.length}:${last?.id}:${last?.call?.kind}:${teams.typing?.key ?? ""}`} label={`Messages with ${chat.name}`}>
         <div className="conv">
@@ -113,6 +98,37 @@ export function ChatView({ id }: { id: string }) {
       </ScrollToEnd>
       <Composer />
     </>
+  );
+}
+
+/** The header's call button: audio, with a menu for a video call. */
+export function CallMenu({ where }: { where: { chat: string } | { team: string; channel: string } }) {
+  const { teams, menu, setMenu } = useUI();
+  const channel = "team" in where;
+  return (
+    <span className="anchor call-split">
+      <button
+        className="hbtn icon"
+        title={channel ? "Meet now" : "Audio call"}
+        aria-label={channel ? "Meet now" : "Audio call"}
+        onClick={() => teams.ui.startMeeting(where, channel ? { video: true } : {})}
+      >
+        {channel ? <I.Video /> : <I.Calls />}
+      </button>
+      <button className={`hbtn icon chev${menu === "call" ? " open" : ""}`} aria-label="More call options" aria-expanded={menu === "call"} onClick={() => setMenu(menu === "call" ? null : "call")}>
+        <I.ChevDown />
+      </button>
+      {menu === "call" ? (
+        <div className="menu right" role="menu">
+          <button className="menu-item" role="menuitem" onClick={() => { setMenu(null); teams.ui.startMeeting(where, { video: true }); }}><I.Video /><span>{channel ? "Meet now" : "Video call"}</span></button>
+          {channel ? (
+            <button className="menu-item" role="menuitem" onClick={() => { setMenu(null); teams.toast("Schedule a meeting"); }}><I.CalendarToday /><span>Schedule a meeting</span></button>
+          ) : (
+            <button className="menu-item" role="menuitem" onClick={() => { setMenu(null); teams.ui.startMeeting(where); }}><I.Calls /><span>Audio call</span></button>
+          )}
+        </div>
+      ) : null}
+    </span>
   );
 }
 
@@ -171,7 +187,7 @@ function Bubble({ message: m, cont, seen }: { message: TeamsMessage; cont: boole
           {m.custom && renderCustom ? renderCustom(m) : null}
         </div>
         <Reactions message={m} />
-        {mine && seen ? <div className="seen"><I.Eye />Seen</div> : null}
+        {mine && seen ? <span className="seen" title="Seen" aria-label="Seen"><I.Eye /></span> : null}
       </div>
     </div>
   );

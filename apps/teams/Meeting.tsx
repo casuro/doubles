@@ -161,17 +161,25 @@ function Screen({ h }: { h: TeamsMeetingState }) {
           </div>
         </div>
       )}
-      <div className="label" style={{ left: 10, bottom: 10 }}><I.Share style={{ color: "#fff" }} />{by?.name ?? sharing.by} is presenting</div>
+      <div className="label" style={{ left: 10, bottom: 10 }}><I.Share className="shr" />{by?.name ?? sharing.by} is presenting</div>
     </>
   );
 }
 
-function MeetingButton({ label, onClick, on, off, opt, children }: { label: string; onClick: (e: MouseEvent<HTMLButtonElement>) => void; on?: boolean; off?: boolean; opt?: boolean; children: ReactNode }) {
-  return (
-    <button className={`mb${on ? " on" : ""}${off ? " off" : ""}${opt ? " opt" : ""}`} title={label} aria-label={label} onClick={onClick}>
-      {children}
+function MeetingButton({ label, onClick, on, off, opt, menu, count, children }: { label: string; onClick: (e: MouseEvent<HTMLButtonElement>) => void; on?: boolean; off?: boolean; opt?: boolean; menu?: boolean; count?: number; children: ReactNode }) {
+  const { teams } = useUI();
+  const button = (
+    <button className={`mb${on ? " on" : ""}${off ? " off" : ""}${opt ? " opt" : ""}`} title={label} aria-label={label} aria-pressed={on || off ? true : undefined} onClick={onClick}>
+      <span className="ic">{children}{count ? <span className="cnt">{count}</span> : null}</span>
       <span className="lbl">{label}</span>
     </button>
+  );
+  if (!menu) return button;
+  return (
+    <span className="mb-split">
+      {button}
+      <button className="mb-chev" aria-label={`${label} options`} onClick={() => teams.toast(`${label} settings`)}><I.ChevDown /></button>
+    </span>
   );
 }
 
@@ -190,19 +198,28 @@ export function MeetingWindow() {
   const toggle = (p: "chat" | "people") => setPanel(panel === p ? null : p);
   return (
     <div className="mtg" role="dialog" aria-label={h.title}>
+      <div className="mtg-title">
+        <span className="logo"><I.TeamsLogo /></span>
+        <span className="t">{h.title}</span>
+        <span className="grow" />
+        <button className="win" title="Minimize to the compact window" aria-label="Minimize" onClick={() => setCallView("mini")}><I.Minimize /></button>
+      </div>
       <div className="mtg-top">
         <div className="ttl">
+          <span className="cp-pill" aria-hidden="true"><I.Sparkle /></span>
+          <span className="shield" title="Meeting protections"><I.Shield /></span>
+          {hand ? <span className="hand-on" title="Your hand is raised">✋</span> : null}
           <span className="timer"><Elapsed from={h.startedAt} /></span>
-          <span className="shield"><I.Shield /></span>
-          <b>{h.title}</b>
         </div>
         <div className="tbar">
-          <MeetingButton label="Chat" on={panel === "chat"} onClick={() => toggle("chat")}><I.Chat /></MeetingButton>
-          <MeetingButton label="People" on={panel === "people"} onClick={() => toggle("people")}><I.People /></MeetingButton>
-          <MeetingButton label={hand ? "Lower" : "Raise"} on={hand} onClick={() => teams.ui.meetingControl("hand")}><I.Hand /></MeetingButton>
+          <MeetingButton label="Audio" off={muted} menu onClick={() => teams.ui.meetingControl("mic")}>{muted ? <I.MicOff /> : <I.Mic />}</MeetingButton>
+          <MeetingButton label="Video" off={!cam} menu onClick={() => teams.ui.meetingControl("cam")}>{cam ? <I.Video /> : <I.VideoOff />}</MeetingButton>
+          <MeetingButton label={presenting ? "Stop" : "Share"} on={presenting} onClick={() => teams.ui.meetingControl("share")}><I.Share /></MeetingButton>
+          <span className="sep" />
           <span data-react-button style={{ display: "contents" }}>
             <MeetingButton
               label="React"
+              on={!!reactPop}
               onClick={(e) => {
                 if (reactPop) return setReactPop(null);
                 const box = root.current!.getBoundingClientRect();
@@ -213,14 +230,16 @@ export function MeetingWindow() {
               <I.Smile />
             </MeetingButton>
           </span>
-          <MeetingButton label="View" opt onClick={() => teams.toast("Gallery · Speaker · Together mode")}><I.View /></MeetingButton>
-          <MeetingButton label="More" opt onClick={() => teams.toast("Record, transcribe, live captions and more")}><I.More /></MeetingButton>
-          <span className="sep" />
-          <MeetingButton label="Camera" off={!cam} onClick={() => teams.ui.meetingControl("cam")}>{cam ? <I.Video /> : <I.VideoOff />}</MeetingButton>
-          <MeetingButton label="Mic" off={muted} onClick={() => teams.ui.meetingControl("mic")}>{muted ? <I.MicOff /> : <I.Mic />}</MeetingButton>
-          <MeetingButton label={presenting ? "Stop" : "Share"} on={presenting} onClick={() => teams.ui.meetingControl("share")}><I.Share /></MeetingButton>
-          <MeetingButton label="Minimize" opt onClick={() => setCallView("mini")}><I.Minimize /></MeetingButton>
-          <button className="leave" onClick={() => teams.ui.leaveMeeting()}><I.Leave /><span className="lbl">Leave</span></button>
+          <MeetingButton label="Chat" on={panel === "chat"} onClick={() => toggle("chat")}><I.Chat /></MeetingButton>
+          <MeetingButton label="People" on={panel === "people"} count={h.people.length} onClick={() => toggle("people")}><I.People /></MeetingButton>
+          <MeetingButton label="Copilot" opt onClick={() => teams.ui.emit({ type: "action", kind: "app", label: "Copilot" })}><I.Copilot /></MeetingButton>
+          <MeetingButton label="More" opt onClick={() => teams.toast("Record, captions, view, rooms and more")}><I.More /></MeetingButton>
+        </div>
+        <div className="tright">
+          <span className="leave-split">
+            <button className="leave" onClick={() => teams.ui.leaveMeeting()}><span className="ic"><I.Leave /></span><span className="lbl">Leave</span></button>
+            <button className="mb-chev" aria-label="Leave options" onClick={() => teams.toast("Leave or end the meeting for everyone")}><I.ChevDown /></button>
+          </span>
         </div>
       </div>
       <div className={`mtg-body${panel ? " panel-open" : ""}`}>

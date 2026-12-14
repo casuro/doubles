@@ -175,11 +175,16 @@ const REPLIES = ["Sounds good 👍", "On it!", "Makes sense to me.", "Let me tak
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 const away = (id: string) => ["oof", "offline"].includes(TEAMS_DEMO.people[id]?.presence ?? "available");
 
+// ?theme=dark and ?state=teams|activity|calendar|calls|call open the preview in
+// that theme and state, for screenshots: the same as clicking there.
+const PARAMS = new URLSearchParams(location.search);
+const SEED: TeamsSeed = { ...TEAMS_DEMO, theme: PARAMS.get("theme") === "dark" ? "dark" : "light" };
+
 export function TeamsPreview() {
   const ref = useRef<TeamsApp | null>(null);
   const later = (ms: number, fn: () => void) => setTimeout(fn, ms);
 
-  const teams = useTeams(TEAMS_DEMO, {
+  const teams = useTeams(SEED, {
     onEvent(event) {
       const t = ref.current!;
       // Someone in the chat answers most messages.
@@ -218,6 +223,14 @@ export function TeamsPreview() {
     },
   });
   ref.current = teams;
+
+  useEffect(() => {
+    const t = ref.current!;
+    const state = PARAMS.get("state");
+    if (state === "teams") t.open({ team: "platform", channel: "engineering" });
+    else if (state === "activity" || state === "calendar" || state === "calls") t.show(state);
+    else if (state === "call") t.ui.joinMeeting("ch:product/design", { video: true, muted: false });
+  }, []);
 
   // Whoever is in your meeting and not muted takes turns talking; you now and then.
   useEffect(() => {

@@ -8,6 +8,8 @@ import type { Chat, TeamsApp } from "./use-teams";
 // window, which messages have been drawn before), plus the small pieces
 // drawn everywhere: avatars with presence, and a meeting's running clock.
 
+export type Menu = "settings" | "apps" | "call" | null;
+
 export type PickerTarget = { kind: "message"; id: string } | { kind: "composer" };
 
 export interface TeamsUI {
@@ -37,6 +39,12 @@ export interface TeamsUI {
   /** The meeting's reactions menu, under its React button. */
   reactPop: { left: number; top: number } | null;
   setReactPop: (at: { left: number; top: number } | null) => void;
+  /** The app bar is hidden (the title bar's first button, or ⌘\). */
+  appBarHidden: boolean;
+  toggleAppBar: () => void;
+  /** The open menu: Settings and more, or the app bar's "View more apps". */
+  menu: Menu;
+  setMenu: (menu: Menu) => void;
 }
 
 export const TeamsContext = createContext<TeamsUI | null>(null);
@@ -59,10 +67,26 @@ export function Avatar({ id, className = "av", style }: { id: string; className?
   );
 }
 
+// Fluent's presence badges: a filled disc with a white glyph, ringed in the surface behind it.
+const PRESENCE_GLYPH: Record<string, ReactNode> = {
+  available: <path d="M3.6 6.1l1.6 1.6 3.3-3.4" fill="none" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />,
+  busy: null,
+  away: <path d="M6 3.3V6l1.8 1.1" fill="none" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />,
+  oof: <path d="M8.3 6H3.9M5.6 4.2L3.8 6l1.8 1.8" fill="none" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />,
+  offline: <path d="M4.4 4.4l3.2 3.2M7.6 4.4L4.4 7.6" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />,
+};
+
 export function PresenceDot({ id, style }: { id: string; style?: CSSProperties }) {
   const p = useUI().teams.people[id];
   if (!p) return null;
-  return <span className={`pres ${p.presence}`} title={p.note} style={style} />;
+  return (
+    <span className={`pres ${p.presence}`} title={p.note} style={style}>
+      <svg aria-hidden="true" viewBox="0 0 12 12">
+        <circle cx="6" cy="6" r={p.presence === "offline" ? 5.1 : 6} fill={p.presence === "offline" ? "none" : "currentColor"} stroke={p.presence === "offline" ? "currentColor" : "none"} strokeWidth="1.1" />
+        {PRESENCE_GLYPH[p.presence]}
+      </svg>
+    </span>
+  );
 }
 
 /** An avatar with the presence dot on its corner. */

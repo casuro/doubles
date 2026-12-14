@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChannelView } from "./Channel";
 import { ChatView } from "./Chat";
-import { TeamsContext, useUI, type PickerTarget, type TeamsUI } from "./context";
+import { TeamsContext, useUI, type Menu, type PickerTarget, type TeamsUI } from "./context";
 import type { FormatContext } from "./format";
 import { AppBar, ListPane, TitleBar } from "./Frame";
 import { MeetingWindow, MiniWindow, Prejoin, ReactPop } from "./Meeting";
@@ -38,6 +38,9 @@ export function Teams({ teams, renderCustom, renderScreen, className, style }: T
   const [panel, setPanel] = useState<"chat" | "people" | null>(null);
   const [prejoin, setPrejoin] = useState<string | null>(null);
   const [reactPop, setReactPop] = useState<{ left: number; top: number } | null>(null);
+  const [appBarHidden, setAppBarHidden] = useState(false);
+  const [menu, setMenu] = useState<Menu>(null);
+  const toggleAppBar = useCallback(() => setAppBarHidden((h) => !h), []);
   const [seen] = useState(() => new Set(Object.values(teams.state.conversations).flatMap((c) => c.messages.flatMap((m) => [m.id, ...m.replies.map((r) => r.id)]))));
   const { state } = teams;
 
@@ -101,7 +104,8 @@ export function Teams({ teams, renderCustom, renderScreen, className, style }: T
   // Teams' shortcuts: ⌘E search, ⌘⇧M mute in a meeting, Esc closes the top-most thing (a full meeting shrinks).
   const escape = useRef<(e: KeyboardEvent) => void>(() => {});
   escape.current = (e) => {
-    if (picker) setPicker(null);
+    if (menu) setMenu(null);
+    else if (picker) setPicker(null);
     else if (reactPop) setReactPop(null);
     else if (prejoin) setPrejoin(null);
     else if (inCall && callView === "full" && !(e.target as HTMLElement | null)?.closest?.("input")) setCallView("mini");
@@ -115,6 +119,10 @@ export function Teams({ teams, renderCustom, renderScreen, className, style }: T
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "m" && inCall) {
         e.preventDefault();
         teams.ui.meetingControl("mic");
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === "\\") {
+        e.preventDefault();
+        setAppBarHidden((h) => !h);
       }
       if (e.key === "Escape") escape.current(e);
     };
@@ -147,6 +155,10 @@ export function Teams({ teams, renderCustom, renderScreen, className, style }: T
     openPrejoin,
     reactPop,
     setReactPop,
+    appBarHidden,
+    toggleAppBar,
+    menu,
+    setMenu,
   };
 
   return (
@@ -159,14 +171,15 @@ export function Teams({ teams, renderCustom, renderScreen, className, style }: T
         onMouseDown={(e) => {
           const t = e.target as HTMLElement;
           if (picker && !t.closest(".emoji-pop")) setPicker(null);
+          if (menu && !t.closest(".anchor")) setMenu(null);
           if (reactPop && !t.closest(".react-pop, [data-react-button]")) setReactPop(null);
         }}
       >
         <div className="shell">
           <TitleBar search={search} />
-          <div className={`main-grid${state.detail ? " detail" : ""}`}>
+          <div className={`main-grid${state.detail ? " detail" : ""}${state.view === "calendar" ? " no-list" : ""}${appBarHidden ? " no-appbar" : ""}`}>
             <AppBar />
-            <ListPane />
+            {state.view === "calendar" ? null : <ListPane />}
             <main className="content">
               <Content />
             </main>

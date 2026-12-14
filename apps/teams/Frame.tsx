@@ -1,15 +1,18 @@
 import { useState, type ReactNode, type RefObject } from "react";
 import { Avatar, ChatAvatar, PresenceDot, useUI } from "./context";
-import { clockTime, dayLabel, dayStart, plain } from "./format";
+import { clockTime, dayLabel, dayStart } from "./format";
 import * as I from "./icons";
 import type { TeamsActivityItem, TeamsView } from "./types";
 import { keyOf, type Chat } from "./use-teams";
 
-// The frame around the content: the title bar with search, the app bar on
-// the left (the bottom bar on a phone), and the list pane of each view.
+// The frame around the content, as Teams draws it since its 2026 app bar
+// change: the title bar (show or hide the app bar, back and forward, search
+// in the middle, Settings and more, your picture), the icon-only app bar on
+// the left (the bottom bar on a phone), and the list pane of each view. Chats
+// and channels share one list, as in Teams' chat and channels experience.
 
 export function TitleBar({ search }: { search: RefObject<HTMLInputElement | null> }) {
-  const { teams } = useUI();
+  const { teams, toggleAppBar, appBarHidden, menu, setMenu } = useUI();
   const me = teams.people[teams.me];
   const find = (raw: string) => {
     const q = raw.trim().toLowerCase();
@@ -20,39 +23,63 @@ export function TitleBar({ search }: { search: RefObject<HTMLInputElement | null
     else if (channel) teams.open({ team: channel.team, channel: channel.c.id });
     else teams.toast(`No results for "${q}"`);
   };
+  const dark = teams.state.theme === "dark";
   return (
     <header className="titlebar">
       <div className="tb-left">
-        <span className="logo" title="Microsoft Teams" aria-label="Microsoft Teams"><I.TeamsLogo /></span>
-        <span className="nav-arrows">
-          <button className="tb-btn" aria-label="Back"><I.Back /></button>
-          <button className="tb-btn" aria-label="Forward"><I.Forward /></button>
-        </span>
-      </div>
-      <label className="search">
-        <I.Search />
-        <input
-          ref={search}
-          placeholder="Search (⌘E)"
-          aria-label="Search"
-          autoComplete="off"
-          onKeyDown={(e) => {
-            if (e.key !== "Enter" || !e.currentTarget.value.trim()) return;
-            find(e.currentTarget.value);
-            e.currentTarget.value = "";
-            e.currentTarget.blur();
-          }}
-        />
-      </label>
-      <div className="tb-right">
-        <button className="tb-btn" aria-label="Toggle theme" title="Toggle theme" onClick={() => teams.ui.setTheme(teams.state.theme === "dark" ? "light" : "dark")}>
-          <I.Moon />
+        <button className="tb-btn" title={appBarHidden ? "Show app bar (⌘\\)" : "Hide app bar (⌘\\)"} aria-label={appBarHidden ? "Show app bar" : "Hide app bar"} aria-pressed={!appBarHidden} onClick={toggleAppBar}>
+          <I.PanelLeft />
         </button>
-        <button className="tb-btn" aria-label="Settings and more" onClick={() => teams.toast("Settings")}><I.More /></button>
-        <button className="me-btn" aria-label="Your profile" onClick={() => teams.toast(`${me.name} · ${me.note}`)}>
+      </div>
+      <div className="tb-mid">
+        <span className="nav-arrows">
+          <button className="tb-btn" aria-label="Back" onClick={teams.ui.back}><I.ChevLeft /></button>
+          <button className="tb-btn" aria-label="Forward"><I.ChevRight /></button>
+        </span>
+        <label className="search">
+          <I.Search />
+          <input
+            ref={search}
+            placeholder="Search"
+            aria-label="Search (⌘E)"
+            autoComplete="off"
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || !e.currentTarget.value.trim()) return;
+              find(e.currentTarget.value);
+              e.currentTarget.value = "";
+              e.currentTarget.blur();
+            }}
+          />
+        </label>
+      </div>
+      <div className="tb-right">
+        <span className="anchor">
+          <button className={`tb-btn${menu === "settings" ? " open" : ""}`} aria-label="Settings and more" aria-expanded={menu === "settings"} onClick={() => setMenu(menu === "settings" ? null : "settings")}>
+            <I.More />
+          </button>
+          {menu === "settings" ? (
+            <div className="menu right" role="menu">
+              <MenuItem icon={<I.Settings />} label="Settings" onClick={() => teams.toast("Settings")} />
+              <div className="menu-zoom" role="presentation">
+                <I.ZoomIn />
+                <span>Zoom</span>
+                <span className="grow" />
+                <button aria-label="Zoom out">−</button>
+                <span className="pct">100%</span>
+                <button aria-label="Zoom in">+</button>
+              </div>
+              <MenuItem icon={<I.Keyboard />} label="Keyboard shortcuts" onClick={() => teams.toast("Keyboard shortcuts")} />
+              <MenuItem icon={dark ? <I.Sun /> : <I.Moon />} label={dark ? "Light theme" : "Dark theme"} onClick={() => teams.ui.setTheme(dark ? "light" : "dark")} />
+              <div className="menu-sep" />
+              <MenuItem icon={<I.Help />} label="Help" onClick={() => teams.toast("Help")} />
+              <MenuItem icon={<I.Download />} label="Download the mobile app" onClick={() => teams.toast("Download the mobile app")} />
+            </div>
+          ) : null}
+        </span>
+        <button className="me-btn" aria-label={`Your profile, ${me.name}`} onClick={() => teams.toast(`${me.name}${me.note ? ` · ${me.note}` : ""}`)}>
           <span className="avw">
             <Avatar id={teams.me} />
-            <PresenceDot id={teams.me} style={{ borderColor: "var(--frame)" }} />
+            <PresenceDot id={teams.me} />
           </span>
         </button>
       </div>
@@ -60,41 +87,100 @@ export function TitleBar({ search }: { search: RefObject<HTMLInputElement | null
   );
 }
 
-const APP_BAR: [TeamsView, string, () => ReactNode][] = [
-  ["activity", "Activity", () => <I.Activity />],
-  ["chat", "Chat", () => <I.Chat />],
-  ["teams", "Teams", () => <I.Teams />],
-  ["calendar", "Calendar", () => <I.Calendar />],
-  ["calls", "Calls", () => <I.Calls />],
-  ["onedrive", "OneDrive", () => <I.OneDrive />],
+function MenuItem({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) {
+  const { setMenu } = useUI();
+  return (
+    <button
+      className="menu-item"
+      role="menuitem"
+      onClick={() => {
+        setMenu(null);
+        onClick();
+      }}
+    >
+      {icon}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+type Item = [TeamsView, string, () => ReactNode, () => ReactNode];
+
+// Teams pins Activity, Chat, Calendar, Calls and OneDrive; channels live in Chat.
+const APP_BAR: Item[] = [
+  ["activity", "Activity", () => <I.Activity />, () => <I.ActivityFilled />],
+  ["chat", "Chat", () => <I.Chat />, () => <I.ChatFilled />],
+  ["calendar", "Calendar", () => <I.Calendar />, () => <I.CalendarFilled />],
+  ["calls", "Calls", () => <I.Calls />, () => <I.CallsFilled />],
+  ["onedrive", "OneDrive", () => <I.OneDrive />, () => <I.OneDriveFilled />],
+];
+
+// The "View more apps" list behind the app bar's "...".
+const MORE_APPS: [string, string, string][] = [
+  ["Word", "W", "#185abd"],
+  ["PowerPoint", "P", "#c43e1c"],
+  ["Planner", "P", "#31752f"],
+  ["Lists", "L", "#c239b3"],
+  ["Approvals", "A", "#0078d4"],
 ];
 
 export function AppBar() {
-  const { teams } = useUI();
+  const { teams, menu, setMenu } = useUI();
   const { state } = teams;
+  // Chat is where channels are too.
+  const selected: TeamsView = state.view === "teams" ? "chat" : state.view;
   const counts: Partial<Record<TeamsView, number>> = {
     activity: state.feed.filter((a) => a.unread).length,
-    chat: teams.chats.filter((c) => state.conversations[c.key]?.unread && !(state.view === "chat" && state.chat === c.key)).length,
+    chat: [...teams.chats.map((c) => c.key), ...teams.teams.flatMap((t) => t.channels.map((c) => c.key))].filter(
+      (k) => state.conversations[k]?.unread && !(state.view === "chat" && state.chat === k) && !(state.view === "teams" && state.channel === k)
+    ).length,
   };
+  const button = (id: TeamsView, label: string, icon: () => ReactNode, filled: () => ReactNode) => (
+    <button
+      key={id}
+      className={`app-btn${selected === id ? " active" : ""}${id === "onedrive" ? " extra" : ""}`}
+      aria-current={selected === id ? "page" : undefined}
+      aria-label={label}
+      title={label}
+      onClick={() => teams.show(id)}
+    >
+      {selected === id ? filled() : icon()}
+      {counts[id] ? <span className="count">{counts[id]}</span> : null}
+      <span className="lbl">{label}</span>
+    </button>
+  );
   return (
     <nav className="appbar" aria-label="Apps">
-      {APP_BAR.map(([id, label, icon]) => (
-        <button
-          key={id}
-          className={`app-btn${state.view === id ? " active" : ""}${id === "onedrive" ? " extra" : ""}`}
-          aria-current={state.view === id ? "page" : undefined}
-          onClick={() => teams.show(id)}
-        >
-          {counts[id] ? <span className="count">{counts[id]}</span> : null}
-          {icon()}
-          <span>{label}</span>
-        </button>
-      ))}
-      <span className="spacer" />
-      <button className={`app-btn${state.view === "apps" ? " active" : ""}`} aria-current={state.view === "apps" ? "page" : undefined} onClick={() => teams.show("apps")}>
-        <I.Apps />
-        <span>Apps</span>
+      {APP_BAR.map(([id, label, icon, filled]) => button(id, label, icon, filled))}
+      <button className="app-btn extra" aria-label="Copilot" title="Copilot" onClick={() => teams.ui.emit({ type: "action", kind: "app", label: "Copilot" })}>
+        <I.Copilot />
+        <span className="lbl">Copilot</span>
       </button>
+      <span className="anchor extra">
+        <button className={`app-btn${menu === "apps" ? " open" : ""}`} aria-label="View more apps" title="View more apps" aria-expanded={menu === "apps"} onClick={() => setMenu(menu === "apps" ? null : "apps")}>
+          <I.More />
+          <span className="lbl">More</span>
+        </button>
+        {menu === "apps" ? (
+          <div className="menu apps-menu" role="menu">
+            {MORE_APPS.map(([name, letter, color]) => (
+              <button
+                key={name}
+                className="menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setMenu(null);
+                  teams.ui.emit({ type: "action", kind: "app", label: name });
+                }}
+              >
+                <span className="app-tile" style={{ background: color }}>{letter}</span>
+                <span>{name}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </span>
+      {button("apps", "Apps", () => <I.Apps />, () => <I.AppsFilled />)}
     </nav>
   );
 }
@@ -133,104 +219,130 @@ export function ListPane() {
   const { teams } = useUI();
   const view = teams.state.view;
   return (
-    <aside className="listpane" aria-label={view}>
-      {view === "chat" ? <ChatList /> : view === "teams" ? <TeamList /> : view === "activity" ? <ActivityList /> : view === "calendar" ? <CalendarList /> : view === "calls" ? <CallList /> : <SimpleList view={view} />}
+    <aside className="listpane" aria-label={view === "teams" ? "chat" : view}>
+      {view === "chat" || view === "teams" ? <ChatList /> : view === "activity" ? <ActivityList /> : view === "calls" ? <CallList /> : <SimpleList view={view} />}
     </aside>
+  );
+}
+
+type Filter = "unread" | "channels" | "chats" | null;
+
+/** Chats and channels in one list: quick views, favorites, chats, and teams with their channels. */
+function ChatList() {
+  const { teams } = useUI();
+  const { state } = teams;
+  const [filter, setFilter] = useState<Filter>(null);
+  const [closed, setClosed] = useState<string[]>([]);
+  const unread = (key: string, active: boolean) => !!state.conversations[key]?.unread && !active;
+  const mentions = Object.values(state.conversations).filter((c) => c.mentions).length;
+  const row = (c: Chat) => {
+    const active = state.view === "chat" && state.chat === c.key;
+    const isUnread = unread(c.key, active);
+    if (filter === "unread" && !isUnread && !active) return null;
+    return (
+      <button
+        key={c.key}
+        className={`row${active ? " active" : ""}${isUnread ? " unread" : ""}`}
+        aria-current={active ? "page" : undefined}
+        title={lastLine(c, teams)}
+        onClick={() => teams.open({ chat: c.id })}
+      >
+        <ChatAvatar chat={c} />
+        <span className="name">{c.name}</span>
+        {state.meetings[c.key] ? <span className="live" title="Call in progress"><I.Video /></span> : isUnread ? <span className="dot" /> : null}
+      </button>
+    );
+  };
+  const pinned = teams.chats.filter((c) => c.pinned);
+  const recent = teams.chats.filter((c) => !c.pinned);
+  const pill = (id: Exclude<Filter, null>, label: string) => (
+    <button className={`pill${filter === id ? " on" : ""}`} aria-pressed={filter === id} onClick={() => setFilter(filter === id ? null : id)}>
+      {label}
+    </button>
+  );
+  return (
+    <>
+      <Head title="Chat">
+        <HeadButton label="More options" onClick={() => teams.toast("View options")}><I.More /></HeadButton>
+        <HeadButton label="Search chats and channels" onClick={() => teams.toast("Search chats and channels")}><I.Search /></HeadButton>
+        <button className="tb-btn split-btn" title="New message" aria-label="New message" onClick={() => teams.toast("New message")}>
+          <I.Pencil />
+          <I.ChevDown className="chev-sm" />
+        </button>
+      </Head>
+      <div className="lp-filters">
+        {pill("unread", "Unread")}
+        {pill("channels", "Channels")}
+        {pill("chats", "Chats")}
+        <span className="grow" />
+        <button className="tb-btn sm" aria-label="Hide filters" title="Hide filters" onClick={() => setFilter(null)}><I.ChevDown /></button>
+      </div>
+      <div className="lp-scroll">
+        {filter ? null : (
+          <Section title="Quick views">
+            <button className="row qv" onClick={() => teams.show("activity")}>
+              <I.Mention />
+              <span className="name">Mentions</span>
+              {mentions ? <span className="num">{mentions}</span> : null}
+            </button>
+            <button className="row qv" onClick={() => teams.toast("Followed threads")}><I.FollowedThreads /><span className="name">Followed threads</span></button>
+            <button className="row qv" onClick={() => teams.toast("Discover")}><I.Compass /><span className="name">Discover</span></button>
+            <button className="row qv" onClick={() => teams.toast("Drafts")}><I.Drafts /><span className="name">Drafts</span></button>
+          </Section>
+        )}
+        {filter !== "channels" && pinned.length ? <Section title="Favorites">{pinned.map(row)}</Section> : null}
+        {filter !== "channels" && recent.length ? <Section title="Chats">{recent.map(row)}</Section> : null}
+        {filter !== "chats" && teams.teams.length ? (
+          <Section title="Teams and channels">
+            {teams.teams.map((t) => {
+              const shut = closed.includes(t.id);
+              return (
+                <div key={t.id} className={`team${shut ? " collapsed" : ""}`}>
+                  <button className="row team-row" aria-expanded={!shut} onClick={() => setClosed(shut ? closed.filter((x) => x !== t.id) : [...closed, t.id])}>
+                    <span className="chev"><I.Chev /></span>
+                    <span className="team-av" style={{ background: t.color }}>{t.initials}</span>
+                    <span className="name">{t.name}</span>
+                  </button>
+                  <div className="channels">
+                    {t.channels.map((c) => {
+                      const active = state.view === "teams" && state.channel === c.key;
+                      const conv = state.conversations[c.key];
+                      const isUnread = unread(c.key, active);
+                      if (filter === "unread" && !isUnread && !active) return null;
+                      return (
+                        <button
+                          key={c.key}
+                          className={`row ch-row${active ? " active" : ""}${isUnread ? " unread" : ""}`}
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => teams.open({ team: t.id, channel: c.id })}
+                        >
+                          <span className="name">{c.name}</span>
+                          {state.meetings[c.key] ? <span className="live" title="Meeting in progress"><I.Video /></span> : null}
+                          {conv?.mentions && !active ? <span className="mention-b" title="You were mentioned">@</span> : isUnread ? <span className="dot" /> : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </Section>
+        ) : null}
+      </div>
+    </>
   );
 }
 
 function lastLine(chat: Chat, teams: ReturnType<typeof useUI>["teams"]) {
   const m = teams.state.conversations[chat.key]?.messages.at(-1);
-  if (!m) return { prev: "", time: "" };
-  if (m.call) return { prev: { missed: "Missed call", live: "Call in progress", noanswer: "No answer", ended: "Call ended" }[m.call.kind], time: clockTime(m.at) };
-  const who = m.from === teams.me ? "You: " : chat.kind === "group" ? `${teams.people[m.from]?.name.split(" ")[0] ?? m.from}: ` : "";
-  return { prev: who + (plain(m.text) || "Sent a file"), time: clockTime(m.at) };
+  if (!m) return chat.name;
+  if (m.call) return { missed: "Missed call", live: "Call in progress", noanswer: "No answer", ended: "Call ended" }[m.call.kind];
+  return `${m.from === teams.me ? "You: " : ""}${m.text ?? ""}`.trim() || "Sent a file";
 }
 
-function ChatList() {
-  const { teams } = useUI();
-  const { state } = teams;
-  const row = (c: Chat) => {
-    const { prev, time } = lastLine(c, teams);
-    const active = state.chat === c.key;
-    const unread = !!state.conversations[c.key]?.unread && !active;
-    return (
-      <button key={c.key} className={`row${active ? " active" : ""}${unread ? " unread" : ""}`} aria-current={active ? "page" : undefined} onClick={() => teams.open({ chat: c.id })}>
-        <ChatAvatar chat={c} />
-        <span className="body">
-          <span className="top">
-            <span className="name">{c.name}</span>
-            {state.meetings[c.key] ? <span className="live" title="Call in progress"><I.Video /></span> : <span className="time">{time}</span>}
-          </span>
-          <span className="prev">{prev}</span>
-        </span>
-      </button>
-    );
-  };
-  const pinned = teams.chats.filter((c) => c.pinned);
-  return (
-    <>
-      <Head title="Chat">
-        <HeadButton label="Filter" onClick={() => teams.toast("Filter: Unread, Chats, Meetings")}><I.Filter /></HeadButton>
-        <HeadButton label="Meet now" onClick={() => teams.ui.startMeeting(null, { video: true })}><I.Video /></HeadButton>
-        <HeadButton label="New chat" onClick={() => teams.toast("New chat")}><I.Pencil /></HeadButton>
-      </Head>
-      <div className="lp-scroll">
-        {pinned.length ? <Section title="Pinned">{pinned.map(row)}</Section> : null}
-        <Section title="Recent">{teams.chats.filter((c) => !c.pinned).map(row)}</Section>
-      </div>
-    </>
-  );
-}
-
-function TeamList() {
-  const { teams } = useUI();
-  const { state } = teams;
-  const [collapsed, setCollapsed] = useState<string[]>([]);
-  return (
-    <>
-      <Head title="Teams">
-        <HeadButton label="Filter" onClick={() => teams.toast("Filter teams and channels")}><I.Filter /></HeadButton>
-        <HeadButton label="Create or join a team" onClick={() => teams.toast("Create or join a team")}><I.Plus /></HeadButton>
-      </Head>
-      <div className="lp-scroll">
-        {teams.teams.map((t) => {
-          const closed = collapsed.includes(t.id);
-          return (
-            <div key={t.id} className={`team${closed ? " collapsed" : ""}`}>
-              <button className="team-row" aria-expanded={!closed} onClick={() => setCollapsed(closed ? collapsed.filter((x) => x !== t.id) : [...collapsed, t.id])}>
-                <span className="chev"><I.Chev /></span>
-                <span className="team-av" style={{ background: t.color }}>{t.initials}</span>
-                <span style={{ flex: 1 }}>{t.name}</span>
-              </button>
-              <div className="channels">
-                {t.channels.map((c) => {
-                  const active = state.channel === c.key;
-                  const conv = state.conversations[c.key];
-                  return (
-                    <button
-                      key={c.key}
-                      className={`ch-row${active ? " active" : ""}${conv?.unread && !active ? " unread" : ""}`}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => teams.open({ team: t.id, channel: c.id })}
-                    >
-                      <span className="name">{c.name}</span>
-                      {state.meetings[c.key] ? <span className="live" title="Meeting in progress"><I.Video /></span> : null}
-                      {conv?.mentions && !active ? <span className="mention-b" title="You were mentioned">@</span> : null}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </>
-  );
-}
-
-const ACT_COLOR = { mention: "#c4314b", chat: "#5b5fc7", meeting: "#5b5fc7", like: "#e3a21a", reply: "#038387" };
-const ACT_GLYPH = { mention: "@", chat: "💬", meeting: "▶", like: "❤", reply: "↩" };
+// The small badge on an Activity row's avatar.
+const ACT_COLOR = { mention: "#c4314b", chat: "#5b5fc7", meeting: "#5b5fc7", like: "#c4314b", reply: "#5b5fc7" };
+const ACT_GLYPH = { mention: "@", chat: "", meeting: "", like: "❤", reply: "↩" };
 
 function activityTime(a: TeamsActivityItem, live: boolean) {
   if (a.type === "meeting" && live) return "Live";
@@ -240,67 +352,38 @@ function activityTime(a: TeamsActivityItem, live: boolean) {
 
 function ActivityList() {
   const { teams } = useUI();
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [mentionsOnly, setMentionsOnly] = useState(false);
+  const feed = teams.state.feed.filter((a) => (!unreadOnly || a.unread) && (!mentionsOnly || a.type === "mention"));
   return (
     <>
       <Head title="Activity">
-        <HeadButton label="Filter" onClick={() => teams.toast("Filter: Unread, Mentions, Replies, Reactions")}><I.Filter /></HeadButton>
+        <HeadButton label="More options" onClick={() => teams.toast("Mark all as read")}><I.More /></HeadButton>
+        <HeadButton label="Search activity" onClick={() => teams.toast("Search activity")}><I.Search /></HeadButton>
       </Head>
+      <div className="lp-filters">
+        <button className={`pill${unreadOnly ? " on" : ""}`} aria-pressed={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}>Unread</button>
+        <button className={`pill${mentionsOnly ? " on" : ""}`} aria-pressed={mentionsOnly} onClick={() => setMentionsOnly(!mentionsOnly)}>@Mentions</button>
+      </div>
       <div className="lp-scroll">
-        {teams.state.feed.map((a) => (
+        {feed.map((a) => (
           <button key={a.id} className={`act${a.unread ? " unread" : ""}${teams.state.activity === a.id ? " active" : ""}`} onClick={() => teams.ui.pickActivity(a.id)}>
-            <Avatar id={a.from} />
-            <span className="badge-ic" style={{ background: ACT_COLOR[a.type] }}>{ACT_GLYPH[a.type]}</span>
+            <span className="avw">
+              <Avatar id={a.from} />
+              <span className={`badge-ic ${a.type}`} style={{ color: ACT_COLOR[a.type] }}>
+                {a.type === "chat" ? <I.Chat /> : a.type === "meeting" ? <I.Video /> : ACT_GLYPH[a.type]}
+              </span>
+            </span>
             <span className="body">
               <span className="l1">
-                <span>{a.where}</span>
+                <span className="l2">{a.text}</span>
                 <span className="t">{activityTime(a, !!a.go && !!teams.state.meetings[keyOf(a.go)])}</span>
               </span>
-              <span className="l2">{a.text}</span>
               <span className="l3">{a.preview}</span>
+              <span className="l4">{a.where}</span>
             </span>
           </button>
         ))}
-      </div>
-    </>
-  );
-}
-
-function MiniMonth() {
-  const today = new Date();
-  const y = today.getFullYear();
-  const mo = today.getMonth();
-  const start = (new Date(y, mo, 1).getDay() + 6) % 7;
-  const days = new Date(y, mo + 1, 0).getDate();
-  return (
-    <div className="mini-month">
-      <div className="mm-title">{today.toLocaleDateString([], { month: "long", year: "numeric" })}</div>
-      <div className="mm-grid">
-        {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={`h${i}`} className="mm-wd">{d}</span>)}
-        {Array.from({ length: start }, (_, i) => <span key={`b${i}`} />)}
-        {Array.from({ length: days }, (_, i) => (
-          <span key={i} className={`mm-day${i + 1 === today.getDate() ? " today" : ""}`}>{i + 1}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function CalendarList() {
-  const { teams } = useUI();
-  const calendars = teams.seed.calendars ?? [{ name: "Calendar" }];
-  return (
-    <>
-      <Head title="Calendar" />
-      <div className="lp-scroll">
-        <MiniMonth />
-        <Section title="My calendars">
-          {calendars.map((c) => (
-            <div key={c.name} className="row" style={{ cursor: "default" }}>
-              <span className="cal-swatch" style={{ background: c.color ?? "var(--brand)" }} />
-              <span className="body">{c.name}</span>
-            </div>
-          ))}
-        </Section>
       </div>
     </>
   );
@@ -315,11 +398,11 @@ function CallList() {
       <div className="lp-scroll">
         <Section title="Speed dial">
           {ids.filter((id) => teams.people[id]).map((id) => (
-            <div key={id} className="row">
+            <div key={id} className="row person">
               <span className="avw"><Avatar id={id} /><PresenceDot id={id} /></span>
               <span className="body">
-                <span className="top"><span className="name">{teams.people[id].name}</span></span>
-                <span className="prev">{teams.people[id].note}</span>
+                <span className="name">{teams.people[id].name}</span>
+                <span className="prev">{teams.people[id].note ?? teams.people[id].title}</span>
               </span>
               <CallButtons id={id} />
             </div>
@@ -354,8 +437,8 @@ function SimpleList({ view }: { view: TeamsView }) {
       <Head title={title} />
       <div className="lp-scroll">
         {rows.map((r, i) => (
-          <button key={r} className={`row${i === 0 ? " active" : ""}`} onClick={() => teams.toast(r)}>
-            <span className="body">{r}</span>
+          <button key={r} className={`row plain${i === 0 ? " active" : ""}`} onClick={() => teams.toast(r)}>
+            <span className="name">{r}</span>
           </button>
         ))}
       </div>

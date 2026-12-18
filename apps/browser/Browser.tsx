@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import * as I from "./icons";
 import type { BrowserButton, BrowserMods } from "./types";
 import type { BrowserApi } from "./use-browser";
@@ -264,6 +264,13 @@ export function Browser({ browser }: BrowserProps) {
     }
   };
 
+  // The value grows to the full address on focus. It is selected in the
+  // same turn the longer value is drawn, before any key can arrive, so
+  // typing at once replaces the whole address.
+  useLayoutEffect(() => {
+    if (focused && !edited.current) address.current?.select();
+  }, [focused]);
+
   const secure = page.url.startsWith("https://");
   const addressValue = focused ? (draft ?? page.url) : shownAddress(draft ?? page.url);
   const title = page.title || (page.url && page.url !== "about:blank" ? shownAddress(page.url) : "New Tab");
@@ -323,14 +330,9 @@ export function Browser({ browser }: BrowserProps) {
               setDraft(e.target.value);
             }}
             onKeyDown={onAddressKey}
-            onFocus={(e) => {
+            onFocus={() => {
               setFocused(true);
               selectOnMouseUp.current = true;
-              const input = e.currentTarget;
-              // The value grows to the full address on focus; select it once it has.
-              requestAnimationFrame(() => {
-                if (document.activeElement === input && !edited.current) input.select();
-              });
             }}
             onMouseUp={(e) => {
               // The mouse up that focused the field would clear the selection.

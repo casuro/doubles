@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import * as I from "./icons";
 import { AppTile } from "./tile";
-import type { DockItem, MacToast, MacWindow } from "./types";
+import type { DockItem, MacTheme, MacToast, MacWindow } from "./types";
 import type { MacOSDesktop } from "./use-macos";
+import { MacWindowContextValue, type MacWindowContext } from "./window-context";
 import "./macos.css";
 
 // A macOS desktop, as in desktops/macos.html: wallpaper, menu bar, Dock and
@@ -30,8 +31,18 @@ export function MacOS({ mac, dock = [], renderWindow, idleApp = "Finder", onTras
   const [menu, setMenuState] = useState<{ id: string; left: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => new Date());
+  // Under 760px wide the desktop is a phone (the CSS container query); windows are told, for their radius and lights.
+  const root = useRef<HTMLDivElement>(null);
+  const [phone, setPhone] = useState(false);
   const focused = state.windows.find((w) => w.id === state.focused && !w.minimized) ?? null;
 
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(([entry]) => setPhone(entry.contentRect.width < 760));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
@@ -91,7 +102,7 @@ export function MacOS({ mac, dock = [], renderWindow, idleApp = "Finder", onTras
   };
 
   return (
-    <div className={["kit-macos", busy && "busy", className].filter(Boolean).join(" ")} style={style} data-theme={state.theme} tabIndex={-1} onKeyDown={onKey}>
+    <div ref={root} className={["kit-macos", busy && "busy", className].filter(Boolean).join(" ")} style={style} data-theme={state.theme} tabIndex={-1} onKeyDown={onKey}>
       <div className="wall" aria-hidden="true"><i /><i /><i /></div>
       {/* In a narrow box, the Dock's apps as a phone's home screen. */}
       <nav className="phone" aria-label="Home screen">
@@ -136,7 +147,7 @@ export function MacOS({ mac, dock = [], renderWindow, idleApp = "Finder", onTras
 
       <main className="windows">
         {state.windows.map((w) => (
-          <Window key={w.id} win={w} focused={w.id === focused?.id} mac={mac} setBusy={setBusy} onClose={() => close(w.id)} onMinimize={() => minimize(w.id)} onMaximize={() => maximize(w)}>
+          <Window key={w.id} win={w} focused={w.id === focused?.id} theme={state.theme} phone={phone} mac={mac} setBusy={setBusy} onClose={() => close(w.id)} onMinimize={() => minimize(w.id)} onMaximize={() => maximize(w)}>
             {w.content ?? renderWindow?.(w)}
           </Window>
         ))}
@@ -145,7 +156,7 @@ export function MacOS({ mac, dock = [], renderWindow, idleApp = "Finder", onTras
       <div className="dock-wrap">
         <nav className="dock" aria-label="Dock">
           {dock.map((d) => (
-            <button key={d.id} className={`ditem${state.windows.some((w) => w.dockId === d.id) ? " running" : ""}`} aria-label={d.name} onClick={() => openDock(d)}>
+            <button key={d.id} className={`ditem${d.running || state.windows.some((w) => w.dockId === d.id) ? " running" : ""}`} aria-label={d.name} onClick={() => openDock(d)}>
               <AppTile tile={d.tile}>{d.icon}</AppTile><span className="tip">{d.name}</span><span className="dot" />
             </button>
           ))}
@@ -170,6 +181,8 @@ export function MacOS({ mac, dock = [], renderWindow, idleApp = "Finder", onTras
 interface WindowProps {
   win: MacWindow;
   focused: boolean;
+  theme: MacTheme;
+  phone: boolean;
   mac: MacOSDesktop;
   setBusy: (busy: boolean) => void;
   onClose: () => void;
@@ -201,7 +214,17 @@ function track(e: ReactPointerEvent, setBusy: (b: boolean) => void, move: (dx: n
   addEventListener("blur", onUp);
 }
 
-function Window({ win, focused, mac, setBusy, onClose, onMinimize, onMaximize, children }: WindowProps) {
+// Inside a `data-window-drag` region of a window's content, what is not a control drags the window.
+const CONTROLS = "button, a, input, textarea, select, summary, [role=tab], [role=button], [role=menuitem], [contenteditable]";
+function inDragRegion(target: EventTarget | null) {
+  const el = target instanceof Element ? target : null;
+  const region = el?.closest("[data-window-drag]");
+  if (!el || !region) return false;
+  const control = el.closest(CONTROLS);
+  return !control || !region.contains(control);
+}
+
+function Window({ win, focused, theme, phone, mac, setBusy, onClose, onMinimize, onMaximize, children }: WindowProps) {
   const last = useRef({ x: win.x, y: win.y, width: win.width, height: win.height });
   const drag = (e: ReactPointerEvent) => {
     if ((e.target as Element).closest("button") || win.maximized) return;
@@ -209,6 +232,8 @@ function Window({ win, focused, mac, setBusy, onClose, onMinimize, onMaximize, c
     track(e, setBusy, (dx, dy) => { last.current = { ...last.current, x: x + dx, y: Math.max(0, y + dy) }; mac.moveTo(win.id, x + dx, Math.max(0, y + dy)); },
       () => mac.emit({ type: "move", id: win.id, x: last.current.x, y: last.current.y }));
   };
+  const dragContent = (e: ReactPointerEvent) => { if (inDragRegion(e.target)) drag(e); };
+  const zoomContent = (e: ReactMouseEvent) => { if (inDragRegion(e.target)) onMaximize(); };
   const resize = (dir: string) => (e: ReactPointerEvent) => {
     e.stopPropagation();
     const { width, height } = win;
@@ -230,10 +255,31 @@ function Window({ win, focused, mac, setBusy, onClose, onMinimize, onMaximize, c
         </div>
         <span className="tt">{win.title}</span>
       </div>
-      <div className="wbody">{children}</div>
+      <div className="wbody" onPointerDown={dragContent} onDoubleClick={zoomContent}>
+        <WindowContext win={win} focused={focused} theme={theme} phone={phone} mac={mac} onClose={onClose} onMaximize={onMaximize}>{children}</WindowContext>
+      </div>
       {["e", "s", "se"].map((d) => <div key={d} className={`rz ${d}`} onPointerDown={resize(d)} />)}
       {/* The phone's home bar: back to the home screen. */}
       <button className="home" aria-label="Home" onClick={onMinimize} />
     </section>
   );
+}
+
+type WindowContextProps = Pick<WindowProps, "win" | "focused" | "theme" | "phone" | "mac" | "onClose" | "onMaximize" | "children">;
+
+/** Tells a window's content about its window (useMacWindow). */
+function WindowContext({ win, focused, theme, phone, mac, onClose, onMaximize, children }: WindowContextProps) {
+  const actions = useRef({ onClose, onMaximize });
+  actions.current = { onClose, onMaximize };
+  const { id, minimized, maximized, titlebar } = win;
+  const { focus, emit } = mac; // stable across renders, unlike `mac` itself
+  const value = useMemo<MacWindowContext>(() => ({
+    id, focused, minimized, maximized, theme,
+    radius: maximized || phone ? 0 : 16,
+    controlsWidth: titlebar === "hidden" && !phone ? 84 : 0,
+    close: () => actions.current.onClose(),
+    focus: () => { if (!focused) { focus(id); emit({ type: "focus", id }); } },
+    zoom: () => actions.current.onMaximize(),
+  }), [id, focused, minimized, maximized, theme, phone, titlebar, focus, emit]);
+  return <MacWindowContextValue.Provider value={value}>{children}</MacWindowContextValue.Provider>;
 }

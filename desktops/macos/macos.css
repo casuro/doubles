@@ -156,6 +156,7 @@
     .windows { inset: 0; }
     .win { inset: 0 !important; width: auto !important; height: auto !important; border-radius: 0; }
     .win .rz, .win .lights { display: none; }
+    .win.bare > .tbar { display: none; }
     .home { display: grid; place-items: center; height: 34px; flex: none; order: 9; border-top: .5px solid var(--sep); }
     .home::after { content: ""; width: 134px; height: 5px; border-radius: 3px; background: var(--text); }
   }

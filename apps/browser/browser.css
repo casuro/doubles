@@ -1,0 +1,54 @@
+/* Chrome's window chrome on a Mac, light and dark, drawn at Chrome's own sizes:
+   a 40px tab strip with 34px tabs, a 42px toolbar with a 34px address field. */
+.kit-browser {
+  --strip: #dee1e6; --bar: #ffffff; --pill: #f1f3f4; --ink: #1f1f1f; --soft: #474747;
+  --hover: rgba(0, 0, 0, .08); --sep: #a8abb0; --ring: #0b57d0; --chip: #ffffff; --search: rgba(0, 0, 0, .06);
+  display: flex; flex-direction: column; height: 100%; min-height: 0; box-sizing: border-box;
+  background: var(--bar); color: var(--ink);
+  font: 12px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-user-select: none; user-select: none;
+}
+.kit-browser[data-theme="dark"] {
+  --strip: #1f1f1f; --bar: #3c3c3c; --pill: #282828; --ink: #e3e3e3; --soft: #c7c7c7;
+  --hover: rgba(255, 255, 255, .1); --sep: #5a5a5a; --ring: #a8c7fa; --chip: #3c3c3c; --search: #2f2f2f;
+}
+.kit-browser *, .kit-browser *::before, .kit-browser *::after { box-sizing: border-box; }
+.kit-browser button { font: inherit; color: var(--soft); border: 0; padding: 0; margin: 0; cursor: default; background: transparent; display: grid; place-items: center; flex: none; }
+.kit-browser button:disabled { opacity: .38; }
+.kit-browser button:not(:disabled):hover { background: var(--hover); }
+.kit-browser svg { display: block; }
+
+/* The tab strip is the window's title row. */
+.kit-browser .strip { flex: none; display: flex; align-items: flex-end; height: 40px; padding-right: 10px; background: var(--strip); }
+.kit-browser .search { width: 28px; height: 28px; border-radius: 9px; margin: 0 6px 5px 0; background: var(--search); }
+.kit-browser .plus { width: 28px; height: 28px; border-radius: 14px; margin: 0 0 5px 8px; }
+
+.kit-browser .tab { flex: 0 1 236px; min-width: 56px; height: 34px; position: relative; display: flex; align-items: center; gap: 9px; padding: 0 8px 0 11px; border-radius: 10px; color: var(--soft); }
+.kit-browser .tab.on { border-radius: 10px 10px 0 0; background: var(--bar); color: var(--ink); }
+/* The tab in front curves out into the toolbar at its foot. */
+.kit-browser .tab.on::before, .kit-browser .tab.on::after { content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; }
+.kit-browser .tab.on::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 10px, var(--bar) 10.5px); }
+.kit-browser .tab.on::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 10px, var(--bar) 10.5px); }
+/* A tab behind lights up on hover, short of the strip's foot. */
+.kit-browser .tab:not(.on):hover::before { content: ""; position: absolute; inset: 0 0 5px 0; border-radius: 9px; background: var(--hover); }
+/* Between two tabs behind, a thin line. */
+.kit-browser .tab.sep:not(:hover)::after { content: ""; position: absolute; right: -.5px; top: 9px; bottom: 11px; width: 1px; background: var(--sep); }
+.kit-browser .fav { flex: none; width: 16px; height: 16px; display: grid; place-items: center; position: relative; }
+.kit-browser .fav img { display: block; width: 16px; height: 16px; }
+.kit-browser .title { flex: 1; min-width: 0; position: relative; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.kit-browser .x { width: 18px; height: 18px; border-radius: 9px; position: relative; }
+
+/* The toolbar. */
+.kit-browser .bar { flex: none; display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 8px; background: var(--bar); }
+.kit-browser .tool { width: 32px; height: 32px; border-radius: 16px; }
+.kit-browser .omni { flex: 1; min-width: 0; display: flex; align-items: center; height: 34px; margin: 0 4px; padding: 0 10px 0 4px; border-radius: 17px; background: var(--pill); }
+.kit-browser .omni.typing { background: var(--bar); box-shadow: 0 0 0 2px var(--ring); }
+.kit-browser .chip { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 13px; background: var(--chip); color: var(--ink); }
+.kit-browser .omni.typing .chip { background: var(--pill); }
+.kit-browser .omni input { flex: 1; min-width: 0; height: 30px; border: 0; outline: none; padding: 0 8px; margin: 0; font: 14px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: var(--ink); background: transparent; -webkit-user-select: text; user-select: text; }
+.kit-browser .omni input::placeholder { color: var(--soft); }
+
+/* The page area: the host's live page lies over it; a still or a sentence shows in it otherwise. */
+.kit-browser .page { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.kit-browser .page img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
+.kit-browser .none { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; font-size: 13px; color: var(--soft); }

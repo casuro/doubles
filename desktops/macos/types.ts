@@ -16,7 +16,9 @@ export interface MacWindowInput {
   /** Dock item this window belongs to: it gets the running dot. */
   dockId?: string;
   /** "hidden": no title strip; the traffic lights float over the content's own top bar, as in apps
-   *  that draw their own (Slack). The content must keep its top-left 80x40 corner free. Default "standard". */
+   *  that draw their own (Slack, a browser's tab strip). The content must keep its top-left 84x40
+   *  corner free (`useMacWindow().controlsWidth`), and marks its top bar `data-window-drag` so the
+   *  window still moves and zooms from it. Default "standard". */
   titlebar?: "standard" | "hidden";
   width?: number;
   height?: number;
@@ -49,6 +51,11 @@ export interface DockItem {
    * is already a whole square icon, `"none"` for no tile.
    */
   tile?: string;
+  /**
+   * Shows the running dot with no window of the desktop behind it, for an app that runs outside
+   * the page. A window whose `dockId` is this item shows the dot anyway.
+   */
+  running?: boolean;
   /** Called on click. A window whose `dockId` is this item is restored first, if there is one. */
   onOpen?: () => void;
 }

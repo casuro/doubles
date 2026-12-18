@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chrome UI Mockup</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Ccircle cx=%2224%22 cy=%2224%22 r=%2223.25%22 fill=%22%23ea4335%22/%3E%3Cpath fill=%22%23ea4335%22 d=%22M24 24V13h21.331A24 24 0 0 0 3.808 11.027L14.474 29.5z%22/%3E%3Cpath fill=%22%23fbbc04%22 d=%22M24 24l9.526 5.5-10.665 18.473A24 24 0 0 0 45.331 13H24z%22/%3E%3Cpath fill=%22%2334a853%22 d=%22M24 24l-9.526 5.5-10.666-18.473A24 24 0 0 0 22.861 47.973L33.526 29.5z%22/%3E%3Ccircle cx=%2224%22 cy=%2224%22 r=%2211%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2224%22 cy=%2224%22 r=%228.75%22 fill=%22%231a73e8%22/%3E%3C/svg%3E">
+<style>
+  /* Chrome's window chrome on a Mac, at Chrome's own sizes: a 40px tab strip
+     with 34px tabs, a 42px toolbar with a 34px address field. The pages are
+     drawn here (a title and an address); the React version shows real ones. */
+  :root {
+    color-scheme: light;
+    --strip: #dee1e6; --bar: #ffffff; --pill: #f1f3f4; --ink: #1f1f1f; --soft: #474747;
+    --hover: rgba(0,0,0,.08); --sep: #a8abb0; --ring: #0b57d0; --chip: #ffffff; --search: rgba(0,0,0,.06);
+    --page: #ffffff; --page-ink: #1f1f1f; --page-soft: #5f6368;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --strip: #1f1f1f; --bar: #3c3c3c; --pill: #282828; --ink: #e3e3e3; --soft: #c7c7c7;
+    --hover: rgba(255,255,255,.1); --sep: #5a5a5a; --ring: #a8c7fa; --chip: #3c3c3c; --search: #2f2f2f;
+    --page: #202124; --page-ink: #e3e3e3; --page-soft: #9aa0a6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; overflow: hidden; background: var(--bar); color: var(--ink); font: 12px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: var(--soft); border: 0; background: transparent; display: grid; place-items: center; flex: none; cursor: default; }
+  button:disabled { opacity: .38; }
+  button:not(:disabled):hover { background: var(--hover); }
+  svg { display: block; }
+
+  /* The tab strip is the window's title row. */
+  .strip { flex: none; display: flex; align-items: flex-end; height: 40px; padding: 0 10px; background: var(--strip); }
+  .search { width: 28px; height: 28px; border-radius: 9px; margin: 0 6px 5px 0; background: var(--search); }
+  .plus { width: 28px; height: 28px; border-radius: 14px; margin: 0 0 5px 8px; }
+  .tab { flex: 0 1 236px; min-width: 56px; height: 34px; position: relative; display: flex; align-items: center; gap: 9px; padding: 0 8px 0 11px; border-radius: 10px; color: var(--soft); }
+  .tab.on { border-radius: 10px 10px 0 0; background: var(--bar); color: var(--ink); }
+  /* The tab in front curves out into the toolbar at its foot. */
+  .tab.on::before, .tab.on::after { content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; }
+  .tab.on::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 10px, var(--bar) 10.5px); }
+  .tab.on::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 10px, var(--bar) 10.5px); }
+  .tab:not(.on):hover::before { content: ""; position: absolute; inset: 0 0 5px 0; border-radius: 9px; background: var(--hover); }
+  .tab.sep:not(:hover)::after { content: ""; position: absolute; right: -.5px; top: 9px; bottom: 11px; width: 1px; background: var(--sep); }
+  .fav { flex: none; width: 16px; height: 16px; display: grid; place-items: center; position: relative; }
+  .fav.spin svg { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .title { flex: 1; min-width: 0; position: relative; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .x { width: 18px; height: 18px; border-radius: 9px; position: relative; }
+
+  /* The toolbar. */
+  .bar { flex: none; display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 8px; background: var(--bar); }
+  .tool { width: 32px; height: 32px; border-radius: 16px; }
+  .omni { flex: 1; min-width: 0; display: flex; align-items: center; height: 34px; margin: 0 4px; padding: 0 10px 0 4px; border-radius: 17px; background: var(--pill); }
+  .omni.typing { background: var(--bar); box-shadow: 0 0 0 2px var(--ring); }
+  .chip { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 13px; background: var(--chip); color: var(--ink); }
+  .omni.typing .chip { background: var(--pill); }
+  .omni input { flex: 1; min-width: 0; height: 30px; border: 0; outline: none; padding: 0 8px; font: 14px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: var(--ink); background: transparent; -webkit-user-select: text; user-select: text; }
+  .omni input::placeholder { color: var(--soft); }
+
+  /* The page area, with the page drawn in it. */
+  .page { flex: 1; min-height: 0; display: grid; place-items: center; align-content: center; gap: 14px; background: var(--page); text-align: center; padding: 24px; }
+  .page h1 { font-size: 40px; font-weight: 600; color: var(--page-ink); }
+  .page p { font-size: 20px; color: var(--page-soft); word-break: break-all; }
+  .page.loading { opacity: .55; }
+</style>
+</head>
+<body>
+<div class="strip" role="tablist" aria-label="Tabs" id="strip"></div>
+<div class="bar" id="bar"></div>
+<main class="page" id="page"></main>
+
+<script>
+// The most tabs the browser holds, as the episode's host allows.
+const MAX_TABS = 8;
+const LOAD_MS = 1500;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Material Icons paths, as Chrome draws its toolbar.
+const PATHS = {
+  back: "M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
+  forward: "M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z",
+  reload: "M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
+  more: "M12 8a2 2 0 100-4 2 2 0 000 4zm0 2a2 2 0 100 4 2 2 0 000-4zm0 6a2 2 0 100 4 2 2 0 000-4z",
+  chevron: "M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z",
+  close: "M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+  plus: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  globe: "M12 2a10 10 0 100 20 10 10 0 000-20zm6.93 6h-2.95a15.65 15.65 0 00-1.38-3.56A8.03 8.03 0 0118.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a8.2 8.2 0 010-4h3.38a16.5 16.5 0 000 4H4.26zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 015.07 16zm2.95-8H5.07a7.99 7.99 0 014.33-3.56A15.65 15.65 0 008.02 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66a14.7 14.7 0 010-4h4.68a14.7 14.7 0 010 4zm.26 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 01-4.33 3.56zM16.36 14a16.5 16.5 0 000-4h3.38a8.2 8.2 0 010 4h-3.38z",
+};
+const glyph = (name, size = 18) => `<svg aria-hidden="true" viewBox="0 0 24 24" width="${size}" height="${size}" fill="currentColor"><path d="${PATHS[name]}"/></svg>`;
+const SPINNER = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="var(--ring)" stroke-width="2" stroke-linecap="round"><path d="M8 2a6 6 0 1 1-6 6"/></svg>';
+const SITE_CONTROLS = '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7.5" cy="8" r="2.5"/><path d="M13 8h7"/><circle cx="16.5" cy="16" r="2.5"/><path d="M4 16h7"/></svg>';
+
+const titleOf = url => { if (!url) return "New Tab"; try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
+const shortUrl = url => url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
+// What was typed, as an address (no search here).
+const typed = text => /^https?:\/\//i.test(text) ? text : `https://${text.includes(".") ? text : `${text}.example.org`}/`;
+
+let nextId = 1;
+const newTabState = url => ({ id: nextId++, history: [url], at: 0, loading: null });
+const state = {
+  tabs: [newTabState("https://en.wikipedia.org/wiki/Main_Page"), newTabState("https://example.org/")],
+  active: 1,
+  typing: false,
+  address: "",
+};
+const tabOf = id => state.tabs.find(t => t.id === id);
+const urlOf = t => t.history[t.at];
+
+function renderStrip() {
+  const { tabs, active } = state;
+  $("#strip").innerHTML = `<button type="button" class="search" aria-label="Search tabs" data-act="noop">${glyph("chevron", 16)}</button>`
+    + tabs.map((t, i) => {
+      const on = t.id === active, sep = !on && tabs[i + 1]?.id !== active, title = esc(titleOf(urlOf(t)));
+      return `<div role="tab" aria-selected="${on}" aria-label="${title}" class="tab${on ? " on" : ""}${sep ? " sep" : ""}" data-tab="${t.id}">
+        <span class="fav${t.loading ? " spin" : ""}">${t.loading ? SPINNER : glyph("globe", 16)}</span>
+        <span class="title">${title}</span>
+        <button type="button" class="x" aria-label="Close ${title}" data-close="${t.id}">${glyph("close", 13)}</button>
+      </div>`;
+    }).join("")
+    + (tabs.length >= MAX_TABS
+      ? `<button type="button" class="plus" aria-label="New tab (no more tabs can open)" title="No more tabs can open" disabled>${glyph("plus")}</button>`
+      : `<button type="button" class="plus" aria-label="New tab" title="New tab" data-act="new">${glyph("plus")}</button>`);
+}
+
+function renderBar() {
+  const t = tabOf(state.active);
+  $("#bar").innerHTML = `
+    <button type="button" class="tool" aria-label="Back" data-act="back" ${t.at > 0 ? "" : "disabled"}>${glyph("back")}</button>
+    <button type="button" class="tool" aria-label="Forward" data-act="forward" ${t.at < t.history.length - 1 ? "" : "disabled"}>${glyph("forward")}</button>
+    ${t.loading
+      ? `<button type="button" class="tool" aria-label="Stop" data-act="stop">${glyph("close")}</button>`
+      : `<button type="button" class="tool" aria-label="Reload" data-act="reload">${glyph("reload")}</button>`}
+    <div class="omni${state.typing ? " typing" : ""}">
+      <span class="chip">${SITE_CONTROLS}</span>
+      <input id="address" aria-label="Address" placeholder="Search Google or type a URL" spellcheck="false" autocomplete="off" value="${esc(state.typing ? state.address : shortUrl(urlOf(t)))}">
+    </div>
+    <button type="button" class="tool" aria-label="Menu" data-act="noop">${glyph("more")}</button>`;
+}
+
+function renderPage() {
+  const t = tabOf(state.active), url = urlOf(t);
+  const page = $("#page");
+  page.className = `page${t.loading ? " loading" : ""}`;
+  page.innerHTML = `<h1>${esc(titleOf(url))}</h1><p>${esc(url || "A new tab")}</p>`;
+  document.title = `${titleOf(url)} - Chrome UI Mockup`;
+}
+
+function render() { renderStrip(); renderBar(); renderPage(); }
+
+function load(t) {
+  clearTimeout(t.loading);
+  // Done loading: the toolbar is drawn again unless the address is being typed in.
+  t.loading = setTimeout(() => { t.loading = null; renderStrip(); renderPage(); if (!state.typing) renderBar(); }, LOAD_MS);
+}
+function stop(t) { clearTimeout(t.loading); t.loading = null; }
+function focusAddress() { const el = $("#address"); el.focus(); el.select(); }
+
+function openTab() {
+  if (state.tabs.length >= MAX_TABS) return;
+  const t = newTabState("");
+  state.tabs.push(t);
+  state.active = t.id;
+  render();
+  focusAddress();
+}
+function closeTab(id) {
+  const at = state.tabs.findIndex(t => t.id === id);
+  if (at < 0) return;
+  stop(state.tabs[at]);
+  state.tabs.splice(at, 1);
+  // The window's last tab closed: a mockup opens a new one in its place.
+  if (!state.tabs.length) return openTab();
+  if (state.active === id) state.active = state.tabs[Math.min(at, state.tabs.length - 1)].id;
+  render();
+}
+
+document.addEventListener("pointerdown", e => {
+  if (e.button !== 0 || e.target.closest("[data-close]")) return;
+  const tab = e.target.closest("[data-tab]");
+  if (tab && +tab.dataset.tab !== state.active) { state.active = +tab.dataset.tab; state.typing = false; render(); }
+});
+document.addEventListener("auxclick", e => { const tab = e.target.closest("[data-tab]"); if (e.button === 1 && tab) closeTab(+tab.dataset.tab); });
+document.addEventListener("click", e => {
+  const close = e.target.closest("[data-close]");
+  if (close) return closeTab(+close.dataset.close);
+  const a = e.target.closest("[data-act]")?.dataset.act;
+  const t = tabOf(state.active);
+  if (a === "new") return openTab();
+  if (a === "back" && t.at > 0) { t.at -= 1; load(t); }
+  else if (a === "forward" && t.at < t.history.length - 1) { t.at += 1; load(t); }
+  else if (a === "reload") load(t);
+  else if (a === "stop") stop(t);
+  else return;
+  render();
+});
+// Focused, the field shows the whole address, selected; left, the short one.
+document.addEventListener("focusin", e => {
+  if (e.target.id !== "address") return;
+  state.typing = true;
+  state.address = urlOf(tabOf(state.active));
+  e.target.value = state.address;
+  e.target.closest(".omni").classList.add("typing");
+  e.target.select();
+});
+document.addEventListener("focusout", e => {
+  if (e.target.id !== "address") return;
+  state.typing = false;
+  e.target.value = shortUrl(urlOf(tabOf(state.active)));
+  e.target.closest(".omni").classList.remove("typing");
+});
+document.addEventListener("input", e => { if (e.target.id === "address") state.address = e.target.value; });
+document.addEventListener("keydown", e => {
+  if (e.target.id === "address" && e.key === "Enter" && state.address.trim()) {
+    e.preventDefault();
+    const t = tabOf(state.active);
+    t.history = [...t.history.slice(0, t.at + 1), typed(state.address.trim())];
+    t.at = t.history.length - 1;
+    load(t);
+    e.target.blur();
+    render();
+  } else if (e.target.id === "address" && e.key === "Escape") {
+    e.preventDefault();
+    state.address = urlOf(tabOf(state.active));
+    e.target.value = state.address;
+    e.target.select();
+  } else if (e.metaKey && e.key === "t") { e.preventDefault(); openTab(); }
+  else if (e.metaKey && e.key === "w") { e.preventDefault(); closeTab(state.active); }
+  else if (e.metaKey && e.key === "l") { e.preventDefault(); focusAddress(); }
+});
+render();
+</script>
+</body>
+</html>

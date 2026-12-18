@@ -1,5 +1,5 @@
 /*
- * A web browser window in the shape of current Chrome: one tab, the toolbar
+ * A web browser window in the shape of current Chrome: the tabs, the toolbar
  * (Back, Forward, Reload, the address field) and the page. Scoped to
  * .kit-browser so it neither leaks into the page around it nor picks up the
  * page's styles. Colours come from the Casuro Kit variables when the episode
@@ -39,23 +39,95 @@
 
   /* ---------- Tab strip ---------- */
   .kb-tabs {
-    flex: none; display: flex; align-items: flex-end;
-    height: 36px; padding: 0 8px; background: var(--kb-strip);
+    flex: none; display: flex; align-items: flex-end; min-width: 0;
+    height: 36px; padding: 0 8px; overflow: hidden; background: var(--kb-strip);
   }
+  .kb-tablist { flex: 0 1 auto; min-width: 0; height: 100%; display: flex; align-items: flex-end; }
+
+  /* Tabs share the width evenly, from 240px down to 32px. Each is a size
+     container, so what it shows follows its own width (below). */
   .kb-tab {
-    display: flex; align-items: center; gap: 8px;
-    width: 240px; max-width: 100%; min-width: 0; height: 30px; padding: 0 12px;
-    background: var(--kb-bg); border-radius: var(--kb-radius) var(--kb-radius) 0 0;
-    font-size: 12px; color: var(--kb-fg);
+    position: relative; isolation: isolate; container-type: inline-size;
+    flex: 0 1 240px; width: 240px; min-width: 32px; height: 30px;
+    border-radius: var(--kb-radius) var(--kb-radius) 0 0;
+    color: var(--kb-muted-fg); font-size: 12px; line-height: 16px;
+    cursor: default; user-select: none; -webkit-user-select: none; outline: none;
   }
-  .kb-tab-icon { width: 16px; height: 16px; color: var(--kb-muted-fg); }
+  .kb-tab[aria-selected="true"] { z-index: 1; background: var(--kb-bg); color: var(--kb-fg); }
+  .kb-tab:focus-visible { outline: 2px solid var(--kb-ring); outline-offset: -2px; }
+
+  /* The pill a tab not showing gets under the pointer. */
+  .kb-tab-shape { position: absolute; z-index: -1; inset: 3px 1px 3px; border-radius: var(--kb-radius); }
+  .kb-tab:not([aria-selected="true"]):hover .kb-tab-shape { background: color-mix(in srgb, var(--kb-bg) 55%, transparent); }
+
+  /* The tab that is showing curves out into the toolbar at its feet. */
+  .kb-tab[aria-selected="true"]::before, .kb-tab[aria-selected="true"]::after {
+    content: ""; position: absolute; bottom: 0; width: var(--kb-radius); height: var(--kb-radius);
+    pointer-events: none;
+  }
+  .kb-tab[aria-selected="true"]::before {
+    left: calc(-1 * var(--kb-radius));
+    background: radial-gradient(circle at 0 0, transparent calc(var(--kb-radius) - .5px), var(--kb-bg) var(--kb-radius));
+  }
+  .kb-tab[aria-selected="true"]::after {
+    right: calc(-1 * var(--kb-radius));
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--kb-radius) - .5px), var(--kb-bg) var(--kb-radius));
+  }
+
+  /* A hairline between two quiet tabs, gone next to the one showing or under the pointer. */
+  .kb-tab:not([aria-selected="true"])::before {
+    content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px;
+    background: color-mix(in srgb, var(--kb-muted-fg) 45%, transparent);
+  }
+  .kb-tab:not([aria-selected="true"]):first-child::before,
+  .kb-tab[aria-selected="true"] + .kb-tab:not([aria-selected="true"])::before,
+  .kb-tab:not([aria-selected="true"]):hover::before,
+  .kb-tab:not([aria-selected="true"]):hover + .kb-tab:not([aria-selected="true"])::before { opacity: 0; }
+
+  .kb-tab-inner {
+    display: flex; align-items: center; gap: 6px;
+    height: 100%; padding: 0 6px 0 10px; min-width: 0;
+  }
+  .kb-tab-icon { flex: none; display: grid; place-items: center; width: 16px; height: 16px; }
+  .kb-tab-icon svg { width: 16px; height: 16px; }
+  .kb-tab-icon img { display: block; width: 16px; height: 16px; object-fit: contain; }
   .kb-tab-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .kb-tab-spinner {
-    flex: none; width: 14px; height: 14px; margin: 1px;
+    display: block; width: 14px; height: 14px;
     border: 2px solid color-mix(in srgb, var(--kb-primary) 25%, transparent);
     border-top-color: var(--kb-primary); border-radius: 50%;
     animation: kb-spin .8s linear infinite;
   }
+  .kb-tab-close {
+    flex: none; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; margin: 0;
+    border: 0; border-radius: 50%; background: transparent; color: var(--kb-muted-fg); cursor: pointer;
+  }
+  .kb-tab-close svg { width: 12px; height: 12px; }
+  .kb-tab-close:hover:not(:disabled) { background: var(--kb-hover); color: var(--kb-fg); }
+  .kb-tab-close:active:not(:disabled) { background: var(--kb-press); }
+  .kb-tab-close:disabled { cursor: default; opacity: .5; }
+
+  /* Narrow tabs, as Chrome draws them: the title goes first; then a quiet
+     tab keeps only its icon and the showing one only its close button. */
+  @container (max-width: 75px) {
+    .kb-tab-inner { justify-content: center; padding: 0 4px; }
+    .kb-tab-title { display: none; }
+  }
+  @container (max-width: 59px) {
+    .kb-tab:not([aria-selected="true"]) .kb-tab-close { display: none; }
+    .kb-tab[aria-selected="true"][data-closable] .kb-tab-icon { display: none; }
+  }
+
+  .kb-new-tab {
+    flex: none; display: grid; place-items: center;
+    width: 28px; height: 28px; padding: 0; margin: 0 0 1px 6px;
+    border: 0; border-radius: 50%; background: transparent; color: var(--kb-fg); cursor: pointer;
+  }
+  .kb-new-tab svg { width: 16px; height: 16px; }
+  .kb-new-tab:hover:not(:disabled) { background: var(--kb-hover); }
+  .kb-new-tab:active:not(:disabled) { background: var(--kb-press); }
+  .kb-new-tab:disabled { color: color-mix(in srgb, var(--kb-fg) 32%, transparent); cursor: default; }
+  .kb-new-tab:focus-visible { outline: 2px solid var(--kb-ring); outline-offset: 1px; }
 
   /* ---------- Toolbar ---------- */
   .kb-toolbar {

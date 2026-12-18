@@ -3,17 +3,19 @@ import type {
   BrowserOpenOptions,
   BrowserPush,
   BrowserSession,
+  BrowserTab,
   BrowserViewport,
   CasuroBrowser,
 } from "./types";
 
 // A stand-in for the browser behind the window, for trying the window with
 // nothing running: it speaks the same WebSocket protocol as the real one
-// (hello and ready, binary frames, page, blocked, events, closed) over an
-// object shaped like a WebSocket, and serves a tiny made-up web on
-// example.org, drawn onto a canvas and sent as JPEG frames: links, a search
-// field, a long page to scroll, history, a link to a site that is not
-// allowed and one to a download. It can be told to close for being idle or
+// (hello and ready, binary frames, tabs, page, blocked, events, closed) over
+// an object shaped like a WebSocket, and serves a tiny made-up web on
+// example.org, drawn onto a canvas and sent as JPEG frames: up to eight
+// tabs, each with its own page and history, links (one opens a new tab), a
+// search field, a long page to scroll, a page with an icon, a link to a
+// site that is not allowed and one to a download. It can be told to close for being idle or
 // to drop its connection. It runs in the page: no network, no server.
 
 /** The part of a WebSocket the protocol needs. */
@@ -60,10 +62,12 @@ export interface FakeRelay {
   /** Where the link, button or field with this name is on screen now, or null. */
   find(name: string): FakeRegion | null;
   /** The page shown now. */
-  readonly current: { url: string; title: string };
+  readonly current: { tab: string; url: string; title: string };
+  /** The open tabs in order. */
+  readonly tabs: { id: string; url: string; title: string; active: boolean }[];
 }
 
-type Region = FakeRegion & { kind: "link" | "field" | "button"; name: string; href?: string };
+type Region = FakeRegion & { kind: "link" | "field" | "button"; name: string; href?: string; newTab?: boolean };
 interface Drawn {
   title: string;
   height: number;
@@ -73,6 +77,19 @@ interface Entry {
   url: string;
   scroll: number;
 }
+interface Field {
+  value: string;
+  focused: boolean;
+  atFocus: string;
+}
+interface Tab {
+  id: string;
+  history: Entry[];
+  index: number;
+  loading: { url: string; timer: ReturnType<typeof setTimeout> } | null;
+  drawn: Drawn;
+  field: Field;
+}
 type Ctx = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 
 const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -81,6 +98,20 @@ const QUIET = "#59636e";
 const LINK = "#0b57d0";
 const LINE = "#d1d9e0";
 const MAX_TEXT = 2000;
+const MAX_TABS = 8;
+/** The team page's icon: a 16px green dot, as a PNG, so nothing is fetched. */
+const TEAM_ICON =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZ0lEQVR42mPQXeLHQAnGJigLxB1AfBmIf0HxZaiYLCEDUqAa/uPAv6BqsBqQgkcjOk5BN0CWgM3YXCKLbEAHCZphuAPZgMtkGHAZ2YBfZBjwi6oGUOwFigOR4mikOCFRJSlTJTORjAGQG7kUWJFaMgAAAABJRU5ErkJggg==";
+
+/** The icon the relay would have made for a page: only the team page has one. */
+function faviconOf(url: string): string | undefined {
+  try {
+    const u = new URL(url);
+    return u.pathname.replace(/\/+$/, "") === "/team" ? TEAM_ICON : undefined;
+  } catch {
+    return undefined;
+  }
+}
 const TOTAL_MS = 45 * 60_000;
 
 const LONG_PARAGRAPHS = Array.from(
@@ -99,7 +130,7 @@ const TEAM = [
 ];
 
 /** The made-up site's pages, drawn at the given scroll. */
-function drawPage(ctx: Ctx, url: URL, vp: BrowserViewport, scroll: number, field: { value: string; focused: boolean }): Drawn {
+function drawPage(ctx: Ctx, url: URL, vp: BrowserViewport, scroll: number, field: Field): Drawn {
   const regions: Region[] = [];
   const W = vp.width;
   const col = Math.min(760, W - 64);
@@ -132,11 +163,11 @@ function drawPage(ctx: Ctx, url: URL, vp: BrowserViewport, scroll: number, field
     if (line) text(line, x, yy, size, color);
     return yy + lineHeight;
   };
-  const link = (name: string, href: string, x: number, y: number, size = 17) => {
+  const link = (name: string, href: string, x: number, y: number, size = 17, newTab = false) => {
     const w = text(name, x, y, size, LINK, 500);
     ctx.fillStyle = LINK;
     ctx.fillRect(x, y + 3, w, 1);
-    regions.push({ kind: "link", name, href, x: x - 2, y: y - size - 2, width: w + 4, height: size + 10 });
+    regions.push({ kind: "link", name, href, ...(newTab ? { newTab } : {}), x: x - 2, y: y - size - 2, width: w + 4, height: size + 10 });
     return w;
   };
 
@@ -167,17 +198,18 @@ function drawPage(ctx: Ctx, url: URL, vp: BrowserViewport, scroll: number, field
     y += 44;
     y = wrap("A small archive of notes from the field, kept by a team of five. Start with one of these:", left, y, 18, col, QUIET);
     y += 12;
-    const items: [string, string][] = [
+    const items: [string, string, boolean?][] = [
       ["Meet the team", "https://example.org/team"],
       ["Search the archive", "https://example.org/search"],
       ["A long read", "https://example.org/long"],
+      ["A long read, in a new tab", "https://example.org/long", true],
       ["Wikipedia", "https://en.wikipedia.org/wiki/Main_Page"],
       ["Download the 2026 report (PDF)", "https://example.org/report-2026.pdf"],
     ];
-    for (const [name, href] of items) {
+    for (const [name, href, newTab] of items) {
       ctx.fillStyle = QUIET;
       ctx.fillRect(left + 2, y - 7, 5, 5);
-      link(name, href, left + 20, y);
+      link(name, href, left + 20, y, 17, newTab);
       y += 40;
     }
   } else if (path === "/team") {
@@ -299,11 +331,9 @@ export function createFakeRelay(options: FakeRelayOptions = {}): FakeRelay {
   // The browser's state; after `closed`, the next hello starts a new one.
   let live = false;
   let expiresAt = 0;
-  let history: Entry[] = [];
-  let index = -1;
-  let loading: { url: string; timer: ReturnType<typeof setTimeout> } | null = null;
-  let drawn: Drawn = { title: "", height: viewport.height, regions: [] };
-  let field = { value: "", focused: false, atFocus: "" };
+  let tabs: Tab[] = [];
+  let active: Tab = blankTab("t1");
+  let nextTab = 1;
   let frameN = 0;
   let unacked = new Set<number>();
   let rendering = false;
@@ -313,24 +343,48 @@ export function createFakeRelay(options: FakeRelayOptions = {}): FakeRelay {
   let rows: Row[] = [];
   let flushTimer: ReturnType<typeof setInterval> | null = null;
 
-  const canvas: OffscreenCanvas | HTMLCanvasElement =
+  const makeCanvas = (): OffscreenCanvas | HTMLCanvasElement =>
     typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(viewport.width, viewport.height) : Object.assign(document.createElement("canvas"), viewport);
+  const canvas = makeCanvas();
   const ctx = canvas.getContext("2d") as Ctx;
+  // Tabs not showing are drawn here, to know their titles, so the picture
+  // being sent is never drawn over.
+  let scratch: Ctx | null = null;
+  const scratchCtx = () => (scratch ??= makeCanvas().getContext("2d") as Ctx);
 
-  const entry = (): Entry | undefined => history[index];
+  function blankTab(id: string): Tab {
+    return {
+      id,
+      history: [{ url: "about:blank", scroll: 0 }],
+      index: 0,
+      loading: null,
+      drawn: { title: "", height: viewport.height, regions: [] },
+      field: { value: "", focused: false, atFocus: "" },
+    };
+  }
+  const entryOf = (t: Tab): Entry | undefined => t.history[t.index];
+  const urlOf = (t: Tab) => (t.loading ? t.loading.url : (entryOf(t)?.url ?? "about:blank"));
   const sendJson = (data: Record<string, unknown>) => client?.deliver(JSON.stringify(data));
 
-  function viewName(url: string) {
+  function viewName(t: Tab, url: string) {
     let host = url;
     try {
       host = new URL(url).host || url;
     } catch {
       // An address that does not parse is named as it is.
     }
-    return `Browser › ${drawn.title || host}`.slice(0, 80);
+    return `Browser › ${t.drawn.title || host}`.slice(0, 80);
   }
-  function row(kind: string, actor: string, action: string, payload: Row, target?: { role: string; name: string }) {
-    rows.push({ kind, actor, action, ...(target ? { target } : {}), payload, view: viewName(entry()?.url ?? ""), clientTime: Date.now() });
+  function row(kind: string, actor: string, action: string, payload: Row, target?: { role: string; name: string }, t: Tab = active) {
+    rows.push({
+      kind,
+      actor,
+      action,
+      ...(target ? { target } : {}),
+      payload: { ...payload, tab: t.id },
+      view: viewName(t, entryOf(t)?.url ?? ""),
+      clientTime: Date.now(),
+    });
     if (!flushTimer) flushTimer = setInterval(flushRows, 1000);
   }
   function flushRows() {
@@ -341,31 +395,50 @@ export function createFakeRelay(options: FakeRelayOptions = {}): FakeRelay {
     }
     while (rows.length) sendJson({ t: "events", events: rows.splice(0, 50) });
   }
+  function screenRow(t: Tab) {
+    const url = entryOf(t)?.url ?? "";
+    if (!url || url === "about:blank") return;
+    const text = `${t.drawn.title}. ${t.drawn.regions.map((r) => r.name).join(". ")}`;
+    row("context", "app", "screen", { text: text.slice(0, 2000), url: url.slice(0, 500) }, undefined, t);
+  }
 
   function pageMessage() {
+    const t = active;
     sendJson({
       t: "page",
-      url: loading ? loading.url : (entry()?.url ?? "about:blank"),
-      title: drawn.title,
-      loading: !!loading,
-      canGoBack: index > 0,
-      canGoForward: index < history.length - 1,
+      tab: t.id,
+      url: urlOf(t),
+      title: t.drawn.title,
+      loading: !!t.loading,
+      canGoBack: t.index > 0,
+      canGoForward: t.index < t.history.length - 1,
+    });
+  }
+  function tabsMessage() {
+    sendJson({
+      t: "tabs",
+      tabs: tabs.map((t) => {
+        const favicon = faviconOf(entryOf(t)?.url ?? "");
+        return { id: t.id, title: t.drawn.title, url: urlOf(t), loading: !!t.loading, ...(favicon ? { favicon } : {}) };
+      }),
+      active: active.id,
     });
   }
 
-  function redraw() {
-    const e = entry();
+  function redraw(t: Tab, c: Ctx = ctx) {
+    const e = entryOf(t);
     if (!e || e.url === "about:blank") {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, viewport.width, viewport.height);
-      drawn = { title: "", height: viewport.height, regions: [] };
+      c.fillStyle = "#ffffff";
+      c.fillRect(0, 0, viewport.width, viewport.height);
+      t.drawn = { title: "", height: viewport.height, regions: [] };
       return;
     }
-    drawn = drawPage(ctx, new URL(e.url), viewport, e.scroll, field);
+    t.drawn = drawPage(c, new URL(e.url), viewport, e.scroll, t.field);
   }
 
-  // Draws the page and sends it, unless two frames are still unacknowledged;
-  // then it is sent when one is, so the newest picture is never lost.
+  // Draws the showing tab and sends it, unless two frames are still
+  // unacknowledged; then it is sent when one is, so the newest picture is
+  // never lost.
   function sendFrame() {
     if (!client) return;
     if (rendering || unacked.size >= 2) {
@@ -374,7 +447,7 @@ export function createFakeRelay(options: FakeRelayOptions = {}): FakeRelay {
     }
     dirty = false;
     rendering = true;
-    redraw();
+    redraw(active);
     const to = client;
     const encoded =
       "convertToBlob" in canvas
@@ -420,82 +493,143 @@ export function createFakeRelay(options: FakeRelayOptions = {}): FakeRelay {
     return { ok: true, url: url.href };
   }
 
-  function load(url: string, move: "push" | "replace" | number) {
-    if (loading) clearTimeout(loading.timer);
+  function refused(url: string, reason: string) {
+    sendJson({ t: "blocked", url, reason });
+    row("notification", "app", "navigation_blocked", { url: url.slice(0, 500), reason });
+  }
+
+  function load(t: Tab, url: string, move: "push" | "replace" | number) {
+    if (t.loading) clearTimeout(t.loading.timer);
     const timer = setTimeout(() => {
-      loading = null;
+      t.loading = null;
       if (move === "push") {
-        history = history.slice(0, index + 1);
-        history.push({ url, scroll: 0 });
-        index = history.length - 1;
-      } else if (move === "replace") history[index] = { url, scroll: 0 };
+        t.history = t.history.slice(0, t.index + 1);
+        t.history.push({ url, scroll: 0 });
+        t.index = t.history.length - 1;
+      } else if (move === "replace") t.history[t.index] = { url, scroll: 0 };
       else {
-        index = move;
-        history[index].scroll = 0;
+        t.index = move;
+        t.history[t.index].scroll = 0;
       }
-      field = { value: "", focused: false, atFocus: "" };
-      redraw();
-      pageMessage();
-      sendFrame();
-      row("view", "candidate", "navigated", { to: viewName(url), url: url.slice(0, 500), title: drawn.title });
+      t.field = { value: "", focused: false, atFocus: "" };
+      if (t === active) {
+        redraw(t);
+        pageMessage();
+        sendFrame();
+      } else redraw(t, scratchCtx());
+      tabsMessage();
+      row("view", "candidate", "navigated", { to: viewName(t, url), url: url.slice(0, 500), title: t.drawn.title }, undefined, t);
       setTimeout(() => {
-        if (entry()?.url !== url || loading) return;
-        const text = `${drawn.title}. ${drawn.regions.map((r) => r.name).join(". ")}`;
-        row("context", "app", "screen", { text: text.slice(0, 2000), url: url.slice(0, 500) });
+        if (t !== active || entryOf(t)?.url !== url || t.loading) return;
+        screenRow(t);
       }, 700);
     }, loadMs);
-    loading = { url, timer };
-    pageMessage();
+    t.loading = { url, timer };
+    if (t === active) pageMessage();
+    tabsMessage();
   }
 
   function goto(raw: string | undefined) {
     const v = verdict(raw ?? "");
-    if (!v.ok) {
-      sendJson({ t: "blocked", url: raw ?? "", reason: v.reason });
-      row("notification", "app", "navigation_blocked", { url: (raw ?? "").slice(0, 500), reason: v.reason });
-      return;
+    if (!v.ok) return refused(raw ?? "", v.reason);
+    load(active, v.url, "push");
+  }
+
+  /** A tab from the window's + (`button`), or a link asking for a new window (`link`), placed after `after`. */
+  function openTab(raw: string | undefined, from: "button" | "link", after?: Tab) {
+    let url = startUrl;
+    if (raw) {
+      const v = verdict(raw);
+      if (v.ok) url = v.url;
+      // A page may not open a window on an address it could not visit.
+      else if (from === "link") return refused(raw, "popup");
     }
-    load(v.url, "push");
+    if (tabs.length >= MAX_TABS) return refused(raw ?? "", "too_many_tabs");
+    blurField();
+    const t = blankTab(`t${nextTab++}`);
+    const at = after ? tabs.indexOf(after) + 1 : tabs.length;
+    tabs.splice(at > 0 ? at : tabs.length, 0, t);
+    active = t;
+    row("view", "candidate", "tab_opened", { url: url.slice(0, 500), title: "", from });
+    tabsMessage();
+    pageMessage();
+    sendFrame();
+    load(t, url, "replace");
+  }
+
+  function activateTab(id: unknown) {
+    const t = tabs.find((x) => x.id === id);
+    if (!t || t === active) return;
+    blurField();
+    active = t;
+    downOn = null;
+    tabsMessage();
+    pageMessage();
+    sendFrame();
+    row("view", "candidate", "tab_switched", { url: urlOf(t).slice(0, 500), title: t.drawn.title });
+    screenRow(t);
+  }
+
+  function closeTab(id: unknown) {
+    const i = tabs.findIndex((x) => x.id === id);
+    // The last tab cannot be closed: the message is dropped.
+    if (i < 0 || tabs.length <= 1) return;
+    const t = tabs[i];
+    if (t.loading) clearTimeout(t.loading.timer);
+    t.loading = null;
+    if (t === active) blurField();
+    row("view", "candidate", "tab_closed", { url: urlOf(t).slice(0, 500), title: t.drawn.title }, undefined, t);
+    tabs.splice(i, 1);
+    if (t === active) {
+      active = tabs[i - 1] ?? tabs[i];
+      downOn = null;
+      tabsMessage();
+      pageMessage();
+      sendFrame();
+    } else tabsMessage();
   }
 
   function regionAt(x: number, y: number): Region | null {
-    const sy = y + (entry()?.scroll ?? 0);
-    return drawn.regions.find((r) => x >= r.x && x < r.x + r.width && sy >= r.y && sy < r.y + r.height) ?? null;
+    const sy = y + (entryOf(active)?.scroll ?? 0);
+    return active.drawn.regions.find((r) => x >= r.x && x < r.x + r.width && sy >= r.y && sy < r.y + r.height) ?? null;
   }
 
   function blurField() {
+    const field = active.field;
     if (!field.focused) return;
     field.focused = false;
     if (field.value !== field.atFocus) {
-      row("input", "candidate", "typed", { value: field.value.slice(0, 500), chars: field.value.length, url: entry()?.url ?? "" }, { role: "textbox", name: "Search the archive" });
+      row("input", "candidate", "typed", { value: field.value.slice(0, 500), chars: field.value.length, url: entryOf(active)?.url ?? "" }, { role: "textbox", name: "Search the archive" });
     }
     sendFrame();
   }
 
   function submitSearch(by: { role: string; name: string }) {
-    const value = field.value;
+    const value = active.field.value;
     blurField();
-    row("submit", "candidate", "submitted", { value: value.slice(0, 500), url: entry()?.url ?? "" }, by);
+    row("submit", "candidate", "submitted", { value: value.slice(0, 500), url: entryOf(active)?.url ?? "" }, by);
     goto(`https://example.org/search?q=${encodeURIComponent(value)}`);
   }
 
   function click(r: Region | null) {
     if (r?.kind !== "field") blurField();
     if (!r) return;
-    row("click", "candidate", "clicked", { url: entry()?.url ?? "" }, { role: r.kind === "field" ? "textbox" : r.kind, name: r.name });
-    if (r.kind === "link" && r.href) goto(r.href);
-    else if (r.kind === "button") submitSearch({ role: "button", name: r.name });
-    else if (r.kind === "field" && !field.focused) {
-      field.focused = true;
-      field.atFocus = field.value;
+    row("click", "candidate", "clicked", { url: entryOf(active)?.url ?? "" }, { role: r.kind === "field" ? "textbox" : r.kind, name: r.name });
+    if (r.kind === "link" && r.href) {
+      if (r.newTab) openTab(r.href, "link", active);
+      else goto(r.href);
+    } else if (r.kind === "button") submitSearch({ role: "button", name: r.name });
+    else if (r.kind === "field" && !active.field.focused) {
+      active.field.focused = true;
+      active.field.atFocus = active.field.value;
       sendFrame();
     }
   }
 
   function scrollBy(dy: number) {
-    const e = entry();
+    const e = entryOf(active);
     if (!e) return;
-    const next = Math.min(Math.max(0, drawn.height - viewport.height), Math.max(0, e.scroll + dy));
+    const next = Math.min(Math.max(0, active.drawn.height - viewport.height), Math.max(0, e.scroll + dy));
     if (next === e.scroll) return;
     e.scroll = next;
     sendFrame();
@@ -508,6 +642,7 @@ export function createFakeRelay(options: FakeRelayOptions = {}): FakeRelay {
 
   function input(m: BrowserInput) {
     touched();
+    const field = active.field;
     switch (m.t) {
       case "pointer":
         if (m.kind === "down" && m.button === "left") downOn = regionAt(m.x, m.y);
@@ -539,18 +674,25 @@ export function createFakeRelay(options: FakeRelayOptions = {}): FakeRelay {
         field.value = (field.value + m.text).slice(0, MAX_TEXT);
         return sendFrame();
       case "nav": {
-        const e = entry();
+        const t = active;
+        const e = entryOf(t);
         if (m.action === "goto") return goto(m.url);
         if (m.action === "stop") {
-          if (loading) clearTimeout(loading.timer);
-          loading = null;
-          return pageMessage();
+          if (t.loading) clearTimeout(t.loading.timer);
+          t.loading = null;
+          pageMessage();
+          return tabsMessage();
         }
-        if (m.action === "reload" && e) return load(e.url, index);
-        if (m.action === "back" && index > 0) return load(history[index - 1].url, index - 1);
-        if (m.action === "forward" && index < history.length - 1) return load(history[index + 1].url, index + 1);
+        if (m.action === "reload" && e) return load(t, e.url, t.index);
+        if (m.action === "back" && t.index > 0) return load(t, t.history[t.index - 1].url, t.index - 1);
+        if (m.action === "forward" && t.index < t.history.length - 1) return load(t, t.history[t.index + 1].url, t.index + 1);
         return;
       }
+      case "tab":
+        if (m.action === "new") return openTab(m.url, "button");
+        if (m.action === "activate") return activateTab(m.id);
+        if (m.action === "close") return closeTab(m.id);
+        return;
     }
   }
 
@@ -579,18 +721,20 @@ export function createFakeRelay(options: FakeRelayOptions = {}): FakeRelay {
       if (!live) {
         live = true;
         expiresAt = Date.now() + TOTAL_MS;
-        history = [{ url: "about:blank", scroll: 0 }];
-        index = 0;
+        nextTab = 1;
+        active = blankTab(`t${nextTab++}`);
+        tabs = [active];
         frameN = 0;
         rows = [];
-        field = { value: "", focused: false, atFocus: "" };
         sendJson({ t: "ready", v: 1, viewport, allow, idleMs, expiresAt });
-        redraw();
+        redraw(active);
+        tabsMessage();
         pageMessage();
         sendFrame();
-        load(startUrl, "replace");
+        load(active, startUrl, "replace");
       } else {
         sendJson({ t: "ready", v: 1, viewport, allow, idleMs, expiresAt });
+        tabsMessage();
         pageMessage();
         sendFrame();
       }
@@ -608,6 +752,7 @@ export function createFakeRelay(options: FakeRelayOptions = {}): FakeRelay {
       case "key":
       case "text":
       case "nav":
+      case "tab":
         return input(m as unknown as BrowserInput);
       default:
         sendJson({ t: "error", code: "bad_message", message: "Unknown message" });
@@ -640,8 +785,10 @@ export function createFakeRelay(options: FakeRelayOptions = {}): FakeRelay {
   relay.close = (reason = "idle") => {
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = null;
-    if (loading) clearTimeout(loading.timer);
-    loading = null;
+    for (const t of tabs) {
+      if (t.loading) clearTimeout(t.loading.timer);
+      t.loading = null;
+    }
     const to = client;
     if (to) {
       flushRows();
@@ -655,17 +802,18 @@ export function createFakeRelay(options: FakeRelayOptions = {}): FakeRelay {
     client?.end(1006, "");
   };
   relay.find = (name) => {
-    const r = drawn.regions.find((x) => x.name === name);
-    return r ? { x: r.x, y: r.y - (entry()?.scroll ?? 0), width: r.width, height: r.height } : null;
+    const r = active.drawn.regions.find((x) => x.name === name);
+    return r ? { x: r.x, y: r.y - (entryOf(active)?.scroll ?? 0), width: r.width, height: r.height } : null;
   };
-  Object.defineProperty(relay, "current", { get: () => ({ url: entry()?.url ?? "", title: drawn.title }) });
+  Object.defineProperty(relay, "current", { get: () => ({ tab: active.id, url: entryOf(active)?.url ?? "", title: active.drawn.title }) });
+  Object.defineProperty(relay, "tabs", { get: () => tabs.map((t) => ({ id: t.id, url: urlOf(t), title: t.drawn.title, active: t === active })) });
   return relay;
 }
 
 /**
  * `window.casuro.browser` over a fake relay with nothing of Casuro's in
  * between: it says hello, turns binary frames into `frame` pushes (and
- * acknowledges each), and passes `page`, `blocked` and `closed` on. The
+ * acknowledges each), and passes `tabs`, `page`, `blocked` and `closed` on. The
  * relay's `events` are dropped, as the real host keeps them from the page.
  * It does not reconnect: a dropped connection closes the session as `lost`.
  */
@@ -720,7 +868,17 @@ export function fakeCasuroBrowser(relay: FakeRelay = createFakeRelay(), token = 
               },
             });
           } else if (m.t === "page") {
-            push({ type: "page", url: String(m.url), title: String(m.title), loading: !!m.loading, canGoBack: !!m.canGoBack, canGoForward: !!m.canGoForward });
+            push({
+              type: "page",
+              ...(typeof m.tab === "string" ? { tab: m.tab } : {}),
+              url: String(m.url),
+              title: String(m.title),
+              loading: !!m.loading,
+              canGoBack: !!m.canGoBack,
+              canGoForward: !!m.canGoForward,
+            });
+          } else if (m.t === "tabs") {
+            push({ type: "tabs", tabs: m.tabs as BrowserTab[], active: String(m.active) });
           } else if (m.t === "blocked") {
             push({ type: "blocked", url: String(m.url), reason: String(m.reason) });
           } else if (m.t === "closed") {

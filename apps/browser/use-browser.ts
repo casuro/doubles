@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FrameDrawer } from "./canvas";
 import type {
   BrowserInput,
@@ -6,13 +6,14 @@ import type {
   BrowserPage,
   BrowserPush,
   BrowserSession,
+  BrowserTab,
   BrowserViewport,
   CasuroBrowser,
 } from "./types";
 
 // The session behind <Browser>: opens the episode's browser on mount, keeps
-// what the host pushes (the page, a refused navigation, where the connection
-// stands) in React state, and hands pictures straight to a FrameDrawer so
+// what the host pushes (the tabs, the page, a refused navigation, where the
+// connection stands) in React state, and hands pictures straight to a FrameDrawer so
 // they never cause a render. Closed when the window goes away.
 
 /** Where the window stands. `error` means `open` was refused. */
@@ -41,7 +42,14 @@ export interface BrowserApi {
   reason?: string;
   /** The sentence `open` was refused with, when `status` is `error`. */
   error?: string;
+  /** The page in the tab that is showing. */
   page: BrowserPage;
+  /** The open tabs in order. Until the host sends its list (an older host has none), one tab made from `page`. */
+  tabs: BrowserTab[];
+  /** The id of the tab that is showing. */
+  activeTab: string;
+  /** Whether `newTab` can open one now: the host has tabs, fewer than `BROWSER_MAX_TABS` are open, and the browser is open. */
+  canOpenTab: boolean;
   /** The last refused navigation, until the next one starts or it is dismissed. */
   blocked: BrowserBlock | null;
   /** Whether a picture of the page has been drawn yet. */
@@ -56,12 +64,23 @@ export interface BrowserApi {
   send(message: BrowserInput): void;
   goto(url: string): void;
   nav(action: Exclude<BrowserNavAction, "goto">): void;
+  /** Opens a tab after the last one and shows it, on `url` when allowed, else the start page. */
+  newTab(url?: string): void;
+  activateTab(id: string): void;
+  /** The last tab cannot be closed. */
+  closeTab(id: string): void;
   dismissBlocked(): void;
   /** Opens the browser again after it closed or failed to open. */
   reopen(): void;
 }
 
 const NO_PAGE: BrowserPage = { url: "", title: "", loading: false, canGoBack: false, canGoForward: false };
+
+/** The most tabs a browser keeps open. */
+export const BROWSER_MAX_TABS = 8;
+
+/** The id of the one tab of a host without tabs. */
+const ONLY_TAB = "t1";
 
 function hostBrowser(): CasuroBrowser | undefined {
   const w = window as unknown as { casuro?: { browser?: CasuroBrowser } };
@@ -79,6 +98,8 @@ export function useBrowser(options: BrowserOptions = {}): BrowserApi {
   const [error, setError] = useState<string>();
   const [page, setPage] = useState<BrowserPage>(NO_PAGE);
   const [blocked, setBlocked] = useState<BrowserBlock | null>(null);
+  // Null until the host sends its first list of tabs.
+  const [tabList, setTabList] = useState<{ tabs: BrowserTab[]; active: string } | null>(null);
   const [pictured, setPictured] = useState(false);
   const [info, setInfo] = useState<{ viewport: BrowserViewport; allow: string[]; idleMs: number }>({
     viewport: { width: 1280, height: 800 },
@@ -118,12 +139,16 @@ export function useBrowser(options: BrowserOptions = {}): BrowserApi {
             canGoBack: data.canGoBack,
             canGoForward: data.canGoForward,
           };
+          if (typeof data.tab === "string") next.tab = data.tab;
           setPage(next);
           // A navigation has started: whatever was refused before is old news.
           if (next.loading) setBlocked(null);
           optionsRef.current.onPage?.(next);
           return;
         }
+        case "tabs":
+          if (Array.isArray(data.tabs) && data.tabs.length > 0) setTabList({ tabs: data.tabs, active: data.active });
+          return;
         case "blocked":
           setBlocked({ url: data.url, reason: data.reason });
           return;
@@ -151,6 +176,7 @@ export function useBrowser(options: BrowserOptions = {}): BrowserApi {
     setReason(undefined);
     setError(undefined);
     setBlocked(null);
+    setTabList(null);
     const api = optionsRef.current.api ?? hostBrowser();
     if (!api) {
       setError("This episode has no browser.");
@@ -227,14 +253,49 @@ export function useBrowser(options: BrowserOptions = {}): BrowserApi {
     },
     [send],
   );
+  const newTab = useCallback(
+    (url?: string) => {
+      setBlocked(null);
+      const target = url?.trim();
+      send(target ? { t: "tab", action: "new", url: target } : { t: "tab", action: "new" });
+    },
+    [send],
+  );
+  const activateTab = useCallback(
+    (id: string) => {
+      setBlocked(null);
+      send({ t: "tab", action: "activate", id });
+    },
+    [send],
+  );
+  const closeTab = useCallback((id: string) => send({ t: "tab", action: "close", id }), [send]);
   const dismissBlocked = useCallback(() => setBlocked(null), []);
+
+  // The tab list, or one tab made from the page for a host without tabs.
+  const tabs = useMemo<BrowserTab[]>(
+    () => tabList?.tabs ?? [{ id: page.tab ?? ONLY_TAB, title: page.title, url: page.url, loading: page.loading }],
+    [tabList, page],
+  );
+  const activeTab = tabList?.active ?? page.tab ?? ONLY_TAB;
+  // Right after a switch the list can name the new tab before its page
+  // arrives: until it does, the page is what the list says of that tab, so
+  // the address field never shows the tab that was left.
+  const shown = useMemo<BrowserPage>(() => {
+    if (!tabList || !page.tab || page.tab === tabList.active) return page;
+    const tab = tabList.tabs.find((t) => t.id === tabList.active);
+    if (!tab) return page;
+    return { tab: tab.id, url: tab.url, title: tab.title, loading: tab.loading, canGoBack: false, canGoForward: false };
+  }, [tabList, page]);
   const canvasRef = useCallback((canvas: HTMLCanvasElement | null) => drawer.attach(canvas), [drawer]);
 
   return {
     status,
     reason,
     error,
-    page,
+    page: shown,
+    tabs,
+    activeTab,
+    canOpenTab: !!tabList && tabList.tabs.length < BROWSER_MAX_TABS && status === "open",
     blocked,
     pictured,
     viewport: info.viewport,
@@ -245,6 +306,9 @@ export function useBrowser(options: BrowserOptions = {}): BrowserApi {
     send,
     goto,
     nav,
+    newTab,
+    activateTab,
+    closeTab,
     dismissBlocked,
     reopen: start,
   };

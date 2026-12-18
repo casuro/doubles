@@ -19,6 +19,7 @@ export const Back = S(<path d="M19 12H5m6-6-6 6 6 6" />);
 export const Forward = S(<path d="M5 12h14m-6-6 6 6-6 6" />);
 export const Reload = S(<><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" /><path d="M19.5 4.5v4h-4" /></>);
 export const Stop = S(<path d="M6.5 6.5l11 11m0-11-11 11" />);
+export const Plus = S(<path d="M12 5.5v13M5.5 12h13" />);
 export const Close = S(<path d="M7 7l10 10M17 7 7 17" />, 2);
 export const Lock = S(<><rect x="5.5" y="10.5" width="13" height="9" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></>);
 export const Globe = S(<><circle cx="12" cy="12" r="8" /><path d="M4 12h16M12 4c2.2 2.2 3.2 5 3.2 8s-1 5.8-3.2 8c-2.2-2.2-3.2-5-3.2-8s1-5.8 3.2-8Z" /></>, 1.6);

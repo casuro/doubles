@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import * as I from "./icons";
-import type { BrowserButton, BrowserMods } from "./types";
-import type { BrowserApi } from "./use-browser";
+import type { BrowserButton, BrowserMods, BrowserTab } from "./types";
+import { BROWSER_MAX_TABS, type BrowserApi } from "./use-browser";
 import "./browser.css";
 
-// A web browser window: a tab with the page's title, Back, Forward, Reload
-// and the address field, and the page itself, a picture of a real page that
+// A web browser window: a strip of tabs, Back, Forward, Reload and the
+// address field, and the page itself, a picture of a real page that
 // runs elsewhere. What the person does on the picture (pointer, wheel, keys,
 // paste) is sent to that page; nothing is read out of it.
 
@@ -26,6 +26,8 @@ export function blockedSentence(reason: string): string {
       return "Downloads are not available in this episode.";
     case "popup":
       return "The page tried to open a window that is not available here.";
+    case "too_many_tabs":
+      return "No more tabs can be opened.";
     default:
       return "This page could not be opened.";
   }
@@ -67,6 +69,137 @@ function hostOf(url: string): string {
   }
 }
 
+/** What a tab is called: its title, else its host, else "New tab". */
+export function tabName(tab: Pick<BrowserTab, "title" | "url">): string {
+  if (tab.title) return tab.title;
+  if (tab.url && tab.url !== "about:blank") return shownAddress(tab.url);
+  return "New tab";
+}
+
+/** Only an image the host made into a `data:` URL is shown: nothing is loaded from the network. */
+const iconOf = (favicon: string | undefined) => (favicon && /^data:image\//i.test(favicon) ? favicon : undefined);
+
+interface TabStripProps {
+  tabs: BrowserTab[];
+  activeTab: string;
+  working: boolean;
+  canOpenTab: boolean;
+  onActivate(id: string): void;
+  onClose(id: string): void;
+  onNew(): void;
+}
+
+// The strip of tabs, in the shape of Chrome's: the tab that is showing is
+// joined to the toolbar, the rest sit quietly on the strip. Tabs share the
+// width evenly; as they narrow the title goes first, then the close button
+// of the tabs not showing, as in Chrome.
+function TabStrip({ tabs, activeTab, working, canOpenTab, onActivate, onClose, onNew }: TabStripProps) {
+  const refs = useRef(new Map<string, HTMLDivElement>());
+  const closable = tabs.length > 1;
+
+  const focusAt = (i: number) => {
+    const tab = tabs[(i + tabs.length) % tabs.length];
+    if (tab) refs.current.get(tab.id)?.focus();
+  };
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>, i: number, id: string) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      focusAt(i + (e.key === "ArrowRight" ? 1 : -1));
+    } else if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      focusAt(e.key === "Home" ? 0 : tabs.length - 1);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (working && id !== activeTab) onActivate(id);
+    } else if (e.key === "Delete" && closable && working) {
+      e.preventDefault();
+      onClose(id);
+      focusAt(i === tabs.length - 1 ? i - 1 : i + 1);
+    }
+  };
+
+  return (
+    <div className="kb-tabs">
+      <div className="kb-tablist" role="tablist" aria-label="Tabs">
+        {tabs.map((tab, i) => {
+          const selected = tab.id === activeTab;
+          const name = tabName(tab);
+          const icon = iconOf(tab.favicon);
+          return (
+            <div
+              key={tab.id}
+              ref={(el) => {
+                if (el) refs.current.set(tab.id, el);
+                else refs.current.delete(tab.id);
+              }}
+              className="kb-tab"
+              role="tab"
+              aria-selected={selected}
+              aria-label={name}
+              title={name}
+              tabIndex={selected ? 0 : -1}
+              data-closable={closable || undefined}
+              onMouseDown={(e) => {
+                // Middle-click closes; left-click shows. Neither reaches the page.
+                if (e.button === 1) e.preventDefault();
+                if (e.button !== 0 || (e.target as Element).closest(".kb-tab-close")) return;
+                if (working && !selected) onActivate(tab.id);
+              }}
+              onAuxClick={(e) => {
+                if (e.button !== 1) return;
+                e.preventDefault();
+                if (closable && working) onClose(tab.id);
+              }}
+              onKeyDown={(e) => onKeyDown(e, i, tab.id)}
+            >
+              <span className="kb-tab-shape" aria-hidden="true" />
+              <span className="kb-tab-inner">
+              <span className="kb-tab-icon" aria-hidden="true">
+                {tab.loading && working ? (
+                  <span className="kb-tab-spinner" />
+                ) : icon ? (
+                  <img src={icon} alt="" width={16} height={16} draggable={false} />
+                ) : (
+                  <I.Globe />
+                )}
+              </span>
+              <span className="kb-tab-title">{name}</span>
+              {closable && (
+                <button
+                  type="button"
+                  className="kb-tab-close"
+                  aria-label="Close tab"
+                  title="Close tab"
+                  tabIndex={-1}
+                  disabled={!working}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onClose(tab.id);
+                  }}
+                >
+                  <I.Close />
+                </button>
+              )}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        className="kb-new-tab"
+        aria-label="New tab"
+        title={tabs.length >= BROWSER_MAX_TABS ? "No more tabs can be opened" : "New tab"}
+        disabled={!canOpenTab}
+        onClick={onNew}
+      >
+        <I.Plus />
+      </button>
+    </div>
+  );
+}
+
 const modsOf = (e: { altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }): BrowserMods =>
   (e.altKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.metaKey ? 4 : 0) | (e.shiftKey ? 8 : 0);
 
@@ -82,7 +215,7 @@ const LINE_PX = 40;
 const MAX_TEXT = 2000;
 
 export function Browser({ browser }: BrowserProps) {
-  const { status, page, blocked, pictured, drawer, send, nav, goto } = browser;
+  const { status, page, tabs, activeTab, blocked, pictured, drawer, send, nav, goto } = browser;
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const address = useRef<HTMLInputElement | null>(null);
   const [focused, setFocused] = useState(false);
@@ -264,6 +397,12 @@ export function Browser({ browser }: BrowserProps) {
     }
   };
 
+  // Another tab is showing: what was being typed belonged to the one left.
+  useEffect(() => {
+    setDraft(null);
+    edited.current = false;
+  }, [activeTab]);
+
   // The value grows to the full address on focus. It is selected in the
   // same turn the longer value is drawn, before any key can arrive, so
   // typing at once replaces the whole address.
@@ -273,18 +412,24 @@ export function Browser({ browser }: BrowserProps) {
 
   const secure = page.url.startsWith("https://");
   const addressValue = focused ? (draft ?? page.url) : shownAddress(draft ?? page.url);
-  const title = page.title || (page.url && page.url !== "about:blank" ? shownAddress(page.url) : "New Tab");
   const showLoader = status === "connecting" || (status === "open" && !pictured);
   const ended = status === "closed" || status === "error";
 
   return (
     <div className="kit-browser" data-status={status}>
-      <div className="kb-tabs">
-        <div className="kb-tab" title={page.title || undefined}>
-          {page.loading && working ? <span className="kb-tab-spinner" aria-hidden="true" /> : <I.Globe className="kb-tab-icon" />}
-          <span className="kb-tab-title">{title}</span>
-        </div>
-      </div>
+      <TabStrip
+        tabs={tabs}
+        activeTab={activeTab}
+        working={working}
+        canOpenTab={browser.canOpenTab}
+        onActivate={(id) => {
+          browser.activateTab(id);
+          // As in Chrome, the page has the keyboard once its tab is shown.
+          canvas.current?.focus({ preventScroll: true });
+        }}
+        onClose={browser.closeTab}
+        onNew={() => browser.newTab()}
+      />
       <div className="kb-toolbar">
         <button type="button" className="kb-btn" aria-label="Back" title="Back" disabled={!working || !page.canGoBack} onClick={() => nav("back")}>
           <I.Back />
@@ -363,7 +508,12 @@ export function Browser({ browser }: BrowserProps) {
           <div className="kb-bar kb-bar-blocked" role="alert">
             <I.Blocked className="kb-bar-icon" />
             <span className="kb-bar-text">
-              <strong>{hostOf(blocked.url)}</strong> {blockedSentence(blocked.reason)}
+              {blocked.url && blocked.reason !== "too_many_tabs" && (
+                <>
+                  <strong>{hostOf(blocked.url)}</strong>{" "}
+                </>
+              )}
+              {blockedSentence(blocked.reason)}
             </span>
             <button type="button" className="kb-bar-close" aria-label="Dismiss" title="Dismiss" onClick={browser.dismissBlocked}>
               <I.Close />

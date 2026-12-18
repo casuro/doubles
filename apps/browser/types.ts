@@ -16,7 +16,9 @@ export type BrowserButton = "none" | "left" | "middle" | "right";
 
 export type BrowserNavAction = "goto" | "back" | "forward" | "reload" | "stop";
 
-/** What the window sends: one pointer, wheel, key, text or nav message. */
+export type BrowserTabAction = "new" | "activate" | "close";
+
+/** What the window sends: one pointer, wheel, key, text, nav or tab message. */
 export type BrowserInput =
   | {
       t: "pointer";
@@ -32,10 +34,14 @@ export type BrowserInput =
   | { t: "wheel"; x: number; y: number; dx: number; dy: number; mods: BrowserMods }
   | { t: "key"; kind: "down" | "up"; key: string; code: string; text?: string; mods: BrowserMods; repeat?: boolean }
   | { t: "text"; text: string }
-  | { t: "nav"; action: BrowserNavAction; url?: string };
+  | { t: "nav"; action: BrowserNavAction; url?: string }
+  /** `new` opens a tab (on `url` when allowed, else the start page) and shows it; `activate` and `close` name a tab by `id`. */
+  | { t: "tab"; action: BrowserTabAction; id?: string; url?: string };
 
 /** What the page is now. */
 export interface BrowserPage {
+  /** The tab it is in; left out by a host without tabs. */
+  tab?: string;
   url: string;
   title: string;
   loading: boolean;
@@ -43,8 +49,19 @@ export interface BrowserPage {
   canGoForward: boolean;
 }
 
-/** Why a navigation was refused. */
-export type BrowserBlockedReason = "not_a_url" | "not_https" | "not_allowed" | "download" | "popup";
+/** One open tab. */
+export interface BrowserTab {
+  /** The browser's own id (`t1`, `t2`, ...). */
+  id: string;
+  title: string;
+  url: string;
+  loading: boolean;
+  /** The page's icon as a `data:` URL; absent when it has none. */
+  favicon?: string;
+}
+
+/** Why a navigation (or a new tab) was refused. */
+export type BrowserBlockedReason = "not_a_url" | "not_https" | "not_allowed" | "download" | "popup" | "too_many_tabs";
 
 /** Where the connection to the browser stands. */
 export type BrowserConnection = "connecting" | "open" | "reconnecting" | "closed";
@@ -56,6 +73,8 @@ export type BrowserClosedReason = "idle" | "limit" | "lost" | "replaced" | "cras
 export type BrowserPush =
   | { type: "frame"; n: number; width: number; height: number; jpeg: ArrayBuffer }
   | ({ type: "page" } & BrowserPage)
+  /** The open tabs in order and the id of the one showing. */
+  | { type: "tabs"; tabs: BrowserTab[]; active: string }
   | { type: "blocked"; url: string; reason: BrowserBlockedReason | (string & {}) }
   | { type: "state"; state: BrowserConnection; reason?: BrowserClosedReason };
 

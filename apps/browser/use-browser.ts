@@ -128,6 +128,9 @@ export function useBrowser(options: BrowserOptions = {}): BrowserApi {
           setBlocked({ url: data.url, reason: data.reason });
           return;
         case "state":
+          // A connection that is open again may be to a new browser, whose
+          // frames are numbered from 1 again.
+          if (data.state === "open") drawer.resetNumbering();
           if (data.state === "closed") {
             setReason(data.reason);
             setStatus("closed");

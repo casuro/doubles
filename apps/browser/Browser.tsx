@@ -88,6 +88,9 @@ export function Browser({ browser }: BrowserProps) {
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
   const selectOnMouseUp = useRef(false);
+  // Set once the person types in the field, so the select-all that follows
+  // focus never swallows what they typed before it ran.
+  const edited = useRef(false);
   const live = status === "open" || status === "reconnecting";
   const working = status === "open";
 
@@ -251,6 +254,7 @@ export function Browser({ browser }: BrowserProps) {
       if (!target || !working) return;
       goto(target);
       setDraft(null);
+      edited.current = false;
       // As in Chrome, the page has the keyboard once you go.
       canvas.current?.focus({ preventScroll: true });
     } else if (e.key === "Escape") {
@@ -314,7 +318,10 @@ export function Browser({ browser }: BrowserProps) {
             placeholder="Search or type a web address"
             readOnly={!live}
             value={addressValue}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => {
+              edited.current = true;
+              setDraft(e.target.value);
+            }}
             onKeyDown={onAddressKey}
             onFocus={(e) => {
               setFocused(true);
@@ -322,7 +329,7 @@ export function Browser({ browser }: BrowserProps) {
               const input = e.currentTarget;
               // The value grows to the full address on focus; select it once it has.
               requestAnimationFrame(() => {
-                if (document.activeElement === input) input.select();
+                if (document.activeElement === input && !edited.current) input.select();
               });
             }}
             onMouseUp={(e) => {
@@ -333,6 +340,7 @@ export function Browser({ browser }: BrowserProps) {
             onBlur={() => {
               setFocused(false);
               setDraft(null);
+              edited.current = false;
               selectOnMouseUp.current = false;
             }}
           />

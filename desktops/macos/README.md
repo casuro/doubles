@@ -35,7 +35,7 @@ function Desktop() {
 ## The desktop: `useMacOS(options)`
 
 - `options.windows`: windows open at the start; `options.theme`: `"light"` (default) or `"dark"`.
-- `open(window)`: opens `{ id, title, content?, app?, dockId?, icon?, width?, height?, x?, y? }`, or brings the open window with that id to the front.
+- `open(window)`: opens `{ id, title, content?, app?, dockId?, icon?, titlebar?, width?, height?, x?, y? }`, or brings the open window with that id to the front.
 - `close(id)`, `focus(id)`, `minimize(id)`, `restore(id)`, `toggleMaximize(id)`, `moveTo(id, x, y)`, `resizeTo(id, w, h)`.
 - `toast(title, body?, from?)`: a notification banner, top right, with the icon of the app it comes from (`{ app: "slack" }`, a Dock id) or the Apple logo.
 - `setTheme("light" | "dark")`; `state` is `{ windows, focused, toasts, theme }`.
@@ -44,7 +44,7 @@ function Desktop() {
 ## `<MacOS>` props
 
 - `mac`: from `useMacOS`.
-- `dock`: `{ id, name, icon, tile?, onOpen }[]`. `icon` is just the app's logo: the Dock puts it on a macOS app icon tile (below). A window with `dockId` equal to an item's `id` gives it the running dot, and clicking the item restores that window instead of calling `onOpen`. Trash is always last (`onTrash`).
+- `dock`: `{ id, name, icon, tile?, running?, onOpen }[]`. `icon` is just the app's logo: the Dock puts it on a macOS app icon tile (below). A window with `dockId` equal to an item's `id` gives it the running dot, and clicking the item restores that window instead of calling `onOpen`. `running: true` shows the dot with no such window, for an app that runs outside the page. Trash is always last (`onTrash`).
 - `renderWindow(window)`: draws windows opened without `content`, e.g. from saved state.
 - `idleApp`: the menu bar's app name when no window is focused (default "Finder").
 
@@ -146,7 +146,7 @@ interface MacWindowInput {
   app?: string;                // menu bar name while focused; default `title`
   dockId?: string;             // the DockItem it belongs to: running dot, Dock click restores it
   titlebar?: "standard" | "hidden"; // "hidden": no title strip, lights float over the content's own
-                               // top bar (keep its top-left 80x40 free); default "standard"
+                               // top bar (keep its top-left 84x40 free); default "standard"
   width?: number;              // default 720
   height?: number;             // default 440
   x?: number;                  // default cascaded from 120
@@ -157,6 +157,50 @@ interface MacWindowInput {
 Windows in `options.windows` stack in array order (the last one is in front
 and focused). There is no option for a window to start minimized or
 maximized: call `minimize` / `toggleMaximize` after mount.
+
+### Windows that draw their own top bar
+
+A window opened with `titlebar: "hidden"` has no title strip: the traffic
+lights float over the top-left corner of its content, which draws its own
+top bar under them, as Slack's sidebar or a browser's tab strip does. Two
+things make such a bar behave like a title bar:
+
+- Mark it `data-window-drag`. Pressing anywhere in it that is not a
+  control (a button, link, field, tab, `role="button"` or editable text)
+  moves the window, and a double-click zooms it, exactly as on the title
+  strip. It works in any window, and is harmless outside one.
+- Keep its first `useMacWindow().controlsWidth` pixels (84, or 0 in the
+  phone layout) free for the lights.
+
+`useMacWindow()`, called anywhere inside a window's content, returns that
+window (`null` outside one), and the content re-renders when it changes:
+
+```ts
+interface MacWindowContext {
+  id: string;
+  focused: boolean;            // in front and not minimized
+  minimized: boolean;
+  maximized: boolean;
+  theme: "light" | "dark";     // the desktop's
+  radius: number;              // the window's corner radius: 16, or 0 maximized or in the phone layout
+  controlsWidth: number;       // room for the lights in a "hidden" title bar: 84, else 0
+  close(): void;               // as the close button (reported as `close`)
+  focus(): void;               // to the front (reported as `focus` when it was not)
+  zoom(): void;                // as the green button (reported as `maximize`)
+}
+```
+
+```tsx
+function TabStrip() {
+  const win = useMacWindow();
+  return (
+    <div data-window-drag style={{ height: 40, paddingLeft: win?.controlsWidth ?? 0 }}>
+      <button aria-label="New tab">+</button>
+    </div>
+  );
+}
+mac.open({ id: "browser-1", title: "Chrome", dockId: "browser", titlebar: "hidden", content: <TabStrip /> });
+```
 
 ### What code can do
 
@@ -249,6 +293,7 @@ interface DockItem {
   name: string;                // the Dock tooltip and the phone home screen label
   icon: ReactNode;             // the app's logo (<AppLogo />, <svg>, <img>, "📊", "A") or <AppIcon name="notes" />
   tile?: string;               // what the logo sits on: default white, a CSS color or gradient, "full" or "none"
+  running?: boolean;           // the running dot with no window behind it (an app that runs outside the page)
   onOpen?: () => void;         // called on click when no window has `dockId === id`
 }
 ```

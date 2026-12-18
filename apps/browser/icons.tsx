@@ -60,5 +60,5 @@ export function AppLogo(props: IconProps) {
   );
 }
 
-/** The Dock tile under AppLogo: the plain white tile, as Chrome's icon on macOS 26 and later. */
-export const appTile: string | undefined = undefined;
+/** The Dock tile under AppLogo: none. The round logo is the whole icon and fills the tile's box. */
+export const appTile: string | undefined = "none";

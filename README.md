@@ -37,7 +37,7 @@ import { AppLogo as SlackLogo, appTile as slackTile } from "./apps/slack/icons";
 const item = { id: "slack", name: "Slack", icon: <SlackLogo />, tile: slackTile };
 ```
 
-Any app's name works in `?app=`: calendar, calendly, chatgpt, claude-code,
+Any app's name works in `?app=`: browser, calendar, calendly, chatgpt, claude-code,
 confluence, datadog, docs, github, gmail, greenhouse, intercom, jira, linear,
 meet, notion, outlook, pagerduty, slack, supabase, teams, whatsapp, zendesk,
 zoom.

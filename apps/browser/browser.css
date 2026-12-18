@@ -1,0 +1,174 @@
+/*
+ * A web browser window in the shape of current Chrome: one tab, the toolbar
+ * (Back, Forward, Reload, the address field) and the page. Scoped to
+ * .kit-browser so it neither leaks into the page around it nor picks up the
+ * page's styles. Colours come from the Casuro Kit variables when the episode
+ * defines them (--ck-*), with Chrome's light values otherwise. Plain CSS:
+ * edit it like any stylesheet.
+ */
+
+@scope (.kit-browser) {
+  /* The page's element styles (a CSS reset, Tailwind's preflight) stop at the
+     app's edge. SVG is left alone: its drawing attributes count as styles. */
+  :where(:scope, :scope *:not(svg, svg *)) { all: revert; }
+
+  :scope {
+    --kb-bg: var(--ck-background, #ffffff);
+    --kb-fg: var(--ck-foreground, #1f1f1f);
+    --kb-muted: var(--ck-muted, #f1f3f4);
+    --kb-muted-fg: var(--ck-muted-foreground, #5f6368);
+    --kb-border: var(--ck-border, #dadce0);
+    --kb-primary: var(--ck-primary, #1a73e8);
+    --kb-destructive: var(--ck-destructive, #d93025);
+    --kb-ring: var(--ck-ring, #8ab4f8);
+    --kb-radius: var(--ck-radius, 8px);
+    /* The tab strip sits a shade darker than the toolbar, as Chrome's does. */
+    --kb-strip: color-mix(in srgb, var(--kb-muted) 80%, var(--kb-fg) 6%);
+    --kb-hover: color-mix(in srgb, var(--kb-fg) 7%, transparent);
+    --kb-press: color-mix(in srgb, var(--kb-fg) 12%, transparent);
+
+    display: flex; flex-direction: column; position: relative;
+    height: 100%; min-width: 0; min-height: 0; overflow: hidden;
+    color-scheme: light;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px; line-height: 18px; color: var(--kb-fg); background: var(--kb-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  :where(:scope, :scope *) { box-sizing: border-box; }
+  svg { width: 18px; height: 18px; flex: none; display: block; }
+
+  /* ---------- Tab strip ---------- */
+  .kb-tabs {
+    flex: none; display: flex; align-items: flex-end;
+    height: 36px; padding: 0 8px; background: var(--kb-strip);
+  }
+  .kb-tab {
+    display: flex; align-items: center; gap: 8px;
+    width: 240px; max-width: 100%; min-width: 0; height: 30px; padding: 0 12px;
+    background: var(--kb-bg); border-radius: var(--kb-radius) var(--kb-radius) 0 0;
+    font-size: 12px; color: var(--kb-fg);
+  }
+  .kb-tab-icon { width: 16px; height: 16px; color: var(--kb-muted-fg); }
+  .kb-tab-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .kb-tab-spinner {
+    flex: none; width: 14px; height: 14px; margin: 1px;
+    border: 2px solid color-mix(in srgb, var(--kb-primary) 25%, transparent);
+    border-top-color: var(--kb-primary); border-radius: 50%;
+    animation: kb-spin .8s linear infinite;
+  }
+
+  /* ---------- Toolbar ---------- */
+  .kb-toolbar {
+    flex: none; display: flex; align-items: center; gap: 2px;
+    height: 44px; padding: 0 8px 0 6px; background: var(--kb-bg);
+  }
+  .kb-btn {
+    flex: none; display: inline-grid; place-items: center;
+    width: 34px; height: 34px; padding: 0; margin: 0;
+    border: 0; border-radius: 50%; background: transparent; color: var(--kb-fg);
+    cursor: pointer; font: inherit;
+  }
+  .kb-btn:hover:not(:disabled) { background: var(--kb-hover); }
+  .kb-btn:active:not(:disabled) { background: var(--kb-press); }
+  .kb-btn:disabled { color: color-mix(in srgb, var(--kb-fg) 32%, transparent); cursor: default; }
+  .kb-btn:focus-visible, .kb-bar-close:focus-visible, .kb-action:focus-visible {
+    outline: 2px solid var(--kb-ring); outline-offset: 1px;
+  }
+
+  .kb-omnibox {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+    height: 34px; margin-left: 6px; padding: 0 14px 0 12px;
+    background: var(--kb-muted); border-radius: 17px;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+  .kb-omnibox:hover:not([data-focused]) { background: color-mix(in srgb, var(--kb-muted) 88%, var(--kb-fg) 6%); }
+  .kb-omnibox[data-focused] { background: var(--kb-bg); box-shadow: inset 0 0 0 2px var(--kb-ring); }
+  .kb-site { display: grid; place-items: center; color: var(--kb-muted-fg); }
+  .kb-site svg { width: 16px; height: 16px; }
+  .kb-address {
+    flex: 1; min-width: 0; height: 100%; padding: 0; margin: 0;
+    border: 0; outline: none; background: transparent; color: var(--kb-fg);
+    font: inherit; font-size: 14px;
+    text-overflow: ellipsis;
+  }
+  .kb-address::placeholder { color: var(--kb-muted-fg); }
+  .kb-address::selection { background: color-mix(in srgb, var(--kb-primary) 28%, transparent); }
+
+  /* The page loading: a thin moving line under the toolbar. Always there,
+     so the page below never moves when it shows. */
+  .kb-progress {
+    flex: none; position: relative; height: 2px; overflow: hidden;
+    background: var(--kb-border);
+  }
+  .kb-progress[data-on]::after {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 30%;
+    background: var(--kb-primary); animation: kb-progress 1.1s ease-in-out infinite;
+  }
+
+  /* ---------- The page ---------- */
+  .kb-page { flex: 1; position: relative; min-height: 0; background: var(--kb-muted); overflow: hidden; }
+  .kb-canvas {
+    position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+    outline: none; touch-action: none; user-select: none; -webkit-user-select: none;
+    cursor: default;
+  }
+  .kb-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--kb-ring); }
+
+  /* Bars over the top of the picture: a refused navigation, reconnecting. */
+  .kb-bar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+    display: flex; align-items: center; gap: 10px;
+    min-height: 40px; padding: 6px 6px 6px 14px;
+    font-size: 13px; line-height: 18px;
+    box-shadow: 0 1px 0 var(--kb-border), 0 2px 8px rgb(0 0 0 / .06);
+  }
+  .kb-bar-blocked { background: color-mix(in srgb, var(--kb-destructive) 9%, var(--kb-bg)); color: var(--kb-fg); }
+  .kb-bar-icon { width: 18px; height: 18px; color: var(--kb-destructive); }
+  .kb-bar-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .kb-bar-text strong { font-weight: 600; }
+  .kb-bar-close {
+    flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; margin: 0;
+    border: 0; border-radius: 50%; background: transparent; color: var(--kb-muted-fg); cursor: pointer;
+  }
+  .kb-bar-close:hover { background: var(--kb-hover); color: var(--kb-fg); }
+  .kb-bar-close svg { width: 16px; height: 16px; }
+  .kb-bar-reconnecting {
+    min-height: 32px; padding: 6px 14px; justify-content: center;
+    background: var(--kb-bg); color: var(--kb-muted-fg); font-size: 12px;
+  }
+
+  /* Covers over the whole page: opening, closed, could not open. */
+  .kb-cover { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 24px; }
+  .kb-cover-loading { background: var(--kb-muted); }
+  .kb-cover-ended { background: var(--kb-muted); }
+  .kb-cover-ended[data-picture] { background: color-mix(in srgb, var(--kb-muted) 86%, transparent); backdrop-filter: blur(2px) grayscale(.6); }
+  .kb-ended {
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    max-width: 340px; text-align: center;
+  }
+  .kb-ended-icon { width: 28px; height: 28px; color: var(--kb-muted-fg); }
+  .kb-ended-text { margin: 0; font-size: 15px; line-height: 21px; font-weight: 500; color: var(--kb-fg); }
+  .kb-action {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 36px; padding: 0 18px; margin: 0;
+    border: 0; border-radius: 18px; background: var(--kb-primary); color: var(--ck-primary-foreground, #ffffff);
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .kb-action:hover { background: color-mix(in srgb, var(--kb-primary) 88%, #000); }
+
+  .kb-spinner {
+    display: block; width: 28px; height: 28px;
+    border: 3px solid color-mix(in srgb, var(--kb-muted-fg) 22%, transparent);
+    border-top-color: var(--kb-muted-fg); border-radius: 50%;
+    animation: kb-spin .8s linear infinite;
+  }
+  .kb-spinner-small { width: 14px; height: 14px; border-width: 2px; }
+
+  @keyframes kb-spin { to { transform: rotate(360deg); } }
+  @keyframes kb-progress { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kb-spinner, .kb-tab-spinner { animation-duration: 2.4s; }
+    .kb-progress[data-on]::after { animation: none; width: 100%; opacity: .5; }
+  }
+}

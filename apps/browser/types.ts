@@ -29,7 +29,7 @@ export type BrowserRequest =
   | { win: number; closed: true }
   | { win: number; tab: "new" }
   | { win: number; tab: "select" | "close"; id: number }
-  /** "back", "forward", "reload", or what was typed in the address field. */
+  /** "back", "forward", "reload", "stop" (while the tab in front is loading), or what was typed in the address field. */
   | { win: number; nav: string }
   /** Open the host's menu of the window's tabs or its three-dot menu, at this point. */
   | { win: number; menu: "tabs" | "more"; x: number; y: number };
@@ -41,6 +41,8 @@ export interface BrowserNotice {
   /** The window's tabs in order, and the one in front. */
   tabs?: BrowserTab[];
   active?: number | null;
+  /** How many more tabs the whole browser may open, across all its windows; 0 disables the + button. */
+  tabsLeft?: number;
   /** The colours under the live page's top-left and top-right corners. */
   corners?: [string, string];
   /** A picture of the window's page (a `data:image/` URL), shown while it is not in front. */
@@ -57,6 +59,10 @@ export interface BrowserNotice {
   newWindow?: true;
   /** A new window was refused: as many are open as the host allows. */
   windowsFull?: true;
+  /** This window has no browser behind it (the browser could not open, or the host allows no more windows): say so at once. */
+  unavailable?: true;
+  /** Why, with `unavailable`, for logs and tests; never shown to the person. */
+  reason?: string;
 }
 
 /** The episode's host, as the window reaches it. */

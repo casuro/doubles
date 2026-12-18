@@ -10,9 +10,9 @@ import "./browser.css";
 // page area while this window is in front, and sends a still of it to show
 // while another window covers it. Nothing here loads or draws a page.
 
-/** The most tabs the browser holds, across all its windows. */
+/** The most tabs a host usually lets the browser hold, across all its windows. The host says how many are left (`tabsLeft`). */
 export const BROWSER_MAX_TABS = 8;
-/** How long the window waits for its first tabs before saying there is no browser. */
+/** How long the window waits for its first tabs before saying there is no browser, when the host says nothing. */
 const UNAVAILABLE_AFTER_MS = 5000;
 
 export interface BrowserProps {
@@ -42,6 +42,7 @@ export function Browser({ win, front, theme = "light", radius = 16, controlsInse
   const input = useRef<HTMLInputElement>(null);
   const [tabs, setTabs] = useState<BrowserTab[]>([]);
   const [active, setActive] = useState<number | null>(null);
+  const [tabsLeft, setTabsLeft] = useState<number | null>(null);
   const [address, setAddress] = useState("");
   const [typing, setTyping] = useState(false);
   const [corners, setCorners] = useState<[string, string]>(["transparent", "transparent"]);
@@ -62,6 +63,7 @@ export function Browser({ win, front, theme = "light", radius = 16, controlsInse
     if (n.still) setStill(n.still);
     if (n.focus) actions.current.onFocus?.();
     if (n.corners) setCorners(n.corners);
+    if (n.tabsLeft !== undefined) setTabsLeft(n.tabsLeft);
     if (n.tabs) {
       setHeard(true);
       setUnavailable(false);
@@ -71,6 +73,7 @@ export function Browser({ win, front, theme = "light", radius = 16, controlsInse
       const key = now ? `${now.id} ${now.url}` : "";
       if (key !== shownFor.current) { shownFor.current = key; setAddress(now?.url ?? ""); }
     }
+    if (n.unavailable && !n.tabs) setUnavailable(true);
     if (n.focusAddress) { input.current?.focus(); input.current?.select(); }
     if (n.closeWindow) actions.current.onClose();
   }), [host, win]);
@@ -99,7 +102,7 @@ export function Browser({ win, front, theme = "light", radius = 16, controlsInse
     return () => { cancelAnimationFrame(frame); host.send({ win, closed: true }); };
   }, [host, win]);
 
-  // A window first shown and never answered has no browser behind it.
+  // A window first shown and never answered has no browser behind it (a host that says so is believed at once).
   useEffect(() => {
     if (!front || heard) return;
     const t = setTimeout(() => setUnavailable(true), UNAVAILABLE_AFTER_MS);
@@ -107,6 +110,7 @@ export function Browser({ win, front, theme = "light", radius = 16, controlsInse
   }, [front, heard]);
 
   const now = tabs.find((t) => t.id === active);
+  const noMoreTabs = tabsLeft === 0;
   const menuAt = (menu: "tabs" | "more", e: MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     host.send({ win, menu, x: menu === "more" ? r.right - 200 : r.left, y: r.bottom + 4 });
@@ -136,12 +140,15 @@ export function Browser({ win, front, theme = "light", radius = 16, controlsInse
             </div>
           );
         })}
-        <button type="button" className="plus" aria-label="New tab" disabled={tabs.length >= BROWSER_MAX_TABS} onClick={() => host.send({ win, tab: "new" })}><Glyph name="plus" /></button>
+        <button type="button" className="plus" aria-label={noMoreTabs ? "New tab (no more tabs can open)" : "New tab"} title={noMoreTabs ? "No more tabs can open" : "New tab"}
+          disabled={noMoreTabs} onClick={() => host.send({ win, tab: "new" })}><Glyph name="plus" /></button>
       </div>
       <div className="bar">
         <button type="button" className="tool" aria-label="Back" disabled={!now?.back} onClick={() => host.send({ win, nav: "back" })}><Glyph name="back" /></button>
         <button type="button" className="tool" aria-label="Forward" disabled={!now?.forward} onClick={() => host.send({ win, nav: "forward" })}><Glyph name="forward" /></button>
-        <button type="button" className="tool" aria-label="Reload" disabled={!now} onClick={() => host.send({ win, nav: "reload" })}><Glyph name="reload" /></button>
+        {now?.loading
+          ? <button type="button" className="tool" aria-label="Stop" onClick={() => host.send({ win, nav: "stop" })}><Glyph name="close" /></button>
+          : <button type="button" className="tool" aria-label="Reload" disabled={!now} onClick={() => host.send({ win, nav: "reload" })}><Glyph name="reload" /></button>}
         <div className={`omni${typing ? " typing" : ""}`}>
           <span className="chip"><SiteControls /></span>
           <input ref={input} aria-label="Address" placeholder="Search Google or type a URL" spellCheck={false} autoComplete="off"

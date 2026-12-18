@@ -30,6 +30,7 @@ export function readNotice(data: unknown): BrowserNotice | null {
     n.tabs = data.tabs.map(readTab).filter((t): t is BrowserTab => t !== null);
     n.active = typeof data.active === "number" ? data.active : null;
   }
+  if (typeof data.tabsLeft === "number" && Number.isFinite(data.tabsLeft)) n.tabsLeft = Math.max(0, Math.floor(data.tabsLeft));
   if (Array.isArray(data.corners) && data.corners.length === 2) n.corners = [String(data.corners[0]), String(data.corners[1])];
   if (typeof data.still === "string" && data.still.startsWith("data:image/")) n.still = data.still;
   if (data.focus === true) n.focus = true;
@@ -38,6 +39,10 @@ export function readNotice(data: unknown): BrowserNotice | null {
   if (data.full === true) n.full = true;
   if (data.newWindow === true) n.newWindow = true;
   if (data.windowsFull === true) n.windowsFull = true;
+  if (data.unavailable === true) {
+    n.unavailable = true;
+    if (typeof data.reason === "string") n.reason = data.reason.slice(0, 300);
+  }
   return n;
 }
 

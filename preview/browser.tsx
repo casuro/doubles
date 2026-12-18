@@ -3,10 +3,17 @@ import { AppLogo, BROWSER_NAME, Browser, appTile, createFakeHost, useBrowserWind
 
 // Chrome windows on the macOS desktop, wired as an episode wires them, over
 // the fake host: tabs, history and a drawn still of each page, no real
-// browser. Open windows from the Dock (up to four); the toolbar and tabs work,
-// the page area shows the still the fake host draws. ?theme=dark for dark.
+// browser. The toolbar and tabs work, the page area shows the still the fake
+// host draws, and a page takes a moment to load (Reload is Stop meanwhile).
+// The fake host takes three windows and six tabs, short of the window's own
+// four, to show a host's limits: a fourth window from the Dock is told at once
+// that there is no browser, the three-dot button (New Window here) is refused
+// once three are open and the Dock then opens no more, and the + button is
+// disabled once six tabs are open. ?theme=dark for dark; ?unavailable for a
+// host that has no browser at all.
 
-const host = createFakeHost();
+const query = new URLSearchParams(location.search);
+const host = createFakeHost({ maxWindows: 3, maxTabs: 6, unavailable: query.has("unavailable") ? "no_browser" : undefined });
 
 /** One Chrome window's content: the window it is in, told to the browser. */
 function ChromeWindow({ win }: { win: number }) {
@@ -20,7 +27,7 @@ function ChromeWindow({ win }: { win: number }) {
 }
 
 export function BrowserPreview() {
-  const mac = useMacOS({ theme: new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light" });
+  const mac = useMacOS({ theme: query.get("theme") === "dark" ? "dark" : "light" });
   const count = mac.state.windows.filter((w) => w.dockId === "browser").length;
   const { openWindow } = useBrowserWindows({
     host,

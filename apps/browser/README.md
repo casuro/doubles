@@ -2,7 +2,8 @@
 
 A Chrome window for an episode's desktop: Chrome's tab strip (tabs in the
 title row, the tab search button, a + button), its toolbar (Back, Forward,
-Reload, the address field, the three-dot menu) and the page area, light and
+Reload, which is Stop while the page loads, the address field, the three-dot
+menu) and the page area, light and
 dark. Up to four windows at once, each with its own tabs.
 
 Unlike the other doubles, the pages are real. The episode's host runs a
@@ -96,7 +97,9 @@ and the Window menu show.
 `useBrowserWindows({ open, count, host? })` returns `openWindow()` (for the
 Dock) and `canOpen`. It numbers the windows (1, 2, ...) and opens one when
 the host asks (Cmd-N, the three-dot menu's New Window), never more than four
-(`BROWSER_MAX_WINDOWS`).
+(`BROWSER_MAX_WINDOWS`). Once the host says it takes no more windows
+(`windowsFull`), `openWindow()` opens none and `canOpen` is false until one of
+the open windows closes.
 
 ### `<Browser>` props
 
@@ -115,15 +118,28 @@ the host asks (Cmd-N, the three-dot menu's New Window), never more than four
 
 ## Where there is no host
 
-Outside a host that offers a browser (a page opened on its own, a host
-without one, or an episode with no `browser` config), nothing answers the
-window. It shows its strip and toolbar with no tabs, and five seconds after
-it is first in front its page area says "The browser is not available
-here."
+A host that has no browser for a window says so (`unavailable`: the browser
+could not open, or the host takes no more windows), and the window's page
+area says "The browser is not available here." at once. Outside a host that
+offers a browser (a page opened on its own, a host without one, or an
+episode with no `browser` config), nothing answers the window: it shows its
+strip and toolbar with no tabs, and says the same five seconds after it is
+first in front.
 
-`createFakeHost()` is a host with no browser, for trying the chrome: it
-keeps each window's tabs and history and draws a still of each page (its
-host name and address). `preview/browser.tsx` puts it on the macOS desktop.
+`createFakeHost(options?)` is a host with no browser, for trying the chrome:
+it keeps each window's tabs and history and draws a still of each page (its
+host name and address). Its limits answer as a real host's do:
+
+| Option | |
+| --- | --- |
+| `start` | The first window's first tab (`https://example.org/`). |
+| `maxTabs` | The most tabs across all windows (8); each window is told how many are left. |
+| `maxWindows` | The most windows (4). One more is told there is no browser; the three-dot button, which is New Window here, is refused with `windowsFull`. |
+| `loadMs` | How long a page loads, while Reload is Stop (1500). |
+| `unavailable` | Every window is told at once there is no browser, with this reason. |
+
+`preview/browser.tsx` puts it on the macOS desktop with three windows and
+six tabs, to show the limits; `?unavailable` shows a host with no browser.
 
 ## The host protocol
 
@@ -140,7 +156,7 @@ Window to host:
 | `{ show, x, y, w, h, r }` | The page area's place and corner radius, whenever any of them changes; `show` is true while the window is in front. The first `show: true` opens the window in the host, with its first tab. |
 | `{ theme: "light" \| "dark" }` | The theme, once the window has been shown and whenever it changes. |
 | `{ tab: "new" }`, `{ tab: "select" \| "close", id }` | The + button; a press on a tab; a tab's close button or a middle click. |
-| `{ nav: "back" \| "forward" \| "reload" }`, `{ nav: text }` | The toolbar; Enter in the address field with what was typed. |
+| `{ nav: "back" \| "forward" \| "reload" \| "stop" }`, `{ nav: text }` | The toolbar (Stop takes Reload's place while the tab in front is loading); Enter in the address field with what was typed. |
 | `{ menu: "tabs" \| "more", x, y }` | The tab search button and the three-dot button: the host opens its own menu there. |
 | `{ closed: true }` | The window was closed in the desktop. |
 
@@ -148,15 +164,16 @@ Host to window:
 
 | Message | Meaning |
 | --- | --- |
-| `{ tabs: [{ id, url, title, favicon, loading, back, forward }], active }` | The window's tabs in order and the one in front; `url` is `""` on a new tab page, `favicon` a `data:` URL or null. |
+| `{ tabs: [{ id, url, title, favicon, loading, back, forward }], active, tabsLeft }` | The window's tabs in order and the one in front; `url` is `""` on a new tab page, `favicon` a `data:` URL or null. `tabsLeft` is how many more tabs the whole browser may open; at 0 the + button is disabled. |
 | `{ corners: [left, right] }` | The colours under the live page's top corners, painted behind them so the page meets the toolbar square. |
 | `{ still }` | A `data:image/` picture of the page, shown while the window is not in front. |
 | `{ focusAddress: true }` | Focus and select the address field (a new tab, Cmd-L). |
 | `{ focus: true }` | Bring the window to the front. |
 | `{ closeWindow: true }` | Its last tab was closed. |
-| `{ full: true }` | A new tab was refused (the browser holds eight across its windows). |
+| `{ full: true }` | A new tab was refused (the browser holds as many as the host allows across its windows). |
 | `{ newWindow: true }` | No `win`: open another window. |
-| `{ windowsFull: true }` | No `win`: a new window was refused. |
+| `{ windowsFull: true }` | No `win`: a new window was refused; no more open until one closes. |
+| `{ unavailable: true, reason }` | There is no browser for this window: it says so at once. `reason` is for logs, never shown. |
 
 Keys: Enter in the address field goes there (an address gets `https://`; a
 host may search for anything else), Escape puts the tab's address back.
@@ -166,7 +183,8 @@ land and answers with the messages above.
 ## What is recorded, and by whom
 
 The window's own controls are named for the episode's recorder: each tab
-(`role="tab"`, named by its title), "Close <title>", "New tab", "Search
-tabs", "Back", "Forward", "Reload", the "Address" field and "Menu". The
+(`role="tab"`, named by its title), "Close <title>", "New tab" ("New tab
+(no more tabs can open)" while it is disabled), "Search tabs", "Back",
+"Forward", "Reload" ("Stop" while the page loads), the "Address" field and "Menu". The
 page area is marked `data-casuro-remote` and is not recorded by the
 episode: what happens inside the pages is recorded by the host.

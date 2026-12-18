@@ -14,6 +14,9 @@ window shows until it comes back to the front. This window draws only the
 browser's chrome and says where the page goes: it loads nothing and holds
 no address or key of its own.
 
+`apps/browser.html` is the mockup beside it: the same window on its own,
+whose pages are drawn (a title and an address) instead of real.
+
 ```bash
 cp -r apps/browser src/apps/browser
 ```
